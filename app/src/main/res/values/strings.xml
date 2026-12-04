@@ -120,7 +120,6 @@
     <string name="inicio_tu_meta">Tu meta</string>
     <string name="inicio_tu_reto">Tu reto</string>
     <string name="inicio_ver">Ver</string>
-    <string name="inicio_ver_camino">Ver mi camino</string>
     <string name="inicio_ver_meta">Ver mi meta</string>
     <string name="inicio_porcentaje">%1$d %%</string>
     <string name="inicio_marcala">Márcala como completada y gana 100 XP.</string>
@@ -136,19 +135,6 @@
     </plurals>
     <string name="inicio_nivel">Nivel %1$d</string>
     <string name="inicio_xp">%1$d XP</string>
-    <string name="inicio_pronostico">¿Me alcanza este mes?</string>
-    <string name="inicio_alcanza_si">Este mes te alcanza.</string>
-    <string name="inicio_alcanza_sobra">Te van a sobrar unos %1$s.</string>
-    <string name="inicio_alcanza_no">Este mes no te va a alcanzar.</string>
-    <string name="inicio_alcanza_falta">Vas a gastar unos %1$s más de lo que sueles recibir.</string>
-    <string name="inicio_alcanza_justo">Este mes te alcanza justo.</string>
-    <string name="inicio_alcanza_sin_ingresos">Este mes vas a gastar unos %1$s.</string>
-    <string name="inicio_como_proximo">El próximo mes podrías gastar entre %1$s y %2$s.</string>
-    <plurals name="inicio_como_calcule">
-        <item quantity="one">Revisé tu último mes.</item>
-        <item quantity="other">Revisé tus últimos %1$d meses.</item>
-    </plurals>
-    <string name="inicio_pronostico_sin_datos">Anota un mes completo y te digo si te alcanza.</string>
     <string name="inicio_racha_en_riesgo">en riesgo · anota hoy</string>
     <string name="inicio_subiste_nivel">Subiste al nivel %1$d. ¡Felicidades!</string>
 
@@ -317,7 +303,6 @@
     <string name="metas_error_retiro">No puedes retirar más de lo que ahorraste (%1$s)</string>
     <string name="metas_movimientos">Movimientos</string>
     <string name="metas_sin_movimientos">Todavía no anotaste ahorros en esta meta.</string>
-    <string name="metas_cuando_titulo">¿Cuándo lo logro?</string>
     <string name="metas_cancelar">Quitar meta</string>
     <string name="metas_cancelar_titulo">¿Quitar esta meta?</string>
     <string name="metas_cancelar_mensaje">«%1$s» ya no aparecerá en tus metas.</string>
@@ -334,74 +319,6 @@
     <string name="metas_porcentaje_avance">%1$d %% de avance</string>
     <string name="metas_te_faltan">Te faltan %1$s</string>
     <string name="metas_objetivo_llegado">Llegaste a tu objetivo</string>
-    <string name="metas_proximo_ahorro">Tu próximo ahorro: %1$s antes del %2$s</string>
-
-    <!-- Camino hasta la meta -->
-    <string name="camino_titulo">Tu camino</string>
-    <string name="camino_paso_de">Paso %1$d de %2$d</string>
-    <string name="camino_completo">Camino completo</string>
-    <string name="camino_proximo">Tu próximo ahorro</string>
-    <string name="camino_antes_de">antes del %1$s</string>
-    <string name="camino_ultimo">Último ahorro: %1$s antes del %2$s</string>
-    <string name="camino_cada_paso">Cada paso te acerca a tu meta</string>
-    <string name="camino_llegaste">Llegaste a tu meta</string>
-    <string name="camino_al_llegar">Al llegar aquí tendrás</string>
-    <string name="camino_llevabas">En ese paso llevabas</string>
-    <string name="camino_ganado">+ %1$s</string>
-    <string name="camino_hecho">Paso hecho</string>
-    <string name="camino_tu_meta">Tu meta</string>
-
-    <!-- Plan de ahorro en "¿Cuándo lo logro?" -->
-    <string name="plan_llegas">Vas a llegar a tu fecha</string>
-    <string name="plan_con_recorte_sin_fecha">Puedes lograrlo si recortas gastos</string>
-    <string name="plan_ritmo">Si ahorras unos %1$s %2$s.</string>
-    <string name="plan_con_recorte">Puedes llegar si recortas gastos</string>
-    <string name="plan_recorte_fecha">Con %1$s %2$s llegas a tu fecha.</string>
-    <string name="plan_recorte_sin_fecha">Con %1$s %2$s lo logras en %3$s.</string>
-    <string name="plan_llegarias">Tu fecha está muy cerca</string>
-    <string name="plan_no_llega">Para llegar al %1$s tendrías que ahorrar %2$s %3$s, más de lo que suelen permitir tus ingresos.</string>
-    <string name="plan_sin_margen_titulo">Hoy casi todo se te va en gastos</string>
-    <string name="plan_sin_margen">Empieza con poco: %1$s al mes. Cada paso cuenta.</string>
-    <string name="plan_sin_datos_titulo">Todavía no puedo armar tu camino</string>
-    <string name="plan_sin_datos">Anota tus ingresos y gastos de un mes y lo preparo.</string>
-    <string name="periodo_semana">cada semana</string>
-    <string name="periodo_quincena">cada quincena</string>
-    <string name="periodo_mes">al mes</string>
-    <string name="periodo_meses">cada %1$d meses</string>
-
-    <!-- IA predictiva: motor de predicción (prediccion/) y mensajes de Cashi -->
-    <string name="ia_como_lo_calcule">¿Cómo lo calculé?</string>
-    <string name="ia_lo_lograrias">Lo vas a lograr en %1$s</string>
-    <string name="ia_que_recortar">¿Qué puedo recortar?</string>
-    <string name="ia_recorte">En %1$s podrías ahorrar unos %2$s más al mes.</string>
-    <string name="ia_meta_alcanzable">¡Vas bien! Sigue así y llegas.</string>
-    <plurals name="metas_como_calcule">
-        <item quantity="one">Usé tu último mes.</item>
-        <item quantity="other">Usé tus últimos %1$d meses.</item>
-    </plurals>
-    <string name="ia_meta_alcanzada">¡Llegaste a tu meta! Cashi está orgulloso de ti.</string>
-    <string name="ia_meta_no_llega">Todavía puedes llegar si ahorras un poco más.</string>
-    <string name="ia_meta_ritmo_negativo">Este mes se te fue más de lo que entró. Empieza con poquito.</string>
-    <string name="ia_sin_datos">Anota tus gastos unas semanas más y te doy un consejo.</string>
-    <string name="ia_gasto_mas_rapido">Este mes estás gastando más rápido que de costumbre.</string>
-    <string name="ia_ingresos_del_mes">¡Bien! Ya anotaste %1$s de ingresos este mes.</string>
-    <string name="ia_ingresos_a_favor">¡Vas a favor! Este mes entró %1$s más de lo que salió.</string>
-    <string name="ia_meta_avance">Para %1$s te faltan %2$s. ¡Paso a paso!</string>
-    <string name="ia_xp_para_nivel">Te faltan %1$d XP para subir de nivel. ¡Cada anotación suma!</string>
-    <string name="ia_gasto_normal">Tus gastos van normales este mes. Sigue así.</string>
-
-    <!-- Consejo del día (HU-21) -->
-    <plurals name="ia_racha_en_riesgo">
-        <item quantity="one">Tu racha de %1$d día está en riesgo. Anota algo hoy para no perderla.</item>
-        <item quantity="other">Tu racha de %1$d días está en riesgo. Anota algo hoy para no perderla.</item>
-    </plurals>
-    <string name="ia_desafio_en_riesgo">Solo te quedan %2$s en tu desafío «%1$s».</string>
-    <string name="ia_categoria_sube">Estás gastando más de lo normal en %1$s. Podrías llegar a unos %2$s este mes.</string>
-    <string name="ia_meta_cerca">Ya casi llegas: te faltan solo %2$s para «%1$s».</string>
-    <plurals name="ia_racha_buena">
-        <item quantity="one">Llevas %1$d día seguido anotando. Sigue así.</item>
-        <item quantity="other">Llevas %1$d días seguidos anotando. Sigue así.</item>
-    </plurals>
 
     <!-- Desafíos (HU-22, HU-23) -->
     <string name="desafios_historial">Historial</string>
@@ -442,7 +359,7 @@
     <!-- Inicio: invitación cuando no hay desafío activo -->
     <string name="desafios_esta_semana">esta semana</string>
     <string name="desafios_este_mes">este mes</string>
-    <!-- Plantillas de las propuestas del motor (no es IA generativa) -->
+    <!-- Plantillas de las propuestas de desafíos -->
     <!-- Desafíos automáticos (004): llegan solos cada lunes y cada día 1 -->
     <string name="desafios_vacio">Tus próximos desafíos llegan el lunes. ¡Cashi ya los está preparando!</string>
     <string name="desafios_nuevos_titulo">Tienes desafíos nuevos</string>
@@ -488,7 +405,7 @@
         <item quantity="one">No anotaste el ahorro para tu meta.</item>
         <item quantity="other">No llegaste a %1$d ahorros para tus metas.</item>
     </plurals>
-    <!-- Plantillas del catálogo de retos (se guardan como título y descripción; no es IA generativa) -->
+    <!-- Plantillas del catálogo de retos -->
     <string name="desafio_titulo_categoria_duro">Reto duro: %1$s</string>
     <string name="desafio_titulo_total_duro">Reto duro: gasto total</string>
     <string name="desafio_titulo_semana_perfecta">Semana perfecta</string>

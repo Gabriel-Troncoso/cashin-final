@@ -23,7 +23,7 @@ class ResumenRepository(private val supabase: SupabaseClient) {
 
     /**
      * Todos los meses con anotaciones, del más antiguo al más reciente.
-     * Es la historia que usa el motor de predicción (paquete prediccion/).
+     * Los desafíos de gasto toman estos totales como referencia histórica.
      */
     suspend fun historialMensual(): Result<List<TotalesMes>> = llamada {
         supabase.from("v_totales_mes").select {

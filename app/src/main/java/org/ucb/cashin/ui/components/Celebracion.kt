@@ -2,43 +2,50 @@ package org.ucb.cashin.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,25 +53,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlin.random.Random
 import kotlinx.coroutines.delay
-import org.ucb.cashin.R
 import org.ucb.cashin.model.DiaRacha
 import org.ucb.cashin.model.EstadoDiaRacha
 import org.ucb.cashin.model.RecompensaAnotar
-import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.model.semanaDeRacha
-import org.ucb.cashin.ui.theme.BordeCampo
+import org.ucb.cashin.model.TipoRegistro
+import org.ucb.cashin.R
 import org.ucb.cashin.ui.theme.Blanco
+import org.ucb.cashin.ui.theme.BordeCampo
 import org.ucb.cashin.ui.theme.CashinColores
 import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.CremaTarjeta
 import org.ucb.cashin.ui.theme.Espacio
 import org.ucb.cashin.ui.theme.Naranja
+import org.ucb.cashin.ui.theme.Verde
+import org.ucb.cashin.ui.theme.VerdeClaro
+import org.ucb.cashin.ui.theme.VerdeMedio
 import org.ucb.cashin.util.Formato
-import java.time.format.TextStyle
-import java.util.Locale
 
 private const val MS_PREMIO_VISIBLE = 1900L
 private const val MS_PREMIO_SALIDA = 260L
@@ -270,6 +283,64 @@ private fun CirculoDia(estado: EstadoDiaRacha) {
                     tint = Blanco,
                     modifier = Modifier.size(20.dp),
                 )
+            }
+        }
+    }
+}
+
+/** "+ 30 XP" que sube y se desvanece. */
+@Composable
+internal fun ChipSube(texto: String, color: Color, modifier: Modifier = Modifier) {
+    val avance = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { avance.animateTo(1f, tween(1400, easing = LinearEasing)) }
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = Blanco,
+        modifier = modifier
+            .graphicsLayer {
+                val t = avance.value
+                translationY = (16f - 40f * t) * density
+                alpha = minOf(t * 4f, 1f) * if (t > 0.85f) (1f - t) / 0.15f else 1f
+            }
+            .background(color, RoundedCornerShape(14.dp))
+            .padding(horizontal = 11.dp, vertical = 5.dp),
+    )
+}
+
+private class PiezaConfeti(val x: Float, val y: Float, val velocidad: Float, val retardo: Float, val indiceColor: Int)
+
+@Composable
+internal fun Confeti(foco: Dp, onFin: () -> Unit) {
+    val avance = remember { Animatable(0f) }
+    val colores = remember { listOf(Naranja, Verde, VerdeClaro, VerdeMedio) }
+    val piezas = remember {
+        val azar = Random(7)
+        List(28) { PiezaConfeti(azar.nextFloat(), azar.nextFloat(), azar.nextFloat(), azar.nextFloat(), azar.nextInt(4)) }
+    }
+    LaunchedEffect(Unit) {
+        avance.animateTo(1f, tween(2400, easing = LinearEasing))
+        onFin()
+    }
+    Canvas(modifier = Modifier.fillMaxSize().zIndex(7f)) {
+        val u = 1.dp.toPx()
+        val t = avance.value
+        piezas.forEach { pieza ->
+            val propio = (t * 1.25f - pieza.retardo * 0.25f).coerceIn(0f, 1f)
+            if (propio > 0f) {
+                val centro = Offset(
+                    x = pieza.x * size.width,
+                    y = foco.toPx() - 300 * u + pieza.y * 420 * u + propio * 130 * u * (0.6f + pieza.velocidad),
+                )
+                rotate(propio * 320f, centro) {
+                    drawRect(
+                        color = colores[pieza.indiceColor],
+                        topLeft = centro - Offset(6 * u, 3 * u),
+                        size = Size(12 * u, 6 * u),
+                        alpha = maxOf(0f, if (propio > 0.75f) (1f - propio) / 0.25f else 1f),
+                    )
+                }
             }
         }
     }

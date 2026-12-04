@@ -32,7 +32,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.prediccion.PlanAhorro
 import org.ucb.cashin.ui.components.AnilloAvance
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinTopBar
@@ -124,7 +123,7 @@ fun MetasContenido(
                         }
 
                         items(estado.activas, key = { it.metaId }) { meta ->
-                            TarjetaMeta(meta = meta, plan = estado.planes[meta.metaId], onClick = { onMetaClick(meta.metaId) })
+                            TarjetaMeta(meta = meta, onClick = { onMetaClick(meta.metaId) })
                         }
 
                         if (estado.completadas.isNotEmpty()) {
@@ -137,7 +136,7 @@ fun MetasContenido(
                             }
                             if (estado.verCompletadas) {
                                 items(estado.completadas, key = { it.metaId }) { meta ->
-                                    TarjetaMeta(meta = meta, plan = null, onClick = { onMetaClick(meta.metaId) })
+                                    TarjetaMeta(meta = meta, onClick = { onMetaClick(meta.metaId) })
                                 }
                             }
                         }
@@ -179,7 +178,7 @@ private fun EncabezadoCompletadas(cantidad: Int, abierto: Boolean, onClick: () -
 
 /** Anillo de avance, nombre, cuánto falta y qué hacer a continuación. */
 @Composable
-private fun TarjetaMeta(meta: AvanceMeta, plan: PlanAhorro?, onClick: () -> Unit) {
+private fun TarjetaMeta(meta: AvanceMeta, onClick: () -> Unit) {
     TarjetaJuego(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnilloAvance(progreso = meta.progreso, porcentaje = meta.porcentaje)
@@ -201,21 +200,9 @@ private fun TarjetaMeta(meta: AvanceMeta, plan: PlanAhorro?, onClick: () -> Unit
                     style = MaterialTheme.typography.bodySmall,
                     color = GrisTexto,
                 )
-                val paso = plan?.pasoActual
                 when {
                     meta.estado == EstadoMeta.COMPLETADA -> TextoLogro(stringResource(R.string.metas_estado_completada))
                     meta.alcanzada -> TextoLogro(stringResource(R.string.metas_alcanzada))
-                    paso != null -> Text(
-                        text = stringResource(
-                            R.string.metas_proximo_ahorro,
-                            Formato.montoEntero(paso.monto),
-                            Formato.fechaCorta(paso.fecha),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
                 }
             }
         }

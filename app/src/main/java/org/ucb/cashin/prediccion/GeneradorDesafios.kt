@@ -6,6 +6,7 @@ import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.ReglaDesafio
 import org.ucb.cashin.model.TotalesMes
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,7 +74,7 @@ data class PropuestaDesafio(
     val montoLimite: BigDecimal? = null,
     /** Objetivo de las reglas que cuentan algo (días, movimientos o ahorros). */
     val diasObjetivo: Int? = null,
-    /** Promedio o pronóstico que se usó (para explicarlo en la descripción). */
+    /** Promedio histórico que se usó para calcular el límite. */
     val basadoEn: BigDecimal? = null,
     val plantilla: PlantillaDesafio? = null,
 )
@@ -170,10 +171,11 @@ fun armarPropuesta(
         }
 
         ReglaDesafio.LIMITE_TOTAL -> {
-            val pronostico = pronosticarSiguienteMes(construirSerie(historia.totales, hoy) { it.totalGastos })
-            if (pronostico.confianza == Confianza.SIN_DATOS) return null
-            val medible = historia.desglose?.let { (pronostico.esperado - it.fueraDeRetos).max(BigDecimal.ZERO) } ?: pronostico.esperado
-            val deCostumbre = medible.toDouble() * factor
+            val mesesCompletos = construirSerie(historia.totales, hoy) { it.totalGastos }
+            if (mesesCompletos.isEmpty()) return null
+            val promedio = mesesCompletos.map { it.valor }.average()
+            val excluido = historia.desglose?.fueraDeRetos?.toDouble() ?: 0.0
+            val deCostumbre = (promedio - excluido).coerceAtLeast(0.0) * factor
             if (deCostumbre < minimo.toDouble()) return null
             val limite = limiteRealista(deCostumbre * plantilla.recorte, minimo)
             if (yaPerdido(medicion.gastoTotal, limite)) return null
@@ -231,6 +233,9 @@ private fun limiteRealista(valor: Double, minimo: BigDecimal): BigDecimal =
     aMonto(max(floor(valor / MULTIPLO_LIMITE) * MULTIPLO_LIMITE, minimo.toDouble()))
 
 private const val MULTIPLO_LIMITE = 5.0
+
+private fun aMonto(valor: Double): BigDecimal =
+    BigDecimal.valueOf(valor).setScale(2, RoundingMode.HALF_UP)
 
 /**
  * Es "el mismo reto" que un desafío ya activo: misma regla y, si es de categoría, la misma categoría.

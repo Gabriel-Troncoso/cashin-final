@@ -15,16 +15,3 @@ fun elegirMetaPrincipal(metas: List<AvanceMeta>): AvanceMeta? {
             compareByDescending<AvanceMeta> { it.progreso }.thenBy { it.fechaLimite ?: LocalDate.MAX },
         ).firstOrNull()
 }
-
-/**
- * Hasta [maximo] pasos para el camino compacto de Inicio, sin contar el trofeo: dos hechos, el actual
- * y lo que siga. Si no quedan pendientes, se completa con más pasos hechos.
- */
-fun PlanAhorro.pasosResumidos(maximo: Int = 4): List<PasoAhorro> {
-    if (estado == EstadoPlan.SIN_DATOS) return emptyList()
-    val filas = if (estado == EstadoPlan.LOGRADA) pasos else pasos.filterNot { it.esMeta }
-    val actual = filas.indexOfFirst { it.estado == EstadoPaso.ACTUAL }
-    val ancla = if (actual >= 0) actual else filas.lastIndex
-    val desde = (ancla - 2).coerceIn(0, (filas.size - maximo).coerceAtLeast(0))
-    return filas.drop(desde).take(maximo)
-}

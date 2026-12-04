@@ -5,24 +5,17 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
 
-/*
- * Paquete prediccion/: el "modelo" de la IA de Cashin.
- * Kotlin puro: no importa android.*, androidx.* ni Supabase, así se prueba con JUnit.
- * Aquí (y solo aquí) se permite Double para los cálculos estadísticos;
- * todo lo que sale hacia la app vuelve como BigDecimal redondeado a 2 decimales.
- */
-
 /** Un mes de la historia del usuario y su total (gastos o ingresos). */
 data class PuntoMensual(
     val mes: YearMonth,
     val valor: Double,
 )
 
-/** Cuántos meses de historia usa el modelo como máximo. */
+/** Máximo de meses completos que se toman del historial. */
 const val MAX_MESES_SERIE = 12
 
 /**
- * Convierte las filas de `v_totales_mes` en una serie mes a mes para el modelo.
+ * Convierte las filas de `v_totales_mes` en una serie de totales históricos.
  *
  * - Usa solo **meses completos**: el mes actual queda fuera porque todavía no terminó.
  * - Rellena con 0 los meses sin anotaciones entre el primer mes con datos y el mes anterior al actual

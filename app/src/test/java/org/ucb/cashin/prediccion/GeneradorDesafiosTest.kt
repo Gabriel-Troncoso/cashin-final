@@ -109,6 +109,20 @@ class GeneradorDesafiosTest {
 
     // Límites realistas
 
+    @Test fun `el limite total parte del promedio de meses completos`() {
+        val historiaVariable = historia.copy(totales = listOf(
+            totales(meses[0], "600"),
+            totales(meses[1], "900"),
+            totales(meses[2], "1500"),
+            totales(YearMonth.from(lunes), "6000"),
+        ))
+
+        val reto = armar(PlantillaDesafio.M_TOTAL, h = historiaVariable)!!
+
+        assertEquals(bd("1000.00"), reto.basadoEn)
+        assertEquals(bd("900.00"), reto.montoLimite)
+    }
+
     @Test fun `limite de categoria con 15 por ciento menos de lo de costumbre`() {
         val ali = armar(PlantillaDesafio.S_CATEGORIA_1)!!
         assertEquals("c-ali", ali.categoriaId)

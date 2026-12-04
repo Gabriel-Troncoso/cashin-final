@@ -103,16 +103,3 @@ fun desglosarGastos(
 /** Si una anotación cuenta para un reto de límite: igual que lo mide el servidor (fn_medir_desafio). */
 fun cuentaParaLimites(planificadoId: String?, categoriaId: String, excluidas: Set<String>): Boolean =
     planificadoId == null && categoriaId !in excluidas
-
-/**
- * Lo que queda libre al mes sin hacer ningún sacrificio. Se toma el mayor gasto entre el pronóstico
- * y lo comprometido: un pago recién creado baja la capacidad aunque aún no esté en el historial.
- */
-fun capacidadDeAhorro(
-    ingresosEsperados: BigDecimal,
-    gastosEsperados: BigDecimal,
-    desglose: DesgloseGastos?,
-): BigDecimal {
-    val gastos = desglose?.let { gastosEsperados.max(it.comprometidoMensual) } ?: gastosEsperados
-    return (ingresosEsperados - gastos).setScale(2, RoundingMode.HALF_UP)
-}

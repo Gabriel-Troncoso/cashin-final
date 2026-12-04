@@ -1,6 +1,6 @@
 # Cashin
 
-Libreta digital de finanzas personales para Android: anotas gastos, ingresos, pagos esperados, metas de ahorro y deudas, y **Salchi**, el avatar, te acompaña con consejos y desafíos al estilo Duolingo.
+Libreta digital de finanzas personales para Android. Puedes anotar gastos, ingresos, pagos esperados, metas de ahorro y deudas, y participar en desafíos semanales y mensuales. Cashi celebra tus rachas y logros.
 
 > **Cashin no maneja dinero.** Solo guarda anotaciones: no hay saldos, cuentas ni transferencias.
 
@@ -16,7 +16,7 @@ Proyecto del Taller de Sistemas de Información · Equipo: Dabner · Andy · Car
 | App | Kotlin · Jetpack Compose (Material 3) · MVVM con ViewModel + StateFlow · Navigation Compose |
 | Backend | Supabase: PostgreSQL + RLS, Auth y funciones SQL (no hay servidor propio) |
 | Cliente | supabase-kt (auth, postgrest, functions) + Ktor OkHttp · kotlinx.serialization |
-| IA | Motor de predicción propio en Kotlin (`prediccion/`), sin APIs externas |
+| Desafíos | Reglas en Kotlin, con límites de gasto basados en promedios del historial |
 
 ## Requisitos
 

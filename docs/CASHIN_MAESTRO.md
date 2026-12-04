@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Proyecto | Cashin — libreta digital de finanzas personales con asistente de IA |
+| Proyecto | Cashin — libreta digital de finanzas personales con desafíos y rachas |
 | Materia | Taller de Sistemas de Información |
 | Equipo | Dabner · Andy · Carlos |
 | Duración | 5 sprints de 1 semana; cada uno se entrega **el martes a las 17:30** (S2: 27/10 → S5: 17/11/2026) |
@@ -21,13 +21,9 @@
 
 ## 1. Contexto del producto
 
-Cashin es una **app Android** donde la persona **anota** sus gastos, ingresos, pagos esperados, metas de ahorro y deudas. Un **avatar** (el perrito salchicha de Cashin) la acompaña al estilo Duolingo: da consejos, celebra rachas y propone desafíos.
+Cashin es una **app Android** donde la persona **anota** sus gastos, ingresos, pagos esperados, metas de ahorro y deudas. Un **avatar** (el perrito salchicha de Cashin) la acompaña al estilo Duolingo: celebra las rachas y los logros.
 
-Lo que diferencia a Cashin es un **asistente de IA predictiva propia** (no generativa, ver §8) que:
-
-1. **Propone desafíos semanales y mensuales** según el historial de la persona (por ejemplo: "Esta semana gasta máximo 150 Bs en comida fuera").
-2. **Estima cuánto tiempo falta para una meta** (por ejemplo: "Al ritmo actual juntas los 2.500 Bs del celular en ~5 meses").
-3. **Da consejos cortos** a través del avatar.
+Los desafíos semanales y mensuales se generan con reglas de actividad y del historial registrado. Inicio muestra los ingresos y gastos anotados del mes, y las metas muestran el avance de los aportes registrados.
 
 ### 1.1 Principio no negociable
 
@@ -38,7 +34,6 @@ Lo que diferencia a Cashin es un **asistente de IA predictiva propia** (no gener
 
 - **Registro rápido:** anotar un gasto debe tomar menos de 10 segundos (monto → categoría → guardar).
 - **Privacidad por usuario:** cada persona solo ve sus datos. Lo garantiza la base de datos (RLS), no solo la app.
-- **El motor calcula, las plantillas explican:** los números (pronósticos, meses restantes, límites de desafíos) salen de modelos estadísticos en Kotlin; el avatar los explica con plantillas de `strings.xml`. No hay IA generativa.
 - **Hora de Bolivia:** todo cálculo por día o por mes usa `America/La_Paz`.
 - **Archivar en lugar de borrar** categorías, para no romper el historial.
 
@@ -54,7 +49,6 @@ Lo que diferencia a Cashin es un **asistente de IA predictiva propia** (no gener
 | M4 | Resumen | Alta | Totales del mes, gasto por categoría |
 | M5 | Planificados | Media | Gastos e ingresos esperados (alquiler, sueldo) y convertirlos en registro |
 | M6 | Metas | Alta | Crear meta, anotar ahorro o retiro, ver avance |
-| M7 | Asistente IA | Alta | Estimación de metas, consejos, generación de desafíos |
 | M8 | Gamificación | Alta | XP, nivel, racha, desafíos, avatar |
 | M9 | Deudas | Baja | "Debo" y "Me deben", abonos, pendiente |
 
@@ -87,9 +81,7 @@ Formato de ID: `HU-XX`. Cada HU es una tarjeta en Trello y una rama en GitHub.
 | HU-17 | M6 | Quiero crear una meta de ahorro | Nombre, monto objetivo, fecha límite opcional |
 | HU-18 | M6 | Quiero anotar un ahorro o retiro en la meta | El retiro no supera lo ahorrado |
 | HU-19 | M6 | Quiero ver el avance de la meta | Barra de progreso con monto y porcentaje |
-| HU-20 | M7 | Quiero saber cuánto me falta para mi meta | Estimación en meses + explicación del avatar |
-| HU-21 | M7 | Quiero recibir consejos del avatar | Consejo corto basado en mis datos del mes en la pantalla de inicio |
-| HU-22 | M8 | Quiero recibir desafíos semanales y mensuales | La IA propone 3 opciones y yo acepto una |
+| HU-22 | M8 | Quiero recibir desafíos semanales y mensuales | La app asigna desafíos mediante reglas de actividad e historial de gasto |
 | HU-23 | M8 | Quiero ver si cumplí un desafío | Al terminar el periodo se marca cumplido o fallido y gano XP |
 | HU-24 | M8 | Quiero ganar XP y mantener una racha | XP por anotar; racha por días consecutivos anotando |
 | HU-25 | M9 | Quiero anotar una deuda (debo / me deben) | Contraparte, monto total, fecha límite opcional |
@@ -110,7 +102,7 @@ Formato de ID: `HU-XX`. Cada HU es una tarjeta en Trello y una rama en GitHub.
 | Serialización | **kotlinx.serialization** | Objetos Kotlin ⇄ JSON |
 | Base de datos | **PostgreSQL** (de Supabase) con **RLS** | Datos y privacidad |
 | Login con Google (Sprint 3) | **Credential Manager** vía `compose-auth` (repositorio `supabase-kt-plugins`) | Ingreso con Google nativo |
-| IA | **Motor de predicción propio** en Kotlin (paquete `prediccion/`), sin APIs externas | Pronósticos, estimación de metas, desafíos, consejos |
+| Desafíos | Reglas en Kotlin | Asignación periódica y límites basados en datos históricos |
 | Avatar | **Lottie Compose** (animaciones) o PNG | Avatar animado |
 | Gráficos | Compose puro (Canvas) o **Vico** | Gasto por categoría |
 | Control de versiones | Git + GitHub (pull requests) | Trabajo en equipo |
@@ -136,10 +128,9 @@ Formato de ID: `HU-XX`. Cada HU es una tarjeta en Trello y una rama en GitHub.
 
 ### 4.1 Por qué este stack (para defender en la presentación)
 
-- **Un solo lenguaje en la app** (Kotlin), incluido el motor de IA; en el servidor solo SQL.
+- **Un solo lenguaje en la app** (Kotlin). Las reglas de persistencia del servidor se escriben en SQL.
 - **Supabase** nos da PostgreSQL real (relacional, el mismo SQL del curso), login con Google y recuperación de contraseña ya resueltos. Eso elimina un backend completo con JWT, BCrypt, sesiones y servidor de correo.
 - **RLS** (Row Level Security) hace que la propia base de datos impida ver datos ajenos, aunque la app tuviera un error.
-- **IA propia sin APIs externas:** el motor corre en el celular, no tiene costo, no necesita claves secretas y los datos no salen del dispositivo (ver §8).
 
 ---
 
@@ -156,20 +147,12 @@ Formato de ID: `HU-XX`. Cada HU es una tarjeta en Trello y una rama en GitHub.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-La IA no tiene servidor propio ni APIs externas: el motor `prediccion/` corre dentro de la app.
-
 **Flujo de un registro ("gasté 20 Bs en almuerzo con QR"):**
 1. La pantalla valida monto > 0 y categoría.
 2. El ViewModel llama a `RegistroRepository.crear(...)`.
 3. El repositorio hace `insert` en la tabla `registro` con supabase-kt.
 4. PostgreSQL verifica RLS, los CHECK y las claves foráneas, y un trigger suma XP y actualiza la racha.
 5. La app actualiza el historial y el resumen.
-
-**Flujo de la IA predictiva:**
-1. El ViewModel pide al `ResumenRepository` las vistas `v_totales_mes` y `v_gasto_categoria_mes` (y `v_avance_meta` para metas). RLS asegura que solo llegan los datos del usuario.
-2. El **motor** (`prediccion/`, Kotlin puro) calcula en el celular: arma la serie mensual, pronostica, proyecta el mes y estima metas o desafíos.
-3. El motor devuelve un `MensajeAvatar` (plantilla + ánimo + datos); la UI lo convierte en texto de `strings.xml` y en la pose de Cashi.
-4. Si el usuario acepta un desafío, la app lo guarda con la función SQL `aceptar_desafio(...)` (§7.2).
 
 ---
 
@@ -336,7 +319,7 @@ Plantilla: `local.properties.example`. Andy comparte los valores por mensaje pri
 | `002_rls.sql` | Políticas RLS: cada usuario solo ve y cambia lo suyo | ✅ probado |
 | `003_gamificacion.sql` | Funciones de desafíos y XP por completar metas (§7.2) | 🔨 Sprint 4 (pruebas en `tests/pruebas_gamificacion.sql`) |
 
-Datos de demostración (no es migración): `supabase/seed/demo_historial.sql` llena 4 meses de historia y una meta para una cuenta existente, para mostrar el motor de predicción. Se ejecuta **una sola vez** por cuenta.
+Datos de demostración (no es migración): `supabase/seed/demo_historial.sql` llena 4 meses de historia y una meta para una cuenta existente, para mostrar los reportes y desafíos. Se ejecuta **una sola vez** por cuenta.
 
 Cómo ejecutarlos y probarlos: `docs/SUPABASE.md`.
 
@@ -414,40 +397,11 @@ Todas son `security definer set search_path = public`, filtran siempre por `auth
 
 ---
 
-## 8. IA predictiva
+## 8. Desafíos y resúmenes
 
-Cashin usa un **motor de predicción propio**, escrito en Kotlin puro en el paquete `prediccion/` (sin `android.*`, `androidx.*` ni Supabase). Recibe los datos de las vistas, calcula en el celular y devuelve números y mensajes de plantilla. **No es IA generativa:** no se llama a Gemini, OpenAI ni ninguna API externa.
-
-### 8.1 Modelos
-
-| Pieza | Archivo | Modelo |
-|---|---|---|
-| Serie mensual | `SerieMensual.kt` (`construirSerie`) | Convierte `v_totales_mes` en una serie de meses **completos** (sin el actual), rellenando con 0 los meses sin registros. |
-| Pronóstico del siguiente mes | `Pronostico.kt` (`pronosticarSiguienteMes`) | 1 mes → ese valor (margen 25 %). 2 meses → promedio. 3 o más → **regresión lineal por mínimos cuadrados** (últimos hasta 6 meses) combinada **50/50 con un promedio móvil ponderado** (el mes reciente pesa más). Margen = **desviación estándar de los residuos** (mínimo 10 %). Confianza: BAJA (1–2 meses), MEDIA (3–5), ALTA (6+). |
-| Proyección del mes actual | `Pronostico.kt` (`proyectarMesActual`, `pronosticarProximoMes`) | Ritmo = gastado ÷ día del mes × días del mes, **mezclado** con el pronóstico según el avance del mes (al inicio manda la historia, al final manda el ritmo real). |
-| Estimación de metas (HU-20) | `EstimadorMeta.kt` (`estimarMeta`) | Ritmo de ahorro = promedio de **aportes netos** de los últimos 3 meses con aportes (si hay 2+ meses); si no, **capacidad de ahorro** = ingresos esperados − gastos esperados. Meses = ⌈faltante ÷ ritmo⌉; se compara con la fecha límite. |
-| Mensajes del avatar | `MensajesAvatar.kt` | Decide la **plantilla** (`TipoMensaje`), el ánimo y los datos; la UI la traduce con `MensajePrediccion.kt` a `strings.xml` y a la pose de Cashi. |
-| Desafíos y consejo del día (Sprint 4) | `GeneradorDesafios.kt`, `Consejos.kt` | Propuestas de desafío por reglas (límite por categoría = 85 % del promedio, límite total = 90 % del pronóstico, días de registro) y consejo del día por prioridad (racha en riesgo, desafío en riesgo, categoría que sube, gasto más rápido, meta cerca, racha buena). |
-
-### 8.2 Por qué predictiva y no generativa
-
-- **Números exactos y explicables:** cada cifra sale de una fórmula que se puede mostrar y defender; un modelo generativo puede inventar cifras.
-- **Sin costo ni límites:** no hay cuotas de API, claves secretas ni dependencia de un servicio externo.
-- **Privacidad:** los datos no salen del celular más allá de Supabase (protegido con RLS).
-- **Funciona siempre:** si no hay datos, el motor responde un mensaje de "sin datos" en vez de fallar.
-
-### 8.3 Evaluación
-
-- **Error medio absoluto walk-forward** (`errorMedioAbsoluto`): para cada mes desde el 3.º se pronostica solo con los meses anteriores y se compara con lo real (necesita 4+ meses).
-- **Pruebas unitarias** en `app/src/test/java/org/ucb/cashin/prediccion/` (serie, pronóstico, estimación de metas, mensajes; y en el Sprint 4, generador de desafíos y consejos).
-- Para la demo: `supabase/seed/demo_historial.sql` carga 4 meses con tendencia creciente.
-
-### 8.4 Límites
-
-- Necesita **1 a 3 meses de historia** para pronósticos útiles; con menos, la confianza es BAJA o SIN_DATOS y el avatar pide anotar más.
-- Supone que el comportamiento reciente se mantiene: no anticipa gastos extraordinarios (un viaje, una emergencia).
-- Solo ve lo que el usuario anota: si no anota, el modelo no lo sabe.
-
+- **Desafíos:** el generador de Kotlin propone límites a partir de promedios históricos y usa reglas de actividad para desafíos de registro o ahorro. Para el gasto total usa meses completos y excluye los compromisos y categorías que quedan fuera de los retos.
+- **Inicio y reportes:** muestran los totales y comparaciones que salen de las anotaciones registradas.
+- **Metas:** muestran el monto aportado, el porcentaje, el faltante y la fecha límite elegida por el usuario.
 ---
 
 ## 9. Diseño (UI)
@@ -579,7 +533,6 @@ Toda salida de la IA **se revisa y se entiende** antes de subirla. En la defensa
 | Riesgo | Plan |
 |---|---|
 | Login con Google no funciona a tiempo (SHA-1, client ID) | El correo y la contraseña son el camino principal; Google se terminó de mover al S3 para no frenar el S2 |
-| El motor de predicción tiene poca historia y pronostica mal | Confianza BAJA / SIN_DATOS con mensajes que piden anotar más; para la demo, `seed/demo_historial.sql` |
 | El proyecto gratuito de Supabase se pausa por inactividad | Entrar al panel al menos una vez por semana; antes de la presentación, abrir la app el día anterior |
 | Atraso en un sprint | Deudas (M9) y gráfico de categorías (HU-14) son lo primero que se recorta |
 | Alguien no puede trabajar una semana | Sus tarjetas vuelven a `Por hacer` el miércoles y las toma quien tenga menos carga |
@@ -594,7 +547,6 @@ Toda salida de la IA **se revisa y se entiende** antes de subirla. En la defensa
 - **Desafío:** reto semanal o mensual con una regla verificable que otorga XP.
 - **RLS:** Row Level Security, regla de PostgreSQL que filtra filas por usuario.
 - **Función SQL (rpc):** función de PostgreSQL que la app llama por nombre; la usamos para desafíos y XP, que la app no puede escribir directo.
-- **IA predictiva:** modelos estadísticos que pronostican a partir del historial (no redactan texto como la IA generativa).
 - **XP / racha:** puntos de experiencia y días seguidos anotando.
 
 ---
@@ -619,8 +571,7 @@ Toda salida de la IA **se revisa y se entiende** antes de subirla. En la defensa
 - Mis categorías: crear y archivar (HU-11/12).
 - Pagos planificados: crear y marcar como pagado, una vez por fecha (HU-15/16).
 - Metas: crear, editar, ahorros y retiros, detalle con movimientos, completadas en su propia sección (HU-17–19).
-- **Motor de predicción** `prediccion/` con pruebas: serie mensual, pronóstico (regresión + promedio ponderado), proyección del mes, estimación de metas (HU-20) y mensajes del avatar. Inicio muestra la proyección del mes y el pronóstico del próximo.
-- Se descartó la IA generativa (Gemini + Edge Function `ia-asistente`); ver §8.
+- La versión de ese sprint incluía pronósticos y estimaciones de metas. Esa funcionalidad se retiró posteriormente.
 - Marcadores "próximamente" para Desafíos (S4) y Deudas (S5), abiertos desde el Perfil.
 - Datos de demostración: `supabase/seed/demo_historial.sql`.
 - Pendiente que pasa al S4 (opcional) / S5: ingreso con Google (HU-02).

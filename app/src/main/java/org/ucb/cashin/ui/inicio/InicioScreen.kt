@@ -28,11 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,27 +54,18 @@ import org.ucb.cashin.model.EstadoMeta
 import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.ProgresoDesafio
 import org.ucb.cashin.model.ReglaDesafio
-import org.ucb.cashin.prediccion.Animo
-import org.ucb.cashin.prediccion.Confianza
-import org.ucb.cashin.prediccion.EstadoPlan
-import org.ucb.cashin.prediccion.MensajeAvatar
-import org.ucb.cashin.prediccion.PlanAhorro
-import org.ucb.cashin.prediccion.TipoMensaje
 import org.ucb.cashin.ui.components.AvatarImagen
 import org.ucb.cashin.ui.components.BarraEstadisticas
+import org.ucb.cashin.ui.components.BarraProgreso
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.ChipSube
-import org.ucb.cashin.ui.components.ComoLoCalcule
 import org.ucb.cashin.ui.components.Confeti
 import org.ucb.cashin.ui.components.Emocion
 import org.ucb.cashin.ui.components.EstadoCargando
 import org.ucb.cashin.ui.components.EstadoError
 import org.ucb.cashin.ui.components.RecursoCashi
 import org.ucb.cashin.ui.components.TarjetaJuego
-import org.ucb.cashin.ui.components.TiraCamino
-import org.ucb.cashin.ui.components.emocion
 import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.components.texto
 import org.ucb.cashin.ui.desafios.ProgresoDeDesafio
 import org.ucb.cashin.ui.desafios.ResultadoDesafioDialogo
 import org.ucb.cashin.ui.metas.alcanzada
@@ -95,8 +84,7 @@ private val TAMANO_CASHI = 210.dp
 private val FOCO_CONFETI = 300.dp
 
 /**
- * Inicio corto: saludo con racha y nivel, consejo de Cashi, la meta principal con su camino,
- * cómo va el mes (HU-13) y un reto. HU-21: consejo del día. HU-23/24: celebraciones.
+ * Inicio muestra el saludo, la racha, la meta principal, los totales del mes y un desafío.
  */
 @Composable
 fun InicioScreen(
@@ -155,9 +143,6 @@ fun InicioContenido(
         )
 
         else -> Box(modifier = Modifier.fillMaxSize()) {
-            var caminoVisto by rememberSaveable { mutableStateOf(false) }
-            LaunchedEffect(Unit) { caminoVisto = true }
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,7 +156,7 @@ fun InicioContenido(
                 if (estado.metasDisponibles) {
                     val meta = estado.metaPrincipal
                     if (meta != null) {
-                        TarjetaTuMeta(meta, estado.planMeta, animarEntrada = !caminoVisto, onClick = { onMetaClick(meta.metaId) })
+                        TarjetaTuMeta(meta, onClick = { onMetaClick(meta.metaId) })
                     } else {
                         TarjetaSinMetas(estado.tieneMetasCompletadas, onNuevaMeta)
                     }
@@ -255,39 +240,14 @@ private fun AvisoDesafiosNuevos(onVer: () -> Unit) {
     }
 }
 
-/**
- * La pose de Cashi en Inicio según lo que dice: preocupado si hay que cuidarse, pensando sin datos,
- * cool si la racha o los ingresos van bien, ahorro con dinero o metas, subida de nivel con XP y feliz lo demás.
- */
-private fun MensajeAvatar.recursoEnInicio(): RecursoCashi = when (tipo) {
-    TipoMensaje.RACHA_EN_RIESGO, TipoMensaje.DESAFIO_EN_RIESGO, TipoMensaje.CATEGORIA_SUBE,
-    TipoMensaje.GASTO_MAS_RAPIDO, TipoMensaje.META_NO_LLEGA, TipoMensaje.META_RITMO_NEGATIVO,
-    -> RecursoCashi.PREOCUPADO
-    TipoMensaje.SIN_DATOS -> RecursoCashi.PENSANDO
-    TipoMensaje.RACHA_BUENA, TipoMensaje.INGRESOS_A_FAVOR -> RecursoCashi.COOL
-    TipoMensaje.INGRESOS_DEL_MES, TipoMensaje.META_CERCA, TipoMensaje.META_ALCANZADA, TipoMensaje.META_ALCANZABLE,
-    -> RecursoCashi.AHORRO
-    TipoMensaje.XP_PARA_NIVEL -> RecursoCashi.SUBIDA_NIVEL
-    TipoMensaje.GASTO_NORMAL, TipoMensaje.META_AVANCE -> RecursoCashi.FELIZ
-}
-
-/**
- * HU-21 / HU-24: Cashi grande, con el consejo del día en un globo; al subir de nivel celebra.
- * Queda apoyado sobre la tarjeta siguiente, que tapa el corte de las poses de medio cuerpo.
- */
 @Composable
 private fun MensajeDeCashi(estado: InicioUiState) {
     val nivel = estado.subioANivel
-    val consejo = estado.mensajeIa
-    val emocion = when {
-        nivel != null -> Emocion.CELEBRANDO
-        consejo != null -> consejo.animo.emocion()
-        else -> Emocion.FELIZ
-    }
-    val texto = when {
-        nivel != null -> stringResource(R.string.inicio_subiste_nivel, nivel)
-        consejo != null -> consejo.texto()
-        else -> stringResource(R.string.inicio_cashi_saludo)
+    val emocion = if (nivel != null) Emocion.CELEBRANDO else Emocion.FELIZ
+    val texto = if (nivel != null) {
+        stringResource(R.string.inicio_subiste_nivel, nivel)
+    } else {
+        stringResource(R.string.inicio_cashi_saludo)
     }
     val colorGlobo = CashinColores.fondoAvatar
     val escala = remember { Animatable(0.75f) }
@@ -326,11 +286,7 @@ private fun MensajeDeCashi(estado: InicioUiState) {
         AvatarImagen(
             emocion = emocion,
             tamano = TAMANO_CASHI,
-            recurso = when {
-                nivel != null -> RecursoCashi.SUBIDA_NIVEL
-                consejo != null -> consejo.recursoEnInicio()
-                else -> RecursoCashi.FELIZ
-            },
+            recurso = if (nivel != null) RecursoCashi.SUBIDA_NIVEL else RecursoCashi.FELIZ,
             modifier = Modifier.graphicsLayer {
                 transformOrigin = TransformOrigin(0.5f, 1f)
                 scaleX = escala.value
@@ -341,20 +297,12 @@ private fun MensajeDeCashi(estado: InicioUiState) {
 }
 
 @Composable
-private fun TarjetaTuMeta(meta: AvanceMeta, plan: PlanAhorro?, animarEntrada: Boolean, onClick: () -> Unit) {
-    val sinCamino = plan == null || plan.estado == EstadoPlan.SIN_DATOS
-    val paso = plan?.pasoActual
-    val (principal, secundario) = when {
-        meta.alcanzada -> stringResource(R.string.metas_objetivo_llegado) to stringResource(R.string.inicio_marcala)
-        plan?.estado == EstadoPlan.SIN_DATOS -> stringResource(R.string.plan_sin_datos_titulo) to stringResource(R.string.plan_sin_datos)
-        paso != null -> stringResource(
-            if (paso.esMeta) R.string.camino_ultimo else R.string.metas_proximo_ahorro,
-            Formato.montoEntero(paso.monto),
-            Formato.fechaCorta(paso.fecha),
-        ) to null
-        else -> stringResource(R.string.metas_te_faltan, Formato.monto(meta.faltante)) to null
+private fun TarjetaTuMeta(meta: AvanceMeta, onClick: () -> Unit) {
+    val principal = if (meta.alcanzada) {
+        stringResource(R.string.metas_objetivo_llegado)
+    } else {
+        stringResource(R.string.metas_te_faltan, Formato.monto(meta.faltante))
     }
-
     TarjetaJuego(onClick = onClick, conRelleno = false) {
         Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp)) {
             Text(
@@ -381,7 +329,7 @@ private fun TarjetaTuMeta(meta: AvanceMeta, plan: PlanAhorro?, animarEntrada: Bo
                 )
             }
         }
-        TiraCamino(plan = plan, lograda = meta.alcanzada, animarEntrada = animarEntrada)
+        BarraProgreso(progreso = meta.progreso, modifier = Modifier.padding(horizontal = 14.dp))
         Column(modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 6.dp)) {
             Text(
                 text = principal,
@@ -389,9 +337,9 @@ private fun TarjetaTuMeta(meta: AvanceMeta, plan: PlanAhorro?, animarEntrada: Bo
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            if (secundario != null) {
+            if (meta.alcanzada) {
                 Text(
-                    text = secundario,
+                    text = stringResource(R.string.inicio_marcala),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -402,7 +350,7 @@ private fun TarjetaTuMeta(meta: AvanceMeta, plan: PlanAhorro?, animarEntrada: Bo
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = stringResource(if (meta.alcanzada || sinCamino) R.string.inicio_ver_meta else R.string.inicio_ver_camino),
+                    text = stringResource(R.string.inicio_ver_meta),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -450,72 +398,27 @@ private fun TarjetaSinMetas(tieneCompletadas: Boolean, onNuevaMeta: () -> Unit) 
     }
 }
 
-/**
- * HU-13 + "¿Me alcanza este mes?": primero la respuesta, debajo gastos, ingresos y diferencia.
- * Es solo una diferencia entre lo anotado, no un saldo (Cashin no maneja dinero).
- */
+/** Totales de las anotaciones del mes. */
 @Composable
 private fun TarjetaEsteMes(estado: InicioUiState) {
     val color = MaterialTheme.colorScheme.onSecondary
-    val suave = color.copy(alpha = 0.82f)
-    val sobrante = estado.sobranteDelMes
-    val redondeado = sobrante?.abs()?.let { Formato.aproximado(it) }
-    val (frase, detalle) = when {
-        !estado.hayPronostico -> stringResource(R.string.inicio_pronostico_sin_datos) to null
-        sobrante == null -> stringResource(R.string.inicio_alcanza_sin_ingresos, Formato.montoAproximado(estado.proyeccionMes)) to null
-        redondeado?.signum() == 0 -> stringResource(R.string.inicio_alcanza_justo) to null
-        sobrante.signum() > 0 -> stringResource(R.string.inicio_alcanza_si) to
-            stringResource(R.string.inicio_alcanza_sobra, Formato.montoAproximado(sobrante))
-        else -> stringResource(R.string.inicio_alcanza_no) to
-            stringResource(R.string.inicio_alcanza_falta, Formato.montoAproximado(sobrante.abs()))
-    }
-
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.secondary,
         contentColor = color,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = if (estado.hayPronostico) 2.dp else 12.dp)) {
+        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
             Text(
                 text = stringResource(R.string.inicio_este_mes, Formato.nombreMes(Formato.hoy())),
                 style = MaterialTheme.typography.bodySmall,
-                color = suave,
+                color = color.copy(alpha = 0.82f),
             )
-            Text(
-                text = frase,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(top = 1.dp),
-            )
-            if (detalle != null) {
-                Text(
-                    text = detalle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
             HorizontalDivider(modifier = Modifier.padding(vertical = Espacio.s), color = color.copy(alpha = 0.2f))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TotalDelMes(stringResource(R.string.inicio_gastos), estado.totalGastos, Modifier.weight(1f))
                 TotalDelMes(stringResource(R.string.inicio_ingresos), estado.totalIngresos, Modifier.weight(1f))
                 TotalDelMes(stringResource(R.string.inicio_diferencia_corta), estado.diferencia, Modifier.weight(1f))
-            }
-            if (estado.hayPronostico) {
-                val meses = estado.pronosticoMes.mesesUsados
-                val proximo = estado.pronosticoProximo
-                val usados = pluralStringResource(R.plurals.inicio_como_calcule, meses, meses)
-                ComoLoCalcule(
-                    detalle = if (proximo.confianza != Confianza.SIN_DATOS) {
-                        usados + " " + stringResource(
-                            R.string.inicio_como_proximo,
-                            Formato.montoAproximado(proximo.minimo),
-                            Formato.montoAproximado(proximo.maximo),
-                        )
-                    } else {
-                        usados
-                    },
-                    color = color,
-                )
             }
         }
     }
@@ -595,7 +498,6 @@ private fun InicioPreview() = CashinTheme {
             anotoHoy = true,
             nivel = 2,
             xp = 230,
-            mensajeIa = MensajeAvatar(TipoMensaje.RACHA_BUENA, Animo.FELIZ, dias = 4),
             metaPrincipal = AvanceMeta(
                 metaId = "1", usuarioId = "u", nombre = "Celular nuevo",
                 montoObjetivo = BigDecimal("2500.00"), estado = EstadoMeta.ACTIVA, totalAhorrado = BigDecimal("1051.00"),
