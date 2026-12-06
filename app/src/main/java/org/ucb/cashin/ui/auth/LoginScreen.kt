@@ -35,7 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.compose.viewmodel.koinViewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.ui.components.RecursoCashi
 import org.ucb.cashin.ui.components.CashinBoton
@@ -50,16 +50,16 @@ fun LoginScreen(
     onCrearCuenta: () -> Unit,
     onOlvideContrasena: () -> Unit,
     onAtras: (() -> Unit)? = null,
-    viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory),
+    viewModel: LoginViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
     // HU-02: la hoja de cuentas de Google (Credential Manager). Null si falta GOOGLE_WEB_CLIENT_ID.
     val google = viewModel.googleNativo?.rememberSignInWithGoogle(
-        onResult = { resultado -> viewModel.onGoogleResultado(traducir(resultado)) },
+        onResult = { resultado -> viewModel.procesar(LoginIntent.GoogleResultado(traducir(resultado))) },
         // Sin Google Play o sin cuentas en el teléfono: se avisa (no se abre el navegador).
-        fallback = { viewModel.onGoogleResultado(ResultadoGoogle.SIN_CUENTA_GOOGLE) },
+        fallback = { viewModel.procesar(LoginIntent.GoogleResultado(ResultadoGoogle.SIN_CUENTA_GOOGLE)) },
     )
 
     // Avisos cortos de Google (sin internet, sin configurar...): se muestran una vez y se limpian.
@@ -67,21 +67,21 @@ fun LoginScreen(
     LaunchedEffect(aviso) {
         if (aviso != null) {
             snackbar.showSnackbar(aviso)
-            viewModel.onAvisoVisto()
+            viewModel.procesar(LoginIntent.AvisoVisto)
         }
     }
 
     LoginContenido(
         estado = estado,
         snackbar = snackbar,
-        onCorreoCambio = viewModel::onCorreoCambio,
-        onContrasenaCambio = viewModel::onContrasenaCambio,
-        onIngresar = viewModel::ingresar,
+        onCorreoCambio = { viewModel.procesar(LoginIntent.CambiarCorreo(it)) },
+        onContrasenaCambio = { viewModel.procesar(LoginIntent.CambiarContrasena(it)) },
+        onIngresar = { viewModel.procesar(LoginIntent.Ingresar) },
         onGoogle = {
             if (google == null) {
-                viewModel.onGoogleSinConfigurar()
+                viewModel.procesar(LoginIntent.GoogleSinConfigurar)
             } else {
-                viewModel.onGoogleInicio()
+                viewModel.procesar(LoginIntent.GoogleInicio)
                 google.startFlow()
             }
         },
@@ -92,12 +92,12 @@ fun LoginScreen(
 
     if (estado.correoConCuenta) {
         AlertDialog(
-            onDismissRequest = viewModel::onCerrarCorreoConCuenta,
+            onDismissRequest = { viewModel.procesar(LoginIntent.CerrarCorreoConCuenta) },
             containerColor = MaterialTheme.colorScheme.background,
             title = { Text(stringResource(R.string.login_google_correo_titulo)) },
             text = { Text(stringResource(R.string.login_google_correo_mensaje)) },
             confirmButton = {
-                TextButton(onClick = viewModel::onCerrarCorreoConCuenta) { Text(stringResource(R.string.accion_aceptar)) }
+                TextButton(onClick = { viewModel.procesar(LoginIntent.CerrarCorreoConCuenta) }) { Text(stringResource(R.string.accion_aceptar)) }
             },
         )
     }

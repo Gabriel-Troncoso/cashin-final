@@ -15,6 +15,9 @@ val localProps = Properties().apply {
 }
 fun propLocal(nombre: String): String = localProps.getProperty(nombre, "").trim()
 
+fun literalConfig(valor: String): String =
+    "\"" + valor.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "org.ucb.cashin"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -26,9 +29,25 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${propLocal("SUPABASE_URL")}\"")
-        buildConfigField("String", "SUPABASE_KEY", "\"${propLocal("SUPABASE_KEY")}\"")
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${propLocal("GOOGLE_WEB_CLIENT_ID")}\"")
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+    }
+
+    flavorDimensions += "entorno"
+    productFlavors {
+        create("dev") {
+            dimension = "entorno"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Cashin Dev"
+            for (campo in listOf("SUPABASE_URL", "SUPABASE_KEY", "GOOGLE_WEB_CLIENT_ID")) {
+                buildConfigField("String", campo, literalConfig(propLocal("DEV_$campo")))
+            }
+        }
+        create("prod") {
+            dimension = "entorno"
+            for (campo in listOf("SUPABASE_URL", "SUPABASE_KEY", "GOOGLE_WEB_CLIENT_ID")) {
+                buildConfigField("String", campo, literalConfig(propLocal(campo)))
+            }
+        }
     }
 
     buildTypes {
@@ -65,6 +84,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.koin.androidx.compose)
     // AndroidX + Compose
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

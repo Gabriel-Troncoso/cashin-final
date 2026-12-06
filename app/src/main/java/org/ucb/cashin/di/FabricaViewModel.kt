@@ -10,11 +10,7 @@ import org.ucb.cashin.CashinApp
 /**
  * Crea la fábrica de un ViewModel tomando sus repositorios del [AppContainer].
  *
- *     class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
- *         companion object { val Factory = fabricaDe { LoginViewModel(it.authRepository) } }
- *     }
- *
- * y en la pantalla:  viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory)
+ * Login obtiene su ViewModel directamente desde Koin.
  */
 inline fun <reified VM : ViewModel> fabricaDe(
     crossinline crear: (AppContainer) -> VM,
