@@ -32,9 +32,16 @@ cd Taller-Cashin
 cp local.properties.example local.properties   # en Windows: copy local.properties.example local.properties
 ```
 
-1. Abre `local.properties` y pega `SUPABASE_URL` y `SUPABASE_KEY`.
+1. Abre `local.properties` y configura las claves de la variante que vas a usar.
 2. Abre la carpeta en Android Studio → espera el **Gradle Sync**.
-3. Elige el módulo **app** y presiona ▶ **Run**.
+3. En **Build Variants**, selecciona `prodDebug` o `devDebug` y ejecuta el módulo **app**.
+
+| Variante | ID de aplicación | Propiedades locales |
+|---|---|---|
+| `prod` | `org.ucb.cashin` | `SUPABASE_URL`, `SUPABASE_KEY`, `GOOGLE_WEB_CLIENT_ID` |
+| `dev` | `org.ucb.cashin.dev` | `DEV_SUPABASE_URL`, `DEV_SUPABASE_KEY`, `DEV_GOOGLE_WEB_CLIENT_ID` |
+
+`dev` usa sus propias propiedades para evitar acceder por defecto al backend de producción. El ingreso con Google requiere registrar el ID de aplicación y la firma de la variante que se instalará.
 
 Si falta `local.properties`, la app abre igual y muestra en pantalla qué configurar.
 
@@ -45,8 +52,8 @@ Si falta `local.properties`, la app abre igual y muestra en pantalla qué config
 ### Comandos útiles
 
 ```bash
-./gradlew :app:assembleDebug      # compila el APK de prueba
-./gradlew :app:testDebugUnitTest  # pruebas unitarias (formatos, validaciones, errores)
+./gradlew :app:assembleDevDebug :app:assembleProdDebug
+./gradlew :app:testProdDebugUnitTest
 ```
 
 ## Estructura
@@ -54,14 +61,14 @@ Si falta `local.properties`, la app abre igual y muestra en pantalla qué config
 ```
 app/src/main/java/org/ucb/cashin/
 ├── CashinApp.kt · MainActivity.kt
-├── di/            AppContainer (cliente Supabase + repositorios) y fabricaDe { } para ViewModels
+├── di/            Koin registra AppContainer y LoginViewModel. Otras pantallas usan fabricaDe { }
 ├── navigation/    Rutas, CashinRaiz (sesión → login o app), AuthNavHost, PrincipalNavHost (barra inferior)
 ├── model/         Una data class por tabla y vista de la BD + enums + ErrorApp
 ├── data/          Repositorios (uno por módulo). Todos usan llamada { } → Result<T>
 ├── ui/
 │   ├── theme/       Colores, tipografía (Poppins), formas y espacios
 │   ├── components/  Botones, campos, tarjetas, avatar, estados, selector de categoría...
-│   ├── auth/        Login, crear cuenta, recuperar contraseña  ✅ Sprint 1
+│   ├── auth/        Login con MVI (intenciones, reductor, estado), crear cuenta y recuperar contraseña
 │   ├── inicio/      Splash e Inicio (bienvenida por ahora)
 │   ├── registros/   Anotar e Historial (marcadores → Sprint 2)
 │   ├── metas/ · perfil/ · categorias/ · planificados/ · desafios/ · deudas/

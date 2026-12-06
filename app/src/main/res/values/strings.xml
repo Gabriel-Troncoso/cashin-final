@@ -23,7 +23,7 @@
 
     <!-- Configuración faltante -->
     <string name="config_falta_titulo">Falta configurar Supabase</string>
-    <string name="config_falta_mensaje">Crea el archivo local.properties en la raíz del proyecto con SUPABASE_URL y SUPABASE_KEY (ver README) y vuelve a compilar la app.</string>
+    <string name="config_falta_mensaje">Configura la URL y la clave de Supabase de esta variante en local.properties (ver README) y vuelve a compilar la app.</string>
 
     <!-- Campos de cuenta -->
     <string name="campo_nombre">¿Cómo te llamas?</string>

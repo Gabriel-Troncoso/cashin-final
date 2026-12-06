@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.AuthRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.comoErrorApp
 import org.ucb.cashin.util.Validaciones
@@ -57,14 +56,16 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
     /** Null si falta GOOGLE_WEB_CLIENT_ID en local.properties. */
     val googleNativo: ComposeAuth? = auth.googleNativo()
 
-    fun onCorreoCambio(valor: String) =
-        _uiState.update { it.copy(correo = valor, errorCorreo = null, error = null) }
+    internal fun procesar(intencion: LoginIntent) {
+        when (intencion) {
+            LoginIntent.Ingresar -> ingresar()
+            else -> _uiState.update { reducirLogin(it, intencion) }
+        }
+    }
 
-    fun onContrasenaCambio(valor: String) =
-        _uiState.update { it.copy(contrasena = valor, errorContrasena = null, error = null) }
-
-    fun ingresar() {
+    private fun ingresar() {
         val estado = _uiState.value
+        if (estado.cargando || estado.cargandoGoogle) return
         val errorCorreo = if (Validaciones.correoValido(estado.correo)) null else R.string.validacion_correo
         val errorContrasena = if (estado.contrasena.isNotEmpty()) null else R.string.validacion_contrasena_vacia
         if (errorCorreo != null || errorContrasena != null) {
@@ -79,29 +80,7 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
         }
     }
 
-    /** Se tocó "Continuar con Google" y se abrió la hoja de cuentas. */
-    fun onGoogleInicio() = _uiState.update { it.copy(cargandoGoogle = true, error = null, avisoGoogle = null) }
-
-    /** Falta GOOGLE_WEB_CLIENT_ID: se avisa en vez de cerrar la app. */
-    fun onGoogleSinConfigurar() = _uiState.update { it.copy(avisoGoogle = R.string.login_google_sin_configurar) }
-
-    fun onGoogleResultado(resultado: ResultadoGoogle) = _uiState.update {
-        when (resultado) {
-            ResultadoGoogle.LISTO, ResultadoGoogle.CANCELADO -> it.copy(cargandoGoogle = false)
-            ResultadoGoogle.SIN_CONEXION -> it.copy(cargandoGoogle = false, avisoGoogle = R.string.login_google_sin_conexion)
-            ResultadoGoogle.SIN_CUENTA_GOOGLE -> it.copy(cargandoGoogle = false, avisoGoogle = R.string.login_google_sin_cuenta)
-            ResultadoGoogle.CUENTA_CON_CORREO -> it.copy(cargandoGoogle = false, correoConCuenta = true)
-            ResultadoGoogle.ERROR -> it.copy(cargandoGoogle = false, avisoGoogle = R.string.login_google_error)
-        }
-    }
-
-    fun onAvisoVisto() = _uiState.update { it.copy(avisoGoogle = null) }
-
-    fun onCerrarCorreoConCuenta() = _uiState.update { it.copy(correoConCuenta = false) }
-
     companion object {
-        val Factory = fabricaDe { LoginViewModel(it.authRepository) }
-
         /** Supabase responde así cuando el correo ya existe con otra forma de entrar. */
         fun esCorreoConCuenta(mensaje: String?): Boolean {
             val texto = mensaje.orEmpty().lowercase()

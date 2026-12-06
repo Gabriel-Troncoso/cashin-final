@@ -9,3 +9,8 @@ SUPABASE_KEY=tu-clave-publica
 
 # Google Cloud → Credenciales → ID de cliente OAuth de tipo "Web" (se usa en el Sprint 2, HU-02)
 GOOGLE_WEB_CLIENT_ID=
+
+# Variante dev (org.ucb.cashin.dev)
+DEV_SUPABASE_URL=
+DEV_SUPABASE_KEY=
+DEV_GOOGLE_WEB_CLIENT_ID=
