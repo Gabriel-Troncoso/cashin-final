@@ -1,68 +1,47 @@
-# Cashin — estructura Multiplatform y revisión de rúbrica
+# Cashin — estructura y estado de la rúbrica
 
-## Alcance y estructura
+Última revisión: 7 de diciembre de 2026, rama `Fix/Arquitectura`.
 
-Partida `85ae0fa`, Categorías `bd9466f`. Referencia local revisada: proyecto hermano `CashIn`, con `shared`, `androidApp` e `iosApp`. El documento CONTEXTO_Cashin_Fase2_Arquitectura.md y los PDF de la materia no estaban disponibles en la copia inspeccionada.
+## Estructura
 
-- `androidApp/`: aplicación financiera Android existente. Su ruta Gradle sigue siendo `:app`, mediante projectDir en settings.gradle.kts.
-- `shared/`: módulo Kotlin Multiplatform con Android, iosArm64 e iosSimulatorArm64; produce el framework estático Shared.
-- `shared/src/commonMain/`: reglas de nombres de Categorías usadas por Android.
-- `shared/src/androidMain/` e `iosMain/`: implementaciones de identificación de plataforma. Carpetas data/domain/presentation preparadas para migraciones posteriores.
-- `commonTest`, `androidHostTest`, `androidDeviceTest` e `iosTest`: ubicaciones de pruebas por plataforma.
-- `iosApp/`: host SwiftUI y proyecto Xcode basados en el anterior, identificador org.ucb.cashin.dev, sin equipo de firma configurado. La pantalla inicial informa que la migración está en curso.
-
-La configuración Gradle de los destinos nuevos aún no se pudo verificar. La app financiera completa sigue implementada en Android; sus pantallas Compose Android, Firebase Android, Room y WorkManager no se trasladaron a commonMain. Los directorios preparados no equivalen a funciones migradas. No se copiaron los módulos de películas, criptomonedas o protobuf del ejemplo, porque no son funcionalidades de esta app.
-
-Firebase Android se configura ahora en `androidApp/src/dev/google-services.json`, ignorado por Git. La clave Loco también debe permanecer fuera de Git.
+- `androidApp/`: la app Android (módulo Gradle `:app`). Cada funcionalidad tiene `data/`, `domain/` y `presentation/` (`screen/`, `viewmodel/`, `state/`).
+- `shared/`: módulo Kotlin Multiplatform. Por ahora solo comparte `ValidacionCategoria`.
+- `iosApp/`: host SwiftUI. No se compiló en esta revisión.
+- Firebase usa `androidApp/src/dev/google-services.json`, que está ignorado por Git. La clave de Loco va en `~/.gradle/gradle.properties`, fuera del repositorio.
 
 ## Verificación ejecutada
 
-Compilación Kotlin JVM aislada del dominio, estado, eventos y ViewModel de Categorías con las clases reales del tema Android y modelos compilados. Ejecución JUnit 4.13.2: **8 pruebas aprobadas** (6 de Categorías y 2 de commonTest). Se usó el compilador disponible 2.4.10 y un R generado para esta verificación; no sustituye la compilación oficial Gradle 2.4.20, la resolución de variantes ni Kotlin/Native.
+| Qué | Resultado |
+|---|---|
+| `:app:testDevDebugUnitTest` | 199 pruebas, 0 fallos |
+| `:app:assembleDevDebug` | Compila |
+| `scripts/verificar_arquitectura.py` | 0 infracciones de dependencias |
+| `:app:connectedDevDebugAndroidTest` (Pixel_6, Android API 37) | 7 de 7 aprobadas: Room 2 y pantallas 5 |
+| App en emulador | Arranca con sesión, muestra Inicio en inglés y el mensaje de Remote Config |
+| Loco | Español (Bolivia) e inglés (USA) con 609 de 609 textos. La exportación es idéntica a los `strings.xml` del proyecto |
 
-- Categorías: carga y orden, pestañas, duplicados, creación, archivado/restauración, importancia, errores y sesión ausente.
-- commonTest: comparación de nombres con espacios/mayúsculas y límite de longitud. Se ejecutaron sobre JVM, no en iOS.
-- `git diff --check`: sin errores.
-- Gradle solicitado: testDevDebugUnitTest, shared:allTests, assembleDevDebug y connectedDevDebugAndroidTest. Bloqueado por permisos de archivo del wrapper y, usando un directorio temporal, por SocketException Operation not permitted al iniciar el daemon. No se ejecutó esa suite ni se generó un nuevo APK.
-- La ejecución con permisos ampliados fue rechazada automáticamente por la política del entorno.
-- No se revalidan aquí las 124 pruebas ni las 7 instrumentadas que se informaron del commit anterior. Las 130 anotaciones Test actuales en Android son un conteo de código, no un resultado de ejecución.
-- `xcodebuild -list` terminó con error 74: Xcode 15.4 no admite el formato 77 del proyecto de referencia. El host requiere una versión compatible de Xcode (16 o posterior); iOS y simulador pendientes de compilación y ejecución.
+Nota: Compose trae `espresso-core` 3.5.0, que en Android reciente falla con `NoSuchMethodException: InputManager.getInstance`. Por eso `androidApp/build.gradle.kts` fija `espresso-core` 3.7.0 para las pruebas instrumentadas.
 
 ## Rúbrica de 100 puntos
 
-El mensaje del docente sustituye las pruebas UI por unidad e integración, y permite demostrar base de datos si no se usa REST. Hay Ktor además de Firestore. Esta tabla evalúa evidencia; la nota numérica corresponde al docente.
-
-| Criterio | Peso | Estado y evidencia pendiente |
+| Criterio | Peso | Estado |
 |---|---:|---|
-| Design System | 5 | Tema y componentes compartidos en Android. Falta revisión visual en dispositivo; aún no compartidos con iOS. |
-| Mockups Figma | 2 | Fuera del alcance acordado; no verificado. |
-| Clean Architecture | 20 | Separación Android ampliada a todas las funcionalidades financieras: fuentes, implementaciones, contratos y casos de uso; ViewModels sin infraestructura. 0 infracciones de imports. Ver CLEAN_ARCHITECTURE.md. Pendientes APK y posible separación futura de DTO/entidades. |
-| MVVM / MVI | 20 | ViewModels y estado observable presentes. Login con reductor; Categorías con eventos y estado. Falta evidencia de ejecución completa actual. |
-| Koin | 5 | Módulos data/domain/presentation y registro de Categorías presentes. Falta confirmar arranque de la app tras los cambios de Gradle. |
-| Unidad e integración | 18 | Revisión posterior de Clean Architecture: 133 pruebas unitarias aprobadas con compilación Kotlin/JUnit aislada. Falta suite oficial Gradle y ejecución instrumentada de Room en dispositivo. |
-| Firebase Remote Config | 5 | Implementado con valores locales y caché. Falta demostrar un parámetro publicado que cambie la app. |
-| Ktor REST / Room | 5 | Integrados tipo de cambio, caché y ajustes de recordatorio. Falta demostrar lectura online y lectura sin conexión en la app actual. |
-| Notificaciones | 5 | Recordatorio interno y WorkManager integrados en Android. Falta observar entrega y permisos en dispositivo. iOS pendiente. |
-| Recursos con Localize | 5 | Recursos y tarea de exportación de Loco presentes. Falta clave, sincronización y traducción completa. |
-| Demo de la app | 10 | Pendiente nuevo APK y demostración en dispositivo tras esta migración. |
+| Design System | 5 | Tema y componentes propios en `designsystem/`. |
+| Mockups Figma | 2 | Pendiente: agregar el link al README. |
+| Clean Architecture | 20 | Capas data/domain/presentation en todas las funcionalidades y 0 infracciones. Detalle en [CLEAN_ARCHITECTURE.md](CLEAN_ARCHITECTURE.md). Detalles menores: 3 ViewModels usan utilidades de `designsystem`. |
+| MVVM / MVI | 20 | Todas las pantallas usan `UiState` + `Event` + `Effect` en `state/`, `emitEvent` en el ViewModel y efectos de un solo uso con `SharedFlow`. Excepciones: `SesionViewModel` (solo observa la sesión) y los ViewModels de recordatorio y tipo de cambio. |
+| Koin | 5 | Módulos `DataModule`, `DomainModule` y `PresentationModule`. La app arranca en el emulador. |
+| Unidad e integración | 18 | 199 pruebas unitarias: casos de uso, reglas y 66 de ViewModels con fakes. Integración Ktor con OkHttp sin red (`TipoCambioKtorTest`, 5 pruebas). En emulador: Room 2 de 2 y pantallas Compose 5 de 5. |
+| Firebase Remote Config | 5 | Parámetro `inicio_mensaje_cashi` publicado. Se comprobó en el emulador que el globo de Cashi en Inicio muestra el valor publicado. Si el valor está vacío, se usa el saludo de `strings.xml`. |
+| Ktor REST / Room | 5 | Tipo de cambio con Ktor y caché en Room. Pendiente mostrar en la demo la lectura sin conexión. |
+| Notificaciones | 5 | Recordatorio diario con WorkManager. Pendiente mostrar la notificación en la demo. |
+| Recursos con Localize | 5 | Español e inglés completos en Loco y en `values/` y `values-en/`. La tarea `downloadLocaliseTranslations` espera la carpeta `values-en`, pero Loco exporta `values-en-rUS`. |
+| Demo de la app | 10 | Pendiente. |
 
-## Comandos de cierre desde la raíz
-
-Windows:
+## Comandos
 
 ```powershell
 .\gradlew.bat :app:testDevDebugUnitTest :app:assembleDevDebug
 .\gradlew.bat :app:connectedDevDebugAndroidTest
-.\gradlew.bat :shared:allTests
+python scripts/verificar_arquitectura.py
 ```
-
-macOS:
-
-```sh
-sh gradlew :app:testDevDebugUnitTest :app:assembleDevDebug
-sh gradlew :app:connectedDevDebugAndroidTest
-sh gradlew :shared:iosSimulatorArm64Test
-```
-
-Antes de continuar Registros: validar configuración KMP y APK Android, ejecutar las pruebas instrumentadas y abrir iosApp en una versión compatible de Xcode. Después migrar Anotar, Historial y formularios/detalle de Metas, un bloque por vez.
-
-Actualización posterior: Registros, formularios/detalle de Metas y demás funcionalidades Android se separaron por capas. La evidencia y límites actuales están en [CLEAN_ARCHITECTURE.md](CLEAN_ARCHITECTURE.md).
