@@ -26,7 +26,7 @@ import org.ucb.cashin.util.Formato
 
 /**
  * Campo grande para escribir un monto ("Bs 20,50"), con el mismo marco que los demás campos.
- * Pensado para el registro rápido (HU-06).
+ * Pensado para el registro rápido.
  * Solo acepta dígitos y un separador decimal (coma o punto) con hasta 2 decimales.
  * El ViewModel convierte el texto con `Formato.parsearMonto(texto)`.
  */

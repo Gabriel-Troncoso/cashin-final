@@ -31,8 +31,8 @@ import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
-import org.ucb.cashin.prediccion.AvisoVencimiento
-import org.ucb.cashin.prediccion.vencimientoDe
+import org.ucb.cashin.reglas.AvisoVencimiento
+import org.ucb.cashin.reglas.vencimientoDe
 import org.ucb.cashin.ui.components.TarjetaJuego
 import org.ucb.cashin.ui.theme.CashinColores
 import org.ucb.cashin.ui.theme.Espacio

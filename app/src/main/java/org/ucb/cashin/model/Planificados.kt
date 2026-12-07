@@ -16,7 +16,7 @@ import java.time.LocalDate
 const val DIAS_ANTES_PARA_MARCAR = 3L
 
 /**
- * HU-16: fecha del siguiente pago o cobro según la frecuencia.
+ * Fecha del siguiente pago o cobro según la frecuencia.
  * Devuelve null para UNICA: ya no hay otra fecha y el planificado se cierra.
  * Se calcula desde la fecha esperada (no desde hoy) para que un pago atrasado
  * no se salte un periodo.

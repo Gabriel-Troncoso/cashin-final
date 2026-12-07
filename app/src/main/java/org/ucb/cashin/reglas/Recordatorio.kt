@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /*
- * Recordatorio diario (Sprint 5, Perfil): un aviso a la hora elegida si ese día todavía no se anotó nada.
+ * Recordatorio diario (Perfil): un aviso a la hora elegida si ese día todavía no se anotó nada.
  * Kotlin puro: aquí solo se decide CUÁNDO avisar y QUÉ decir; la alarma y la notificación
  * están en el paquete notificaciones/.
  */

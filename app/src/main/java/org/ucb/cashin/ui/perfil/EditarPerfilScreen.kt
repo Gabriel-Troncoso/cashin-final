@@ -63,7 +63,7 @@ import org.ucb.cashin.ui.theme.Espacio
 /** Días que se ofrecen como atajo; "Otro" abre un diálogo para escribir cualquiera de 1 a 31. */
 private val DIAS_RAPIDOS = listOf(1, 5, 15, 30)
 
-/** HU-05: avatar, nombre, moneda, día de cobro y el acceso a "Cambiar contraseña". */
+/** Avatar, nombre, moneda, día de cobro y el acceso a "Cambiar contraseña". */
 @Composable
 fun EditarPerfilScreen(
     onAtras: () -> Unit,

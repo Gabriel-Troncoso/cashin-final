@@ -65,7 +65,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** HU-15: formulario para anotar un pago o ingreso esperado. */
+/** Formulario para anotar un pago o ingreso esperado. */
 @Composable
 fun NuevoPlanificadoScreen(
     onAtras: () -> Unit,

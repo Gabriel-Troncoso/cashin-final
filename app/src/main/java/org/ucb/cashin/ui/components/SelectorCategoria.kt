@@ -51,7 +51,7 @@ import org.ucb.cashin.ui.theme.Espacio
 
 /**
  * Ícono para el texto guardado en `categoria.icono`. Para agregar íconos nuevos
- * (HU-11, categorías propias) se agrega una línea aquí y se usa el mismo texto en el catálogo inicial.
+ * (categorías propias) se agrega una línea aquí y se usa el mismo texto en el catálogo inicial.
  */
 fun iconoCategoria(nombre: String?): ImageVector = when (nombre) {
     "restaurant" -> Icons.Outlined.Restaurant
@@ -84,7 +84,7 @@ fun colorCategoria(hex: String?, porDefecto: Color): Color {
 private const val CATEGORIAS_POR_FILA = 4
 
 /**
- * Grilla de categorías para elegir una con un toque (HU-06/HU-07): 4 por fila, todas del mismo ancho.
+ * Grilla de categorías para elegir una con un toque: 4 por fila, todas del mismo ancho.
  * Recibe la lista ya filtrada por tipo y sin archivadas.
  * Con [conError] = true los bordes se pintan de rojo para marcar que falta elegir una.
  */

@@ -60,7 +60,7 @@ private const val MAX_NOMBRE = 50
 fun mismoNombre(a: String, b: String): Boolean =
     a.trim().equals(b.trim(), ignoreCase = true)
 
-/** HU-11 / HU-12: crear categorías propias y archivarlas sin perder el historial. */
+/** Crear categorías propias y archivarlas sin perder el historial. */
 class CategoriasViewModel(
     private val categoriaRepository: CategoriaRepository,
     private val authRepository: AuthRepository,
@@ -157,7 +157,7 @@ class CategoriasViewModel(
         }
     }
 
-    /** HU-12: con [archivada] = true se archiva; con false vuelve a aparecer al anotar. */
+    /** Con [archivada] = true se archiva; con false vuelve a aparecer al anotar. */
     fun archivar(categoria: Categoria, archivada: Boolean) {
         viewModelScope.launch {
             _uiState.update { it.copy(errorAccion = null) }

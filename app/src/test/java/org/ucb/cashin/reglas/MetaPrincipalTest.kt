@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

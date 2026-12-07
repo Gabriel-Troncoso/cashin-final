@@ -1,7 +1,7 @@
 package org.ucb.cashin.data.firestore
 
 import org.ucb.cashin.model.*
-import org.ucb.cashin.prediccion.*
+import org.ucb.cashin.reglas.*
 import java.time.temporal.ChronoUnit
 
 internal fun Datos.activos() = lista(retos).filter { it.estado == EstadoDesafio.ACTIVO }.sortedBy { it.fechaFin }

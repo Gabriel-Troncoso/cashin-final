@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import org.ucb.cashin.model.AbonoDeuda
 import org.ucb.cashin.model.AumentoDeuda
@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /*
- * Deudas (HU-25, HU-26): una deuda es una historia de movimientos con una persona.
+ * Deudas: una deuda es una historia de movimientos con una persona.
  * Inicio + aumentos − abonos = lo que falta. Se calculan antes de guardar
  * para mostrar un mensaje claro.
  * Kotlin puro y con BigDecimal: son sumas exactas.

@@ -15,20 +15,20 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.ucb.cashin.MainActivity
 import org.ucb.cashin.R
-import org.ucb.cashin.prediccion.AjusteRecordatorio
-import org.ucb.cashin.prediccion.TipoAviso
-import org.ucb.cashin.prediccion.debeAvisar
-import org.ucb.cashin.prediccion.mensajeRecordatorio
-import org.ucb.cashin.prediccion.proximoAviso
+import org.ucb.cashin.reglas.AjusteRecordatorio
+import org.ucb.cashin.reglas.TipoAviso
+import org.ucb.cashin.reglas.debeAvisar
+import org.ucb.cashin.reglas.mensajeRecordatorio
+import org.ucb.cashin.reglas.proximoAviso
 import org.ucb.cashin.util.Formato
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 /*
- * Recordatorio diario (Sprint 5): un aviso a la hora elegida si ese día todavía no se anotó nada.
+ * Recordatorio diario: un aviso a la hora elegida si ese día todavía no se anotó nada.
  * Todo vive en el teléfono (la alarma es de cada teléfono): no hay columnas nuevas ni librerías.
- * Qué decir y cuándo lo decide prediccion/Recordatorio.kt.
+ * Qué decir y cuándo lo decide reglas/Recordatorio.kt.
  */
 
 private const val CANAL = "recordatorio_diario"
@@ -45,7 +45,7 @@ class RecordatorioLocal(private val contexto: Context) {
 
     fun ajuste(): AjusteRecordatorio = AjusteRecordatorio(
         activo = prefs.getBoolean("activo", false),
-        hora = prefs.getInt("hora", org.ucb.cashin.prediccion.HORA_POR_DEFECTO),
+        hora = prefs.getInt("hora", org.ucb.cashin.reglas.HORA_POR_DEFECTO),
         minuto = prefs.getInt("minuto", 0),
         soloLaborables = prefs.getBoolean("solo_laborables", false),
     )

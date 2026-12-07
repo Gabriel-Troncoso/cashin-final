@@ -54,7 +54,7 @@ import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/** HU-25: Perfil → Deudas. Pestañas "Debo | Me deben", cada una con su total, sus deudas y las pagadas. */
+/** Perfil → Deudas. Pestañas "Debo | Me deben", cada una con su total, sus deudas y las pagadas. */
 @Composable
 fun DeudasScreen(
     onAtras: () -> Unit,

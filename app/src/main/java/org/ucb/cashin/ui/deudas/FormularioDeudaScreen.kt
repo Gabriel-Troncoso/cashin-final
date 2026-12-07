@@ -36,7 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.TipoDeuda
-import org.ucb.cashin.prediccion.ProblemaEdicion
+import org.ucb.cashin.reglas.ProblemaEdicion
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinCampoMonto
 import org.ucb.cashin.ui.components.CashinCampoTexto
@@ -52,7 +52,7 @@ import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 
 /**
- * HU-25: nueva deuda o editar una. Si al escribir el nombre ya hay una deuda abierta con esa persona,
+ * Nueva deuda o editar una. Si al escribir el nombre ya hay una deuda abierta con esa persona,
  * se ofrece "Sumar a la de Amy" ([onSumar] lleva al detalle con "Prestar más" abierto) o "Crear otra".
  */
 @Composable

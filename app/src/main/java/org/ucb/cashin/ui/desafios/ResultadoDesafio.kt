@@ -59,7 +59,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * HU-23: lo que se ve cuando la evaluación cierra un desafío.
+ * Lo que se ve cuando la evaluación cierra un desafío.
  * - Cumplido: lluvia de confeti, Cashi salta celebrando y el XP sube contando de 0 a +50/+150.
  * - Fallido: Cashi se sacude preocupado, dice por qué no salió y anima a intentar otro reto.
  * [onOtroReto] agrega el botón "Ver mis desafíos" (por ejemplo, desde Inicio abre Desafíos).

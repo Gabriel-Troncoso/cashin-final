@@ -59,17 +59,17 @@ import kotlinx.coroutines.delay
 import org.ucb.cashin.R
 import org.ucb.cashin.model.GastoCategoriaMes
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.prediccion.DivisionGastoMes
-import org.ucb.cashin.prediccion.FraseReporte
-import org.ucb.cashin.prediccion.MesResumen
-import org.ucb.cashin.prediccion.PorcionCategoria
-import org.ucb.cashin.prediccion.ReporteCategorias
-import org.ucb.cashin.prediccion.Tendencia
-import org.ucb.cashin.prediccion.TipoFraseReporte
-import org.ucb.cashin.prediccion.fraseGastos
-import org.ucb.cashin.prediccion.fraseIngresos
-import org.ucb.cashin.prediccion.fraseMeses
-import org.ucb.cashin.prediccion.reportePorCategoria
+import org.ucb.cashin.reglas.DivisionGastoMes
+import org.ucb.cashin.reglas.FraseReporte
+import org.ucb.cashin.reglas.MesResumen
+import org.ucb.cashin.reglas.PorcionCategoria
+import org.ucb.cashin.reglas.ReporteCategorias
+import org.ucb.cashin.reglas.Tendencia
+import org.ucb.cashin.reglas.TipoFraseReporte
+import org.ucb.cashin.reglas.fraseGastos
+import org.ucb.cashin.reglas.fraseIngresos
+import org.ucb.cashin.reglas.fraseMeses
+import org.ucb.cashin.reglas.reportePorCategoria
 import org.ucb.cashin.ui.components.AvatarBurbuja
 import org.ucb.cashin.ui.components.BarraMes
 import org.ucb.cashin.ui.components.Emocion
@@ -91,7 +91,7 @@ import java.math.BigDecimal
 import java.time.YearMonth
 
 /**
- * HU-14: pestaña Reportes de Historial. Tres vistas (Gastos | Ingresos | Meses) y un selector de mes.
+ * Pestaña Reportes de Historial. Tres vistas (Gastos | Ingresos | Meses) y un selector de mes.
  * [contarMovimientos] y [onVerMovimientos] vienen de Historial: así "Ver N movimientos" abre la
  * pestaña Movimientos ya filtrada, sin otra pantalla ni otra ruta.
  */
@@ -770,7 +770,7 @@ private fun ColumnScope.FilaEsqueleto(gris: Color, fraccion: Float) {
 // ------------------------------------------------------------------ Textos
 
 /**
- * Convierte la frase calculada en prediccion/ en texto y en la pose de Cashi que la acompaña:
+ * Convierte la frase calculada en reglas/ en texto y en la pose de Cashi que la acompaña:
  * preocupado si un gasto subió, celebrando si bajó, feliz con los ingresos y ahorrando en Meses.
  */
 @Composable

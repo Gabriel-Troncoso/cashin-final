@@ -31,7 +31,7 @@ data class DesafiosUiState(
 
     /** Ids de los desafíos que acaban de llegar (aviso "¡Nuevos desafíos disponibles!" y etiqueta NUEVO). */
     val nuevos: Set<String> = emptySet(),
-    /** HU-23: desafíos que la evaluación acaba de cerrar y todavía no se mostraron (animación). */
+    /** Desafíos que la evaluación acaba de cerrar y todavía no se mostraron (animación). */
     val resultadosPorMostrar: List<Desafio> = emptyList(),
 
     /** Desafío que se está descartando. */
@@ -52,7 +52,7 @@ data class DesafiosUiState(
 }
 
 /**
- * HU-22: los desafíos llegan solos. Al abrir, se evalúan los activos (HU-23: cumplido o
+ * Los desafíos llegan solos. Al abrir, se evalúan los activos (cumplido o
  * fallido, con su XP) y el renovador asigna los de la semana o el mes si todavía no llegaron.
  */
 class DesafiosViewModel(

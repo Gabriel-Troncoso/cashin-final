@@ -63,7 +63,7 @@ import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.ColoresCategoria
 import org.ucb.cashin.ui.theme.Espacio
 
-/** HU-11 / HU-12: lista de categorías con pestañas Gasto / Ingreso, para crear y archivar las propias. */
+/** Lista de categorías con pestañas Gasto / Ingreso, para crear y archivar las propias. */
 @Composable
 fun CategoriasScreen(
     onAtras: () -> Unit,

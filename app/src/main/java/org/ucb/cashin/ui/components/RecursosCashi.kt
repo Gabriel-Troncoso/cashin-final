@@ -29,7 +29,7 @@ import java.io.IOException
  *
  * [archivoAnimado] es el nombre (sin extensión) del WebP, animado o fijo, en `res/raw/`.
  * Mientras ese archivo no exista se muestra [imagenFija], así que cambiar un dibujo
- * no requiere tocar código. La lista de archivos está en docs/RECURSOS_CASHI.md.
+ * no requiere tocar código.
  */
 enum class RecursoCashi(val archivoAnimado: String, @DrawableRes val imagenFija: Int) {
     BIENVENIDA("cashi_bienvenida", R.drawable.logo_bienvenida),

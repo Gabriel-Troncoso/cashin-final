@@ -33,7 +33,7 @@ data class EditarPerfilUiState(
     val guardado: Boolean = false,
 )
 
-/** HU-05: cambiar avatar, nombre, moneda y día de cobro. Se guarda todo junto con "Guardar cambios". */
+/** Cambiar avatar, nombre, moneda y día de cobro. Se guarda todo junto con "Guardar cambios". */
 class EditarPerfilViewModel(
     private val perfilRepository: PerfilRepository,
 ) : ViewModel() {

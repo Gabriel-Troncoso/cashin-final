@@ -111,7 +111,7 @@ fun InicioScreen(
         onAbrirRacha = onAbrirRacha,
     )
 
-    // HU-23: si al abrir Inicio se cerró un desafío, se muestra la animación (cumplido o fallido).
+    // Si al abrir Inicio se cerró un desafío, se muestra la animación (cumplido o fallido).
     estado.resultadosDesafios.firstOrNull()?.let { desafio ->
         ResultadoDesafioDialogo(
             desafio = desafio,
@@ -206,7 +206,7 @@ private fun Encabezado(estado: InicioUiState, onAbrirRacha: () -> Unit) {
     }
 }
 
-/** HU-22: una sola línea, solo cuando llegan retos. */
+/** Una sola línea, solo cuando llegan retos. */
 @Composable
 private fun AvisoDesafiosNuevos(onVer: () -> Unit) {
     Surface(

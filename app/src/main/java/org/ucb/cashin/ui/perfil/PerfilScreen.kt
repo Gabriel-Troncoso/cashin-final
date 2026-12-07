@@ -55,7 +55,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.Perfil
-import org.ucb.cashin.prediccion.AjusteRecordatorio
+import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.ui.components.BarraProgreso
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinTopBar
@@ -73,8 +73,8 @@ import java.time.LocalDate
 enum class OpcionPerfil { MIS_CATEGORIAS, PLANIFICADOS, DEUDAS, DESAFIOS, REPORTES, RECORDATORIO }
 
 /**
- * HU-05: perfil con avatar, nombre, correo, nivel, racha y "Tus números". El lápiz abre
- * "Editar perfil". HU-04: cerrar sesión. El menú lleva a cada módulo; quien abre esta
+ * Perfil con avatar, nombre, correo, nivel, racha y "Tus números". El lápiz abre
+ * "Editar perfil". Cerrar sesión. El menú lleva a cada módulo; quien abre esta
  * pantalla decide a qué ruta ir con [onOpcion].
  */
 @Composable

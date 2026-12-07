@@ -19,13 +19,13 @@ data class MovimientosGuardados(
 
 
 /**
- * Módulo Deudas (HU-25, HU-26). Cashin no mueve dinero: solo anota lo que se debe.
+ * Deudas. Cashin no mueve dinero: solo anota lo que se debe.
  * El total, lo pendiente y el estado (PAGADA / PENDIENTE) se calculan a partir de la deuda,
  * sus aumentos y sus abonos guardados en Firestore.
  */
 class DeudaRepository(private val firestore: FirestoreDataSource) {
 
-    /** Todas las deudas con su resumen . El orden lo decide la pantalla. */
+    /** Todas las deudas con su resumen. El orden lo decide la pantalla. */
     suspend fun listar(): Result<List<ResumenDeuda>> = llamada {
         firestore.operar(deudas, aumentos, abonos) {
             lista(deudas).map { resumen(it) }

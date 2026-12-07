@@ -2,7 +2,7 @@ package org.ucb.cashin.data.firestore
 
 import org.ucb.cashin.data.MovimientosGuardados
 import org.ucb.cashin.model.*
-import org.ucb.cashin.prediccion.*
+import org.ucb.cashin.reglas.*
 
 internal fun Datos.movimientosDeuda(id: String) = MovimientosGuardados(
     lista(aumentos).filter { it.deudaId == id }.sortedBy { it.fecha },

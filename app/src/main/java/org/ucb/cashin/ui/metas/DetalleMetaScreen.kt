@@ -63,7 +63,7 @@ import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 
 /**
- * HU-18 / HU-19: detalle de una meta. Avance con barra, monto y porcentaje;
+ * Detalle de una meta. Avance con barra, monto y porcentaje;
  * botones para anotar un ahorro o un retiro; y la lista de lo anotado.
  * Al completarla suma 100 XP.
  */
@@ -282,7 +282,7 @@ private fun BotonesMeta(
 }
 
 /**
- * HU-19: "Bs 350,00" grande, "de Bs 2.500,00", la barra y "14 % · Te faltan Bs 2.150,00".
+ * "Bs 350,00" grande, "de Bs 2.500,00", la barra y "14 % · Te faltan Bs 2.150,00".
  * Si ya está completada, lo dice arriba.
  */
 @Composable
@@ -363,7 +363,7 @@ private fun FilaAporte(aporte: AporteMeta) {
     }
 }
 
-/** HU-18: monto y nota opcional. En un retiro recuerda cuánto hay ahorrado. */
+/** Monto y nota opcional. En un retiro recuerda cuánto hay ahorrado. */
 @Composable
 private fun DialogoAporte(
     tipo: TipoAporte,

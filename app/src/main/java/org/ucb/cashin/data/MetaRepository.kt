@@ -12,13 +12,13 @@ import java.time.LocalDate
 
 
 /**
- * Módulo M6 · Metas (HU-17, HU-18, HU-19). Una meta es solo información:
+ * Metas. Una meta es solo información:
  * Cashin no guarda ni mueve dinero, la persona anota cuánto fue apartando.
  */
 class MetaRepository(private val firestore: FirestoreDataSource) {
 
     /**
-     * HU-19: metas con su total ahorrado .
+     * Metas con su total ahorrado.
      * Las canceladas no se muestran.
  */
     suspend fun listarAvances(): Result<List<AvanceMeta>> = llamada {
@@ -56,13 +56,13 @@ class MetaRepository(private val firestore: FirestoreDataSource) {
         firestore.operar(metas) { guardarMeta(cambios, fila(metas, metaId)) }
     }
 
-    /** HU-17: crea una meta (nombre, monto objetivo y fecha límite opcional). */
+    /** Crea una meta (nombre, monto objetivo y fecha límite opcional). */
     suspend fun crear(nueva: NuevaMeta): Result<Meta> = llamada {
         firestore.operar { guardarMeta(nueva) }
     }
 
     /**
-     * HU-18: anota un ahorro o un retiro.
+     * Anota un ahorro o un retiro.
      * Un retiro mayor a lo ahorrado se rechaza.
  */
     suspend fun anotarAporte(nuevo: NuevoAporteMeta): Result<AporteMeta> = llamada {
@@ -82,7 +82,7 @@ class MetaRepository(private val firestore: FirestoreDataSource) {
     }
 
     /**
-     * Marca la meta como COMPLETADA y suma +100 XP .
+     * Marca la meta como COMPLETADA y suma +100 XP.
      * Devuelve false si todavía no llegó al objetivo o ya no estaba activa (no da XP dos veces).
  */
     suspend fun completar(metaId: String): Result<Boolean> = llamada {

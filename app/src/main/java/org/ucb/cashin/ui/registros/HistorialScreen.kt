@@ -77,17 +77,17 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
 
-/** Las dos pestañas de arriba (Sprint 5, HU-14). */
+/** Las dos pestañas de arriba. */
 private enum class PestanaHistorial(val texto: Int) {
     MOVIMIENTOS(R.string.historial_pestana_movimientos),
     REPORTES(R.string.historial_pestana_reportes),
 }
 
 /**
- * HU-09: historial de anotaciones agrupado por día, con el total de cada día.
- * HU-10: filtros por tipo, categoría y fechas (hoy, esta semana, mes o rango personalizado).
- * HU-08: al tocar una anotación se abre para editarla o eliminarla.
- * HU-14: pestaña Reportes; "Ver movimientos" vuelve a Movimientos con el filtro ya puesto.
+ * Historial de anotaciones agrupado por día, con el total de cada día.
+ * Filtros por tipo, categoría y fechas (hoy, esta semana, mes o rango personalizado).
+ * Al tocar una anotación se abre para editarla o eliminarla.
+ * Pestaña Reportes; "Ver movimientos" vuelve a Movimientos con el filtro ya puesto.
  * La pestaña elegida se recuerda al abrir una anotación y volver.
  */
 @OptIn(ExperimentalMaterial3Api::class)

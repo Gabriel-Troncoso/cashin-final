@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import org.ucb.cashin.model.Desafio
 import org.ucb.cashin.model.GastoCategoriaMes
@@ -15,7 +15,7 @@ import kotlin.math.max
 import kotlin.random.Random
 
 /*
- * HU-22: los desafíos llegan solos. Cada lunes se sortean 3 semanales de un catálogo de 12 y cada
+ * Los desafíos llegan solos. Cada lunes se sortean 3 semanales de un catálogo de 12 y cada
  * día 1 se sortea 1 mensual de un catálogo de 5. El sorteo usa una semilla propia de cada cuenta y
  * periodo, así cada persona tiene sus propios retos; se guardan una sola vez por periodo.
  * Solo entran los retos que tienen sentido para esa persona (realistas) y que todavía se pueden ganar.

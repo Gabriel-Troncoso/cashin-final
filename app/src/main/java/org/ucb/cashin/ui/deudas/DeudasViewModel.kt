@@ -14,7 +14,7 @@ import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.prediccion.totalPendiente
+import org.ucb.cashin.reglas.totalPendiente
 import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -44,7 +44,7 @@ data class DeudasUiState(
             .sortedByDescending { it.fechaCancelacion ?: LocalDate.MIN }
 }
 
-/** HU-25: lista de deudas en dos pestañas, "Debo" y "Me deben", con lo que falta de cada lado. */
+/** Lista de deudas en dos pestañas, "Debo" y "Me deben", con lo que falta de cada lado. */
 class DeudasViewModel(private val deudaRepository: DeudaRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DeudasUiState())

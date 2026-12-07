@@ -45,8 +45,8 @@ data class PlanificadosUiState(
 )
 
 /**
- * HU-15: lista de pagos e ingresos esperados.
- * HU-16: "Ya lo pagué / cobré" crea la anotación y mueve la próxima fecha (una sola vez por periodo).
+ * Lista de pagos e ingresos esperados.
+ * "Ya lo pagué / cobré" crea la anotación y mueve la próxima fecha (una sola vez por periodo).
  */
 class PlanificadosViewModel(
     private val planificadoRepository: PlanificadoRepository,
@@ -62,7 +62,7 @@ class PlanificadosViewModel(
     }
 
     /**
-     * HU-16: un toque crea la anotación y deja el planificado listo para el siguiente periodo.
+     * Un toque crea la anotación y deja el planificado listo para el siguiente periodo.
      * No hace nada si todavía no toca o si ya hay otro en proceso.
  */
     fun registrarPago(planificado: RegistroPlanificado) {

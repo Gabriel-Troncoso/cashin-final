@@ -69,8 +69,8 @@ import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.Espacio
 
 /**
- * HU-06 / HU-07: anotar un gasto o un ingreso.
- * HU-08: con un [registroId] abre la misma pantalla para corregir o borrar esa anotación.
+ * Anotar un gasto o un ingreso.
+ * Con un [registroId] abre la misma pantalla para corregir o borrar esa anotación.
  */
 @Composable
 fun AnotarScreen(

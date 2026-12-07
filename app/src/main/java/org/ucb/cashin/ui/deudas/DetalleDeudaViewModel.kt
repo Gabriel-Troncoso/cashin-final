@@ -16,16 +16,16 @@ import org.ucb.cashin.model.NuevoAbonoDeuda
 import org.ucb.cashin.model.NuevoAumentoDeuda
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.prediccion.MovimientoDeuda
-import org.ucb.cashin.prediccion.PasoDeuda
-import org.ucb.cashin.prediccion.TipoMovimiento
-import org.ucb.cashin.prediccion.ValidacionMovimiento
-import org.ucb.cashin.prediccion.deudaContraria
-import org.ucb.cashin.prediccion.lineaDeTiempo
-import org.ucb.cashin.prediccion.movimientosDe
-import org.ucb.cashin.prediccion.ultimoBorrable
-import org.ucb.cashin.prediccion.validarAbono
-import org.ucb.cashin.prediccion.validarAumento
+import org.ucb.cashin.reglas.MovimientoDeuda
+import org.ucb.cashin.reglas.PasoDeuda
+import org.ucb.cashin.reglas.TipoMovimiento
+import org.ucb.cashin.reglas.ValidacionMovimiento
+import org.ucb.cashin.reglas.deudaContraria
+import org.ucb.cashin.reglas.lineaDeTiempo
+import org.ucb.cashin.reglas.movimientosDe
+import org.ucb.cashin.reglas.ultimoBorrable
+import org.ucb.cashin.reglas.validarAbono
+import org.ucb.cashin.reglas.validarAumento
 import org.ucb.cashin.ui.components.mensajeRes
 import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
@@ -82,7 +82,7 @@ data class DetalleDeudaUiState(
 }
 
 /**
- * HU-26: detalle de una deuda con su línea de tiempo. Se puede anotar un abono, sumar un préstamo
+ * Detalle de una deuda con su línea de tiempo. Se puede anotar un abono, sumar un préstamo
  * a la misma deuda y borrar solo el último movimiento. El total y el estado se recalculan.
  */
 class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : ViewModel() {

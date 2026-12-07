@@ -22,7 +22,7 @@ import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.EstadoMeta
 import org.ucb.cashin.model.ProgresoDesafio
 import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.prediccion.elegirMetaPrincipal
+import org.ucb.cashin.reglas.elegirMetaPrincipal
 import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -46,11 +46,11 @@ data class InicioUiState(
     /** El reto que se muestra: el que va más cerca de pasarse o, si ninguno tiene límite, el primero. */
     val retoPrincipal: Desafio? = null,
     val progresoDesafios: Map<String, ProgresoDesafio> = emptyMap(),
-    /** HU-23: desafíos que la evaluación cerró (cumplidos o fallidos) y todavía no se mostraron (animación). */
+    /** Desafíos que la evaluación cerró (cumplidos o fallidos) y todavía no se mostraron (animación). */
     val resultadosDesafios: List<Desafio> = emptyList(),
-    /** HU-22: acaban de llegar los desafíos de la semana o del mes. */
+    /** Acaban de llegar los desafíos de la semana o del mes. */
     val hayDesafiosNuevos: Boolean = false,
-    /** HU-24: nivel al que se acaba de subir (celebración); null si no subió. */
+    /** Nivel al que se acaba de subir (celebración); null si no subió. */
     val subioANivel: Int? = null,
     /** XP ganados desde la última vez que se vio Inicio, para la celebración. */
     val xpGanado: Int? = null,
@@ -60,13 +60,13 @@ data class InicioUiState(
     /** Ingresos menos gastos del mes. Es solo una diferencia de anotaciones, no un saldo. */
     val diferencia: BigDecimal get() = totalIngresos - totalGastos
 
-    /** HU-24: hoy todavía no anotó y tiene una racha que puede perder. */
+    /** Hoy todavía no anotó y tiene una racha que puede perder. */
     val rachaEnRiesgo: Boolean get() = !anotoHoy && racha > 0
 }
 
 /**
- * HU-13: totales registrados del mes. HU-22/23: asigna y evalúa desafíos al abrir.
- * HU-24: racha en riesgo y subida de nivel.
+ * Totales registrados del mes. Asigna y evalúa desafíos al abrir.
+ * Racha en riesgo y subida de nivel.
  */
 class InicioViewModel(
     private val perfilRepository: PerfilRepository,
@@ -131,7 +131,7 @@ class InicioViewModel(
             val racha = perfil.rachaVigente(hoy)
             recordatorio?.conocer(perfil.ultimoRegistro, perfil.rachaActual)
             val anotoHoy = perfil.anotoHoy(hoy)
-            // HU-24: la primera carga solo guarda el nivel; las siguientes celebran si subió.
+            // La primera carga solo guarda el nivel; las siguientes celebran si subió.
             val nivelAnterior = ultimoNivelVisto[perfil.id]
             val xpAnterior = ultimoXpVisto[perfil.id]
             val subioANivel = perfil.nivel.takeIf { nivelAnterior != null && it > nivelAnterior }

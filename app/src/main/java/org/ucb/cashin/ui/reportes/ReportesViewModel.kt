@@ -19,18 +19,18 @@ import org.ucb.cashin.model.IngresoCategoriaMes
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.model.TotalesMes
 import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.prediccion.DesgloseGastos
-import org.ucb.cashin.prediccion.DivisionGastoMes
-import org.ucb.cashin.prediccion.FraseReporte
-import org.ucb.cashin.prediccion.MesResumen
-import org.ucb.cashin.prediccion.ReporteCategorias
-import org.ucb.cashin.prediccion.desglosarGastos
-import org.ucb.cashin.prediccion.dividirGastoDelMes
-import org.ucb.cashin.prediccion.fraseGastos
-import org.ucb.cashin.prediccion.fraseIngresos
-import org.ucb.cashin.prediccion.fraseMeses
-import org.ucb.cashin.prediccion.reportePorCategoria
-import org.ucb.cashin.prediccion.ultimosMeses
+import org.ucb.cashin.reglas.DesgloseGastos
+import org.ucb.cashin.reglas.DivisionGastoMes
+import org.ucb.cashin.reglas.FraseReporte
+import org.ucb.cashin.reglas.MesResumen
+import org.ucb.cashin.reglas.ReporteCategorias
+import org.ucb.cashin.reglas.desglosarGastos
+import org.ucb.cashin.reglas.dividirGastoDelMes
+import org.ucb.cashin.reglas.fraseGastos
+import org.ucb.cashin.reglas.fraseIngresos
+import org.ucb.cashin.reglas.fraseMeses
+import org.ucb.cashin.reglas.reportePorCategoria
+import org.ucb.cashin.reglas.ultimosMeses
 import org.ucb.cashin.util.Formato
 import java.time.YearMonth
 
@@ -73,7 +73,7 @@ data class ReportesUiState(
 }
 
 /**
- * HU-14: gastos e ingresos por categoría, comparación con el mes anterior y los últimos 6 meses.
+ * Gastos e ingresos por categoría, comparación con el mes anterior y los últimos 6 meses.
  * Los datos de todos los meses se leen una vez; cambiar de mes o de vista solo recalcula.
  */
 class ReportesViewModel(

@@ -16,12 +16,12 @@ import org.ucb.cashin.model.NuevaDeuda
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.prediccion.MovimientoDeuda
-import org.ucb.cashin.prediccion.ValidacionEdicion
-import org.ucb.cashin.prediccion.deudaAbiertaCon
-import org.ucb.cashin.prediccion.montoValido
-import org.ucb.cashin.prediccion.movimientosDe
-import org.ucb.cashin.prediccion.validarEdicion
+import org.ucb.cashin.reglas.MovimientoDeuda
+import org.ucb.cashin.reglas.ValidacionEdicion
+import org.ucb.cashin.reglas.deudaAbiertaCon
+import org.ucb.cashin.reglas.montoValido
+import org.ucb.cashin.reglas.movimientosDe
+import org.ucb.cashin.reglas.validarEdicion
 import org.ucb.cashin.ui.components.mensajeRes
 import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
@@ -74,7 +74,7 @@ data class FormularioDeudaUiState(
 }
 
 /**
- * HU-25: crear o editar una deuda. Al crear, si ya hay una deuda abierta con la misma persona,
+ * Crear o editar una deuda. Al crear, si ya hay una deuda abierta con la misma persona,
  * se ofrece sumar el préstamo a esa deuda (la pantalla lleva al detalle con "Prestar más" abierto).
  */
 class FormularioDeudaViewModel(private val deudaRepository: DeudaRepository) : ViewModel() {

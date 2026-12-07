@@ -25,7 +25,7 @@ import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.Espacio
 
 /*
- * Los 4 estados obligatorios de cada pantalla (Maestro §9): cargando, vacío, con datos y error.
+ * Los 4 estados obligatorios de cada pantalla: cargando, vacío, con datos y error.
  * "Con datos" es el contenido propio de cada pantalla; los otros tres están aquí.
  */
 

@@ -27,8 +27,8 @@ class ResumenRepository(private val firestore: FirestoreDataSource) {
     }
 
     /**
-     * Gasto por categoría de todos los meses , del mes más antiguo
-     * al más reciente. Lo usan el generador de desafíos y el consejo del día.
+     * Gasto por categoría de todos los meses, del mes más antiguo
+     * al más reciente. Lo usa el generador de desafíos.
  */
     suspend fun gastoPorCategoria(): Result<List<GastoCategoriaMes>> = llamada {
         firestore.operar(registros, categorias) {

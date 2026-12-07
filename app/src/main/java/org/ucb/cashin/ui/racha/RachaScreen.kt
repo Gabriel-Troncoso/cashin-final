@@ -45,7 +45,7 @@ import org.ucb.cashin.ui.theme.Espacio
 import org.ucb.cashin.ui.theme.Naranja
 import java.time.LocalDate
 
-/** HU-24: la racha con su momento propio: Cashi, los días seguidos y la semana. */
+/** La racha con su momento propio: Cashi, los días seguidos y la semana. */
 @Composable
 fun RachaScreen(
     onAtras: () -> Unit,

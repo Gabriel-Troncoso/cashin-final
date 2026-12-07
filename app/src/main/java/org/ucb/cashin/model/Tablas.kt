@@ -33,7 +33,7 @@ data class Perfil(
     /** Qué día del mes le pagan (1 a 31). Null si no lo dijo. */
     @SerialName("dia_cobro") val diaCobro: Int? = null,
 ) {
-    /** Nivel = xp / 200 + 1 (Maestro §7.3). */
+    /** Nivel = xp / 200 + 1. */
     val nivel: Int get() = xp / XP_POR_NIVEL + 1
 
     /** Avance hacia el siguiente nivel, de 0 a 1 (para la barra de XP). */
@@ -62,7 +62,7 @@ data class PerfilEditable(
     val avatar: String,
 )
 
-/** Importancia con la que arranca una categoría propia . */
+/** Importancia con la que arranca una categoría propia. */
 const val IMPORTANCIA_POR_DEFECTO = 3
 
 /** Tabla `categoria`. `usuarioId == null` → categoría del sistema (no se edita). */
@@ -287,7 +287,7 @@ data class Desafio(
     @SerialName("xp_recompensa") val xpRecompensa: Int = 50,
     val estado: EstadoDesafio = EstadoDesafio.ACTIVO,
     @SerialName("creado_en") val creadoEn: Instant? = null,
-    /** Lo asignó el sistema al empezar la semana o el mes . */
+    /** Lo asignó el sistema al empezar la semana o el mes. */
     val automatico: Boolean = false,
     /** Qué reto del catálogo es (PlantillaDesafio.name), si lo asignó el sistema. */
     val plantilla: String? = null,

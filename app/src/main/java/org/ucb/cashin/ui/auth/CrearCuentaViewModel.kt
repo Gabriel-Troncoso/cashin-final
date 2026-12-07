@@ -31,7 +31,7 @@ data class CrearCuentaUiState(
     val correoConfirmacion: String? = null,
 )
 
-/** HU-01: crear cuenta con nombre, correo y contraseña (el perfil se crea al entrar por primera vez). */
+/** Crear cuenta con nombre, correo y contraseña (el perfil se crea al entrar por primera vez). */
 class CrearCuentaViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CrearCuentaUiState())

@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.EstadoMeta

@@ -26,7 +26,7 @@ data class RachaUiState(
     val error: ErrorApp? = null,
 )
 
-/** HU-24: el detalle de la racha. Todo sale del perfil, que ya lleva la cuenta. */
+/** El detalle de la racha. Todo sale del perfil, que ya lleva la cuenta. */
 class RachaViewModel(private val perfilRepository: PerfilRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RachaUiState())

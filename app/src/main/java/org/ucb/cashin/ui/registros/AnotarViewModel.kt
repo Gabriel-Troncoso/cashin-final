@@ -55,8 +55,8 @@ data class AnotarUiState(
 )
 
 /**
- * HU-06 / HU-07: anotar un gasto o un ingreso en pocos segundos.
- * HU-08: con un [registroId], el mismo formulario sirve para corregir o borrar esa anotación.
+ * Anotar un gasto o un ingreso en pocos segundos.
+ * Con un [registroId], el mismo formulario sirve para corregir o borrar esa anotación.
  */
 class AnotarViewModel(
     private val registroRepository: RegistroRepository,

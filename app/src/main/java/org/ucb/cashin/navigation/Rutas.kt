@@ -28,23 +28,23 @@ object Rutas {
     @Serializable data class EditarRegistro(val registroId: String)
 
     // Se abren desde la pestaña Metas.
-    /** HU-17 · Sprint 3. */
+    /** Formulario para crear una meta. */
     @Serializable data object NuevaMeta
-    /** HU-18, HU-19 · Sprint 3. */
+    /** Detalle de una meta: avance, ahorros y retiros. */
     @Serializable data class DetalleMeta(val metaId: String)
     /** Formulario de Nueva meta con la meta ya cargada para corregirla. */
     @Serializable data class EditarMeta(val metaId: String)
 
     // Se abren desde el menú del Perfil.
-    /** HU-11, HU-12 · Sprint 3. */
+    /** Mis categorías: crear y archivar las propias. */
     @Serializable data object MisCategorias
-    /** HU-15, HU-16 · Sprint 3. */
+    /** Pagos e ingresos esperados. */
     @Serializable data object Planificados
-    /** HU-15: formulario de un pago o ingreso esperado (se abre desde Planificados). */
+    /** Formulario de un pago o ingreso esperado (se abre desde Planificados). */
     @Serializable data object NuevoPlanificado
-    /** HU-22, HU-23 · Sprint 4. */
+    /** Desafíos semanales y mensuales. */
     @Serializable data object Desafios
-    /** HU-25, HU-26 · Sprint 5. */
+    /** Deudas: "Debo" y "Me deben". */
     @Serializable data object Deudas
     /**
      * Detalle de una deuda con su línea de tiempo. [prestarMas] y [monto] llegan desde
@@ -53,14 +53,14 @@ object Rutas {
     @Serializable data class DetalleDeuda(val deudaId: String, val prestarMas: Boolean = false, val monto: String? = null)
     /** Nueva deuda ([deudaId] null, del [tipo] de la pestaña) o editar una existente. */
     @Serializable data class FormularioDeuda(val deudaId: String? = null, val tipo: String = "DEBO")
-    /** HU-05 · Sprint 5: avatar, nombre, moneda y día de cobro (desde el lápiz del Perfil). */
+    /** Avatar, nombre, moneda y día de cobro (desde el lápiz del Perfil). */
     @Serializable data object EditarPerfil
     /** Cambiar la contraseña (solo cuentas con correo; se abre desde Editar perfil). */
     @Serializable data object CambiarContrasena
-    /** Recordatorio diario (Sprint 5; se abre desde el menú del Perfil). */
+    /** Recordatorio diario (se abre desde el menú del Perfil). */
     @Serializable data object Recordatorio
-    /** HU-14: Historial abierto directo en la pestaña Reportes (desde el menú del Perfil). */
+    /** Historial abierto directo en la pestaña Reportes (desde el menú del Perfil). */
     @Serializable data object Reportes
-    /** HU-24: la racha con su semana (se abre desde Inicio y Perfil). */
+    /** La racha con su semana (se abre desde Inicio y Perfil). */
     @Serializable data object Racha
 }

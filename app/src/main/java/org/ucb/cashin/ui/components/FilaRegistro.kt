@@ -31,8 +31,8 @@ import java.time.Instant
 
 /**
  * Una anotación en una lista: ícono de la categoría, nombre, hora, nota y monto.
- * Se usa en el Historial (HU-09) y en las últimas anotaciones de Inicio (HU-13).
- * Si recibe [onClick], la fila se puede tocar (HU-08: editar).
+ * Se usa en el Historial y en las últimas anotaciones de Inicio.
+ * Si recibe [onClick], la fila se puede tocar (editar).
  */
 @Composable
 fun FilaRegistro(

@@ -44,7 +44,7 @@ data class NuevaMetaUiState(
 }
 
 /**
- * HU-17: crear una meta de ahorro.
+ * Crear una meta de ahorro.
  * Con un [metaId], el mismo formulario sirve para editarla.
  * Obligatorios: nombre, monto objetivo y descripción. Opcional: fecha límite.
  */

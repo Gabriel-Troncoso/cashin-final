@@ -34,12 +34,12 @@ class CategoriaRepository(private val firestore: FirestoreDataSource) {
         }
     }
 
-    /** HU-11: crea una categoría propia. El nombre no se repite para el mismo tipo. */
+    /** Crea una categoría propia. El nombre no se repite para el mismo tipo. */
     suspend fun crear(categoria: NuevaCategoria): Result<Unit> = llamada {
         firestore.operar { crearCategoria(categoria) }
     }
 
-    /** HU-12: archiva (o desarchiva) una categoría. No se borra: el historial la sigue mostrando. */
+    /** Archiva (o desarchiva) una categoría. No se borra: el historial la sigue mostrando. */
     suspend fun archivar(id: String, archivada: Boolean): Result<Unit> = llamada {
         firestore.operar(categorias) {
             val c = fila(categorias, id)

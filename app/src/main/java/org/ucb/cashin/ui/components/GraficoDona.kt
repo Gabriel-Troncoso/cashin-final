@@ -56,7 +56,7 @@ private const val ALFA_ATENUADA = 0.28f
 private const val SEPARACION_GRADOS = 1.4f
 
 /**
- * Dona dibujada con Canvas (HU-14). Al aparecer se dibuja en sentido horario en 600 ms;
+ * Dona dibujada con Canvas. Al aparecer se dibuja en sentido horario en 600 ms;
  * [centro] recibe ese avance (0 a 1) para que el total pueda subir junto con el dibujo.
  * Tocar una porción llama a [onPorcionTocada]: la elegida crece y las demás se atenúan.
  * [claveAnimacion]: cuando cambia (otro mes, otra vista), la dona se vuelve a dibujar.

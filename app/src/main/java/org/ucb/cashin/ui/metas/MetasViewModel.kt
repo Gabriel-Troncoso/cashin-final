@@ -49,7 +49,7 @@ val AvanceMeta.porcentaje: Int
             .coerceIn(0, 100)
     }
 
-/** HU-19: lista de metas con su avance , separando las completadas. */
+/** Lista de metas con su avance, separando las completadas. */
 class MetasViewModel(
     private val metaRepository: MetaRepository,
 ) : ViewModel() {

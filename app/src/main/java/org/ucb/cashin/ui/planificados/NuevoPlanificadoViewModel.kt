@@ -51,7 +51,7 @@ data class NuevoPlanificadoUiState(
     val guardado: Boolean = false,
 )
 
-/** HU-15: anotar un pago o ingreso esperado (nombre, monto, frecuencia y próxima fecha). */
+/** Anotar un pago o ingreso esperado (nombre, monto, frecuencia y próxima fecha). */
 class NuevoPlanificadoViewModel(
     private val planificadoRepository: PlanificadoRepository,
     private val categoriaRepository: CategoriaRepository,

@@ -51,8 +51,8 @@ import java.math.BigDecimal
 
 /**
  * Pestaña Metas.
- * HU-17: botón para crear una meta.
- * HU-19: cada meta activa con su barra, monto y porcentaje; abajo la sección plegable "Completadas".
+ * Botón para crear una meta.
+ * Cada meta activa con su barra, monto y porcentaje; abajo la sección plegable "Completadas".
  * Al tocar una meta se abre su detalle.
  */
 @Composable

@@ -55,7 +55,7 @@ import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.ProgresoDesafio
 import org.ucb.cashin.model.ReglaDesafio
-import org.ucb.cashin.prediccion.finDelPeriodo
+import org.ucb.cashin.reglas.finDelPeriodo
 import org.ucb.cashin.ui.components.AvatarBurbuja
 import org.ucb.cashin.ui.components.AvatarImagen
 import org.ucb.cashin.ui.components.BarraProgreso
@@ -79,7 +79,7 @@ import java.time.temporal.ChronoUnit
 private const val UMBRAL_RIESGO = 0.8f
 
 /**
- * HU-22 / HU-23: los desafíos llegan solos (3 cada lunes y 1 cada día 1).
+ * Los desafíos llegan solos (3 cada lunes y 1 cada día 1).
  * Arriba el aviso de desafíos nuevos y el resumen (cumplidos, XP ganado, seguidos); luego
  * "Desafíos de la semana" y "Desafío del mes" con su progreso y una pista; y el historial.
  * Cuando la evaluación cierra un desafío se muestra la animación de [ResultadoDesafioDialogo].
@@ -171,7 +171,7 @@ fun DesafiosContenido(
         }
     }
 
-    // HU-23: animación del primer desafío recién cerrado; al cerrarla aparece el siguiente.
+    // Animación del primer desafío recién cerrado; al cerrarla aparece el siguiente.
     estado.resultadosPorMostrar.firstOrNull()?.let { desafio ->
         ResultadoDesafioDialogo(desafio = desafio, onCerrar = onResultadoVisto)
     }

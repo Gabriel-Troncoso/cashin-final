@@ -65,11 +65,11 @@ import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
-import org.ucb.cashin.prediccion.MovimientoDeuda
-import org.ucb.cashin.prediccion.PasoDeuda
-import org.ucb.cashin.prediccion.ProblemaMovimiento
-import org.ucb.cashin.prediccion.TipoMovimiento
-import org.ucb.cashin.prediccion.lineaDeTiempo
+import org.ucb.cashin.reglas.MovimientoDeuda
+import org.ucb.cashin.reglas.PasoDeuda
+import org.ucb.cashin.reglas.ProblemaMovimiento
+import org.ucb.cashin.reglas.TipoMovimiento
+import org.ucb.cashin.reglas.lineaDeTiempo
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinCampoMonto
 import org.ucb.cashin.ui.components.CashinCampoTexto
@@ -89,7 +89,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /**
- * HU-26: detalle de una deuda. Arriba lo que falta; debajo la línea de tiempo con todos los
+ * Detalle de una deuda. Arriba lo que falta; debajo la línea de tiempo con todos los
  * movimientos (lo más nuevo arriba). Desde aquí se abona, se presta más y se borra el último movimiento.
  * [abrirPrestarMas] y [montoInicial] llegan desde "Sumar a la de Amy" en el formulario.
  */
@@ -578,7 +578,7 @@ private fun HojaMovimiento(
 }
 
 @Composable
-private fun errorMonto(v: org.ucb.cashin.prediccion.ValidacionMovimiento?, tipo: TipoDeuda, persona: String): String? = when (v?.problema) {
+private fun errorMonto(v: org.ucb.cashin.reglas.ValidacionMovimiento?, tipo: TipoDeuda, persona: String): String? = when (v?.problema) {
     ProblemaMovimiento.MONTO_INVALIDO -> stringResource(R.string.deuda_error_monto)
     ProblemaMovimiento.SUPERA_PENDIENTE ->
         stringResource(tipo.texto(R.string.deuda_error_supera_debo, R.string.deuda_error_supera_me_deben), Formato.monto(v.limite ?: BigDecimal.ZERO), persona)
@@ -586,7 +586,7 @@ private fun errorMonto(v: org.ucb.cashin.prediccion.ValidacionMovimiento?, tipo:
 }
 
 @Composable
-private fun errorFecha(v: org.ucb.cashin.prediccion.ValidacionMovimiento?, tipo: TipoDeuda, inicio: LocalDate): String? = when (v?.problema) {
+private fun errorFecha(v: org.ucb.cashin.reglas.ValidacionMovimiento?, tipo: TipoDeuda, inicio: LocalDate): String? = when (v?.problema) {
     ProblemaMovimiento.FECHA_ANTES_DEL_INICIO -> stringResource(R.string.deuda_error_fecha_inicio, Formato.fechaCorta(inicio))
     ProblemaMovimiento.FECHA_FUTURA -> stringResource(R.string.deuda_error_fecha_futura)
     ProblemaMovimiento.NO_SE_DEBIA_TANTO ->
@@ -668,7 +668,7 @@ private fun CelebracionDeuda(deuda: ResumenDeuda, abonos: Int, onListo: () -> Un
 private fun DetalleDeudaPreview() = CashinTheme {
     val hoy = LocalDate.of(2026, 11, 11)
     val inicio = LocalDate.of(2026, 11, 1)
-    val movs = org.ucb.cashin.prediccion.movimientosDe(
+    val movs = org.ucb.cashin.reglas.movimientosDe(
         BigDecimal("40"), inicio, "Almuerzo",
         listOf(org.ucb.cashin.model.AumentoDeuda("au", "d", BigDecimal("60"), LocalDate.of(2026, 11, 5), "Para su pasaje")),
         listOf(org.ucb.cashin.model.AbonoDeuda("ab", "d", BigDecimal("30"), LocalDate.of(2026, 11, 8), "En efectivo")),

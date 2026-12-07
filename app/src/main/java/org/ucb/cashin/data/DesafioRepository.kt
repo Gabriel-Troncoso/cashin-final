@@ -53,7 +53,7 @@ class DesafioRepository(private val firestore: FirestoreDataSource) {
     }
 
     /**
-     * HU-23: cierra los desafíos que corresponda (CUMPLIDO o FALLIDO) y suma el XP de los cumplidos.
+     * Cierra los desafíos que corresponda (CUMPLIDO o FALLIDO) y suma el XP de los cumplidos.
      * Devuelve solo los que cambiaron de estado. Se llama al abrir Inicio y Desafíos.
      */
     suspend fun evaluar(): Result<List<Desafio>> = llamada {

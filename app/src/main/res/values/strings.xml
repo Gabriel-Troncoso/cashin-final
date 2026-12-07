@@ -60,14 +60,14 @@
     <string name="bienvenida_crear_cuenta">Crear cuenta</string>
     <string name="bienvenida_iniciar_sesion">Iniciar sesión</string>
 
-    <!-- Login (HU-01) -->
+    <!-- Login -->
     <string name="login_titulo">¡Hola de nuevo!</string>
     <string name="login_subtitulo">Anota tus gastos en segundos.</string>
     <string name="login_boton">Iniciar sesión</string>
     <string name="login_sin_cuenta">¿No tienes cuenta?</string>
     <string name="login_crear_cuenta">Crear cuenta</string>
 
-    <!-- Crear cuenta (HU-01) -->
+    <!-- Crear cuenta -->
     <string name="registro_titulo">Crea tu cuenta</string>
     <string name="registro_subtitulo">Tu libreta de gastos, ingresos y metas.</string>
     <string name="registro_boton">Crear cuenta</string>
@@ -83,7 +83,7 @@
     <string name="nav_metas">Metas</string>
     <string name="nav_perfil">Perfil</string>
 
-    <!-- Inicio (HU-13) -->
+    <!-- Inicio -->
     <string name="inicio_saludo">¡Hola, %1$s!</string>
     <string name="inicio_cashi_saludo">¡Qué bueno verte! Anota algo hoy y sumamos XP.</string>
     <string name="inicio_diferencia_corta">Diferencia</string>
@@ -100,16 +100,10 @@
     <string name="inicio_xp_ganado">+ %1$d XP</string>
     <string name="inicio_gastos">Gastos</string>
     <string name="inicio_ingresos">Ingresos</string>
-    <plurals name="inicio_dias_seguidos">
-        <item quantity="one">día seguido</item>
-        <item quantity="other">días seguidos</item>
-    </plurals>
-    <string name="inicio_nivel">Nivel %1$d</string>
-    <string name="inicio_xp">%1$d XP</string>
     <string name="inicio_racha_en_riesgo">en riesgo · anota hoy</string>
     <string name="inicio_subiste_nivel">Subiste al nivel %1$d. ¡Felicidades!</string>
 
-    <!-- Anotar (HU-06, HU-07) y editar (HU-08) -->
+    <!-- Anotar y editar -->
     <string name="anotar_tipo_gasto">Gasto</string>
     <string name="anotar_tipo_ingreso">Ingreso</string>
     <string name="anotar_monto">Monto</string>
@@ -138,7 +132,7 @@
     <string name="anotar_cambios_guardados">Cambios guardados</string>
     <string name="anotar_eliminada">Anotación eliminada</string>
 
-    <!-- Historial (HU-09, HU-10) -->
+    <!-- Historial -->
     <plurals name="historial_cashi">
         <item quantity="one">Aquí hay %1$d anotación. ¡Buen comienzo!</item>
         <item quantity="other">Aquí hay %1$d anotaciones. ¡Vas muy bien!</item>
@@ -165,7 +159,7 @@
     <string name="historial_sin_resultados_titulo">Nada por aquí</string>
     <string name="historial_sin_resultados_mensaje">No hay anotaciones con estos filtros. Prueba con otras fechas, otro tipo u otra categoría.</string>
 
-    <!-- Mis categorías (HU-11, HU-12) -->
+    <!-- Mis categorías -->
     <string name="categorias_tab_gasto">Gastos</string>
     <string name="categorias_tab_ingreso">Ingresos</string>
     <string name="categorias_vacio_titulo">Aún no tienes categorías propias</string>
@@ -205,7 +199,7 @@
     <string name="importancia_1_nombre">Prescindible</string>
     <string name="importancia_1_mensaje">Aquí es donde más puedes ahorrar.</string>
 
-    <!-- Pagos e ingresos esperados (HU-15, HU-16) -->
+    <!-- Pagos e ingresos esperados -->
     <string name="planificados_vacio_titulo">Nada esperado por ahora</string>
     <string name="planificados_vacio_mensaje">Anota lo que pagas o cobras seguido, como el alquiler o el sueldo, y márcalo con un toque cuando pase.</string>
     <string name="planificados_nuevo">Nuevo pago o ingreso esperado</string>
@@ -240,7 +234,7 @@
     <string name="frecuencia_mensual">Mensual</string>
     <string name="frecuencia_anual">Anual</string>
 
-    <!-- Metas de ahorro (HU-17, HU-18, HU-19) -->
+    <!-- Metas de ahorro -->
     <string name="metas_vacio_titulo">Todavía no tienes metas</string>
     <string name="metas_vacio_mensaje">Ponte un objetivo, como un celular o un viaje, y anota lo que vas ahorrando.</string>
     <string name="metas_vacio_accion">Crear mi primera meta</string>
@@ -259,13 +253,11 @@
     <string name="metas_error_descripcion">Escribe una descripción corta</string>
     <string name="metas_error_fecha">La fecha límite tiene que ser después de hoy</string>
     <string name="metas_creada">¡Meta creada! Anota tu primer ahorro.</string>
-    <string name="metas_de_porcentaje">%1$s de %2$s (%3$d %%)</string>
     <string name="metas_de_objetivo">de %1$s</string>
     <string name="metas_ahorrado">Llevas ahorrado</string>
     <string name="metas_porcentaje_falta">%1$d %% · Te faltan %2$s</string>
     <string name="metas_alcanzada">¡Meta alcanzada! 🎉</string>
     <string name="metas_hasta">Hasta el %1$s</string>
-    <string name="metas_sin_fecha">Sin fecha límite</string>
     <string name="metas_anotar_ahorro">Anoté un ahorro</string>
     <string name="metas_anotar_retiro">Anoté un retiro</string>
     <string name="metas_ahorro">Ahorro</string>
@@ -291,7 +283,7 @@
     <string name="metas_te_faltan">Te faltan %1$s</string>
     <string name="metas_objetivo_llegado">Llegaste a tu objetivo</string>
 
-    <!-- Desafíos (HU-22, HU-23) -->
+    <!-- Desafíos -->
     <string name="desafios_historial">Historial</string>
     <string name="desafios_descartar">Descartar</string>
     <string name="desafios_descartar_titulo">¿Descartar el desafío?</string>
@@ -341,7 +333,6 @@
     <string name="desafios_del_mes">Desafío del mes</string>
     <string name="desafios_renuevan_lunes">Se renuevan el lunes %1$s</string>
     <string name="desafios_renuevan_mes">Se renueva el %1$s</string>
-    <string name="inicio_tus_desafios">Tus desafíos</string>
     <string name="inicio_sin_desafios">Tus desafíos llegan cada lunes.</string>
     <string name="inicio_ver_desafios">Ver todos</string>
     <string name="desafios_progreso_dias">%1$d de %2$d días anotando</string>
@@ -403,21 +394,16 @@
     </plurals>
 
     <!-- Placeholders del resto de pestañas -->
-    <string name="deudas_construccion">Aquí anotarás lo que debes y lo que te deben, y los abonos de cada deuda.</string>
 
-    <!-- Perfil (HU-04, HU-05) -->
-    <string name="perfil_editar_nombre">Editar nombre</string>
-    <string name="perfil_guardar">Guardar</string>
+    <!-- Perfil -->
     <string name="perfil_nivel">Nivel %1$d</string>
     <string name="perfil_xp">%1$d XP</string>
     <string name="perfil_xp_siguiente">Te faltan %1$d XP para el nivel %2$d</string>
-    <string name="perfil_racha_actual">Racha actual 🔥</string>
     <string name="perfil_racha_maxima">Racha máxima</string>
     <plurals name="perfil_dias">
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
     </plurals>
-    <string name="perfil_moneda">Moneda</string>
     <string name="perfil_mis_categorias">Mis categorías</string>
     <string name="perfil_planificados">Pagos e ingresos esperados</string>
     <string name="perfil_deudas">Deudas</string>
@@ -426,7 +412,7 @@
     <string name="perfil_cerrar_titulo">¿Cerrar sesión?</string>
     <string name="perfil_cerrar_mensaje">Tus anotaciones quedan guardadas. Podrás volver a entrar con tu correo.</string>
 
-    <!-- Racha (HU-24) -->
+    <!-- Racha -->
     <string name="racha_titulo">Tu racha</string>
     <string name="racha_esta_semana">Esta semana</string>
     <string name="racha_empezo">¡Empezó tu racha!</string>
@@ -443,7 +429,7 @@
     <string name="racha_mensaje_sin_racha">Anota algo hoy y enciende tu racha.</string>
     <string name="racha_como_funciona">Con una anotación al día la racha sigue. Las 5 primeras del día te dan 10 XP cada una.</string>
 
-    <!-- Sprint 5 · Reportes en Historial (HU-14) -->
+    <!-- Reportes en Historial -->
     <string name="historial_pestana_movimientos">Movimientos</string>
     <string name="historial_pestana_reportes">Reportes</string>
     <string name="historial_resumen_categoria">%1$s en %2$s</string>
@@ -513,7 +499,7 @@
     <string name="reportes_meses_vacio_titulo">Todavía no hay meses para comparar</string>
     <string name="reportes_meses_vacio_mensaje">Anota tus gastos e ingresos y aquí vas a ver cómo cambia cada mes.</string>
 
-    <!-- Sprint 5 · Deudas (HU-25, HU-26) -->
+    <!-- Deudas -->
     <string name="deudas_pestana_debo">Debo · %1$s</string>
     <string name="deudas_pestana_me_deben">Me deben · %1$s</string>
     <string name="deudas_resumen_debo">Te falta pagar</string>
@@ -657,7 +643,7 @@
     <string name="deuda_ya_existe_sumar">Sumar a la de %1$s</string>
     <string name="deuda_ya_existe_otra">Crear otra</string>
 
-    <!-- Sprint 5 · Perfil (HU-05 ampliada) -->
+    <!-- Perfil: editar perfil y números -->
     <string name="perfil_editar">Editar perfil</string>
     <string name="perfil_tus_numeros">Tus números</string>
     <string name="perfil_stat_dias">días usando Cashin</string>

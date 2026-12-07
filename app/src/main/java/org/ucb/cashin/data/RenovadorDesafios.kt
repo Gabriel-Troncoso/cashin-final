@@ -10,24 +10,24 @@ import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.ReglaDesafio
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.prediccion.IMPORTANCIA_SIN_RETOS
-import org.ucb.cashin.prediccion.cuentaParaLimites
-import org.ucb.cashin.prediccion.desglosarGastos
-import org.ucb.cashin.prediccion.HistoriaDesafios
-import org.ucb.cashin.prediccion.MedicionPeriodo
-import org.ucb.cashin.prediccion.PlantillaDesafio
-import org.ucb.cashin.prediccion.PropuestaDesafio
-import org.ucb.cashin.prediccion.finDelPeriodo
-import org.ucb.cashin.prediccion.inicioDelPeriodo
-import org.ucb.cashin.prediccion.semillaDe
-import org.ucb.cashin.prediccion.sortearDesafios
+import org.ucb.cashin.reglas.IMPORTANCIA_SIN_RETOS
+import org.ucb.cashin.reglas.cuentaParaLimites
+import org.ucb.cashin.reglas.desglosarGastos
+import org.ucb.cashin.reglas.HistoriaDesafios
+import org.ucb.cashin.reglas.MedicionPeriodo
+import org.ucb.cashin.reglas.PlantillaDesafio
+import org.ucb.cashin.reglas.PropuestaDesafio
+import org.ucb.cashin.reglas.finDelPeriodo
+import org.ucb.cashin.reglas.inicioDelPeriodo
+import org.ucb.cashin.reglas.semillaDe
+import org.ucb.cashin.reglas.sortearDesafios
 import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 
 /**
- * HU-22: los desafíos llegan solos. Al abrir la app revisa si ya llegaron los de esta semana
+ * Los desafíos llegan solos. Al abrir la app revisa si ya llegaron los de esta semana
  * (3 semanales) y los de este mes (1 mensual); si no, los sortea con el motor
- * (prediccion/GeneradorDesafios.kt) y los guarda en Firestore, que solo los acepta
+ * (reglas/GeneradorDesafios.kt) y los guarda en Firestore, que solo los acepta
  * una vez por periodo. Así cada cuenta tiene los suyos y no cambian al salir y volver a entrar.
  *
  * Usa [recursos] solo para escribir el título y la descripción con las plantillas de strings.xml
@@ -126,7 +126,7 @@ class RenovadorDesafios(
         )
     }
 
-    /** Título y descripción con las plantillas de strings.xml (no IA generativa). */
+    /** Título y descripción con las plantillas de strings.xml. */
     private fun PropuestaDesafio.conTextos(): DesafioAsignado {
         val cuando = recursos.getString(
             if (periodo == PeriodoDesafio.SEMANAL) R.string.desafios_esta_semana else R.string.desafios_este_mes,

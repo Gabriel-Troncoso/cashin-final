@@ -1,4 +1,4 @@
-package org.ucb.cashin.prediccion
+package org.ucb.cashin.reglas
 
 import org.ucb.cashin.model.GastoCategoriaMes
 import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
@@ -8,7 +8,7 @@ import java.math.RoundingMode
 import java.time.YearMonth
 
 /*
- * Reportes de Historial (HU-14): en qué categoría se va la plata, cómo cambia frente al mes anterior
+ * Reportes de Historial: en qué categoría se va la plata, cómo cambia frente al mes anterior
  * y cómo vienen los últimos meses. Kotlin puro y con BigDecimal: son sumas y porcentajes exactos,
  * no estimaciones. La pantalla solo dibuja lo que sale de aquí.
  */

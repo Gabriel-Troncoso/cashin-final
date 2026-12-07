@@ -55,7 +55,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * HU-17: formulario para crear una meta.
+ * Formulario para crear una meta.
  * Con un [metaId] sirve para editarla (mismos campos y mismas validaciones).
  */
 @Composable

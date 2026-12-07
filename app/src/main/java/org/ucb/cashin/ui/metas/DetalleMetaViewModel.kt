@@ -51,8 +51,8 @@ data class DetalleMetaUiState(
 }
 
 /**
- * HU-18: anotar un ahorro o un retiro (el retiro no supera lo ahorrado).
- * HU-19: ver el avance de la meta con barra, monto y porcentaje.
+ * Anotar un ahorro o un retiro (el retiro no supera lo ahorrado).
+ * Ver el avance de la meta con barra, monto y porcentaje.
  * Al llegar al 100 % se puede marcar como completada.
  */
 class DetalleMetaViewModel(
@@ -107,7 +107,7 @@ class DetalleMetaViewModel(
 
     /**
      * Guarda el ahorro o retiro con fecha de hoy (hora de Bolivia).
-     * Un retiro mayor a lo ahorrado se frena aquí .
+     * Un retiro mayor a lo ahorrado se frena aquí.
  */
     fun guardarAporte() {
         val estado = _uiState.value

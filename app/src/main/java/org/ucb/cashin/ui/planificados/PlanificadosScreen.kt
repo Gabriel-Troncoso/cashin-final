@@ -60,8 +60,8 @@ import org.ucb.cashin.util.Formato
 import java.math.BigDecimal
 
 /**
- * HU-15: pagos e ingresos esperados (alquiler, sueldo...).
- * HU-16: "Ya lo pagué / cobré" los convierte en una anotación del historial.
+ * Pagos e ingresos esperados (alquiler, sueldo...).
+ * "Ya lo pagué / cobré" los convierte en una anotación del historial.
  */
 @Composable
 fun PlanificadosScreen(

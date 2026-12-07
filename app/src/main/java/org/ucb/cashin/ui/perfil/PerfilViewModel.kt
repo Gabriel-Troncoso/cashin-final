@@ -16,7 +16,7 @@ import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.Perfil
 import org.ucb.cashin.model.comoErrorApp
 import org.ucb.cashin.notificaciones.RecordatorioLocal
-import org.ucb.cashin.prediccion.AjusteRecordatorio
+import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.util.Formato
 
 /** Todo lo que la pantalla Perfil necesita para dibujarse. */
@@ -34,8 +34,8 @@ data class PerfilUiState(
 )
 
 /**
- * HU-05: el perfil con avatar, nivel, XP, racha y los números de todo lo que hizo en la app.
- * Lo que se edita está en "Editar perfil". HU-04: cerrar sesión.
+ * El perfil con avatar, nivel, XP, racha y los números de todo lo que hizo en la app.
+ * Lo que se edita está en "Editar perfil". Cerrar sesión.
  */
 class PerfilViewModel(
     private val auth: AuthRepository,

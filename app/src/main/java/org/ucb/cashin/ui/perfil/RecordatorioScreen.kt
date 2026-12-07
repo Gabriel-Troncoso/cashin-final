@@ -54,7 +54,7 @@ import kotlinx.coroutines.flow.update
 import org.ucb.cashin.R
 import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.notificaciones.RecordatorioLocal
-import org.ucb.cashin.prediccion.AjusteRecordatorio
+import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinTopBar
 import org.ucb.cashin.ui.components.ImagenCashi
@@ -70,7 +70,7 @@ data class RecordatorioUiState(
     val guardado: Boolean = false,
 )
 
-/** Recordatorio diario (Sprint 5): se guarda en el teléfono y programa la alarma al guardar. */
+/** Recordatorio diario: se guarda en el teléfono y programa la alarma al guardar. */
 class RecordatorioViewModel(private val local: RecordatorioLocal) : ViewModel() {
 
     private val _uiState = MutableStateFlow(

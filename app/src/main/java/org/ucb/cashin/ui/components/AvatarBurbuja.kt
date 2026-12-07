@@ -22,22 +22,13 @@ import org.ucb.cashin.ui.theme.CashinColores
 import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.Espacio
 
-/**
- * Emociones del avatar "Salchi". Coinciden con el campo `emocion` que devuelve la IA
- * (Maestro §8.3: feliz | neutral | preocupado | celebrando). `COOL` es para rachas y logros.
- */
+/** Emociones de Cashi: feliz, neutral, preocupado y celebrando. `COOL` es para rachas y logros. */
 enum class Emocion(val recurso: RecursoCashi) {
     FELIZ(RecursoCashi.FELIZ),
     NEUTRAL(RecursoCashi.PENSANDO),
     PREOCUPADO(RecursoCashi.PREOCUPADO),
     CELEBRANDO(RecursoCashi.CELEBRANDO),
-    COOL(RecursoCashi.COOL);
-
-    companion object {
-        /** Convierte el texto de la IA ("feliz", "celebrando"...) en una emoción; NEUTRAL si no se reconoce. */
-        fun desdeTexto(texto: String?): Emocion =
-            entries.firstOrNull { it.name.equals(texto?.trim(), ignoreCase = true) } ?: NEUTRAL
-    }
+    COOL(RecursoCashi.COOL),
 }
 
 /** Solo el avatar. [recurso] permite usar la imagen de un momento concreto (por ejemplo, un logro). */
@@ -57,7 +48,7 @@ fun AvatarImagen(
 
 /**
  * Avatar + globo de texto: la forma en que Cashin "habla" con el usuario
- * (consejos, celebraciones, estados vacíos).
+ * (celebraciones y estados vacíos).
  */
 @Composable
 fun AvatarBurbuja(

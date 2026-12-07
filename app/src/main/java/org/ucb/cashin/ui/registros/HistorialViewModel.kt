@@ -65,7 +65,7 @@ data class ResumenFiltro(
 /** Qué tipo de anotaciones muestra el historial. */
 enum class FiltroTipo { TODO, GASTOS, INGRESOS }
 
-/** Qué fechas muestra el historial (HU-10). */
+/** Qué fechas muestra el historial. */
 enum class FiltroPeriodo { HOY, SEMANA, MES, PERSONALIZADO }
 
 /** Rango de fechas elegido en el calendario, con ambos extremos incluidos. */
@@ -114,8 +114,8 @@ fun unirConCategorias(registros: List<Registro>, categorias: List<Categoria>): L
 }
 
 /**
- * HU-09: anotaciones de la más reciente a la más antigua, agrupadas por día.
- * HU-10: filtros por tipo, categoría y fechas (hoy, esta semana, un mes o un rango personalizado).
+ * Anotaciones de la más reciente a la más antigua, agrupadas por día.
+ * Filtros por tipo, categoría y fechas (hoy, esta semana, un mes o un rango personalizado).
  * Los filtros se aplican sobre lo que ya se cargó, sin volver a leer Firestore.
  */
 class HistorialViewModel(

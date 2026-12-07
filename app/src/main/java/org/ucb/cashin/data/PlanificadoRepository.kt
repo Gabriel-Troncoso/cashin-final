@@ -7,7 +7,7 @@ import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.RegistroPlanificado
 
 /**
- * Módulo M5 · Planificados (HU-15, HU-16): pagos e ingresos esperados, como el alquiler o el sueldo.
+ * Planificados: pagos e ingresos esperados, como el alquiler o el sueldo.
  * Son solo anotaciones: Cashin no paga ni cobra nada.
  */
 class PlanificadoRepository(private val firestore: FirestoreDataSource) {
@@ -19,13 +19,13 @@ class PlanificadoRepository(private val firestore: FirestoreDataSource) {
         }
     }
 
-    /** HU-15: anota un pago o ingreso esperado. */
+    /** Anota un pago o ingreso esperado. */
     suspend fun crear(nuevo: NuevoPlanificado): Result<RegistroPlanificado> = llamada {
         firestore.operar(categorias) { planificar(nuevo) }
     }
 
     /**
-     * HU-16: "Ya lo pagué / cobré". Un periodo solo se puede marcar UNA vez:
+     * "Ya lo pagué / cobré". Un periodo solo se puede marcar UNA vez:
      *
      * 1. Mueve la próxima fecha (o cierra si era UNICA), pero SOLO si en Firestore
      *    la fecha sigue siendo la que el usuario vio. Si otro toque (u otro celular) ya la
