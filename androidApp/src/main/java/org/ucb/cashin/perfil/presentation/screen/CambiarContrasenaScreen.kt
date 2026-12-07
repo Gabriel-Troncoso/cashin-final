@@ -1,9 +1,5 @@
 package org.ucb.cashin.perfil.presentation.screen
 
-import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaViewModel
-import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaUiState
-import org.koin.compose.viewmodel.koinViewModel
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,18 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import org.ucb.cashin.R
-import org.ucb.cashin.auth.domain.usecase.CambiarContrasenaUseCase
-import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.designsystem.components.CashinBoton
 import org.ucb.cashin.designsystem.components.CashinCampoTexto
 import org.ucb.cashin.designsystem.components.CashinTopBar
@@ -42,7 +29,10 @@ import org.ucb.cashin.designsystem.components.mensaje
 import org.ucb.cashin.designsystem.theme.CashinColores
 import org.ucb.cashin.designsystem.theme.CashinTheme
 import org.ucb.cashin.designsystem.theme.Espacio
-import org.ucb.cashin.core.util.Validaciones
+import org.ucb.cashin.perfil.presentation.state.CambiarContrasenaEffect
+import org.ucb.cashin.perfil.presentation.state.CambiarContrasenaEvent
+import org.ucb.cashin.perfil.presentation.state.CambiarContrasenaUiState
+import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaViewModel
 
 @Composable
 fun CambiarContrasenaScreen(
@@ -51,18 +41,26 @@ fun CambiarContrasenaScreen(
     viewModel: CambiarContrasenaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(estado.guardada) { if (estado.guardada) onGuardada() }
-    CambiarContrasenaContenido(estado, onAtras, viewModel::onNueva, viewModel::onRepetida, viewModel::guardar)
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                CambiarContrasenaEffect.Guardada -> onGuardada()
+                CambiarContrasenaEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
+    CambiarContrasenaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 @Composable
 fun CambiarContrasenaContenido(
     estado: CambiarContrasenaUiState,
-    onAtras: () -> Unit,
-    onNueva: (String) -> Unit,
-    onRepetida: (String) -> Unit,
-    onGuardar: () -> Unit,
+    onEvent: (CambiarContrasenaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(CambiarContrasenaEvent.Volver) }
+    val onNueva = { valor: String -> onEvent(CambiarContrasenaEvent.CambiarNueva(valor)) }
+    val onRepetida = { valor: String -> onEvent(CambiarContrasenaEvent.CambiarRepetida(valor)) }
+    val onGuardar = { onEvent(CambiarContrasenaEvent.Guardar) }
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(titulo = stringResource(R.string.contrasena_titulo), onAtras = onAtras)
         Column(
@@ -115,5 +113,5 @@ fun CambiarContrasenaContenido(
 @Preview(showBackground = true, backgroundColor = 0xFFFCF7EA)
 @Composable
 private fun CambiarContrasenaPreview() = CashinTheme {
-    CambiarContrasenaContenido(CambiarContrasenaUiState(errorRepetida = R.string.validacion_no_coinciden), {}, {}, {}, {})
+    CambiarContrasenaContenido(CambiarContrasenaUiState(errorRepetida = R.string.validacion_no_coinciden), onEvent = {})
 }

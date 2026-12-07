@@ -1,7 +1,9 @@
 package org.ucb.cashin.perfil.presentation.screen
 
 import org.ucb.cashin.perfil.presentation.viewmodel.PerfilViewModel
-import org.ucb.cashin.perfil.presentation.viewmodel.PerfilUiState
+import org.ucb.cashin.perfil.presentation.state.PerfilEffect
+import org.ucb.cashin.perfil.presentation.state.PerfilEvent
+import org.ucb.cashin.perfil.presentation.state.PerfilUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -89,28 +91,32 @@ fun PerfilScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra a la pestaña, para ver el XP, la racha y los números al día.
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(PerfilEvent.Cargar) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                PerfilEffect.NavegarAEditar -> onEditar()
+                PerfilEffect.NavegarARacha -> onAbrirRacha()
+                is PerfilEffect.NavegarAOpcion -> onOpcion(efecto.opcion)
+            }
+        }
+    }
 
-    PerfilContenido(
-        estado = estado,
-        onReintentar = viewModel::cargar,
-        onEditar = onEditar,
-        onOpcion = onOpcion,
-        onCerrarSesion = viewModel::cerrarSesion,
-        onAbrirRacha = onAbrirRacha,
-    )
+    PerfilContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
-/** Solo dibuja. "Cerrar sesión" siempre está visible, aunque el perfil no cargue. */
+/** Solo dibuja. "Cerrar sesión" siempre está visible, aunque el perfil no cargue. Toda acción sale como [PerfilEvent]. */
 @Composable
 fun PerfilContenido(
     estado: PerfilUiState,
-    onReintentar: () -> Unit,
-    onEditar: () -> Unit,
-    onOpcion: (OpcionPerfil) -> Unit,
-    onCerrarSesion: () -> Unit,
-    onAbrirRacha: () -> Unit = {},
+    onEvent: (PerfilEvent) -> Unit,
 ) {
+    val onReintentar = { onEvent(PerfilEvent.Cargar) }
+    val onEditar = { onEvent(PerfilEvent.Editar) }
+    val onOpcion = { opcion: OpcionPerfil -> onEvent(PerfilEvent.ElegirOpcion(opcion)) }
+    val onCerrarSesion = { onEvent(PerfilEvent.CerrarSesion) }
+    val onAbrirRacha = { onEvent(PerfilEvent.AbrirRacha) }
+
     var confirmarCierre by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -443,6 +449,6 @@ private fun PerfilPreview() = CashinTheme {
             recordatorio = AjusteRecordatorio(activo = true),
             cargando = false,
         ),
-        onReintentar = {}, onEditar = {}, onOpcion = {}, onCerrarSesion = {},
+        onEvent = {},
     )
 }

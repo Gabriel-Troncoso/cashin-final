@@ -1,7 +1,9 @@
 package org.ucb.cashin.perfil.presentation.screen
 
 import org.ucb.cashin.perfil.presentation.viewmodel.EditarPerfilViewModel
-import org.ucb.cashin.perfil.presentation.viewmodel.EditarPerfilUiState
+import org.ucb.cashin.perfil.presentation.state.EditarPerfilEffect
+import org.ucb.cashin.perfil.presentation.state.EditarPerfilEvent
+import org.ucb.cashin.perfil.presentation.state.EditarPerfilUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -74,33 +76,34 @@ fun EditarPerfilScreen(
     viewModel: EditarPerfilViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(estado.guardado) { if (estado.guardado) onGuardado() }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                EditarPerfilEffect.Guardado -> onGuardado()
+                EditarPerfilEffect.NavegarACambiarContrasena -> onCambiarContrasena()
+                EditarPerfilEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
 
-    EditarPerfilContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = viewModel::cargar,
-        onAvatar = viewModel::onAvatar,
-        onNombre = viewModel::onNombre,
-        onMoneda = viewModel::onMoneda,
-        onDiaCobro = viewModel::onDiaCobro,
-        onCambiarContrasena = onCambiarContrasena,
-        onGuardar = viewModel::guardar,
-    )
+    EditarPerfilContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
+/** Solo dibuja. Toda acción sale como [EditarPerfilEvent]. */
 @Composable
 fun EditarPerfilContenido(
     estado: EditarPerfilUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onAvatar: (AvatarCashi) -> Unit,
-    onNombre: (String) -> Unit,
-    onMoneda: (Moneda) -> Unit,
-    onDiaCobro: (Int?) -> Unit,
-    onCambiarContrasena: () -> Unit,
-    onGuardar: () -> Unit,
+    onEvent: (EditarPerfilEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(EditarPerfilEvent.Volver) }
+    val onReintentar = { onEvent(EditarPerfilEvent.Cargar) }
+    val onAvatar = { avatar: AvatarCashi -> onEvent(EditarPerfilEvent.ElegirAvatar(avatar)) }
+    val onNombre = { valor: String -> onEvent(EditarPerfilEvent.CambiarNombre(valor)) }
+    val onMoneda = { moneda: Moneda -> onEvent(EditarPerfilEvent.CambiarMoneda(moneda)) }
+    val onDiaCobro = { dia: Int? -> onEvent(EditarPerfilEvent.CambiarDiaCobro(dia)) }
+    val onCambiarContrasena = { onEvent(EditarPerfilEvent.CambiarContrasena) }
+    val onGuardar = { onEvent(EditarPerfilEvent.Guardar) }
+
     var eligiendoAvatar by remember { mutableStateOf(false) }
     var otroDia by remember { mutableStateOf(false) }
 
@@ -316,7 +319,6 @@ private fun DialogoDia(onConfirmar: (Int) -> Unit, onCancelar: () -> Unit) {
 private fun EditarPerfilPreview() = CashinTheme {
     EditarPerfilContenido(
         estado = EditarPerfilUiState(avatar = AvatarCashi.COOL, nombre = "Andres", diaCobro = 15, cargando = false),
-        onAtras = {}, onReintentar = {}, onAvatar = {}, onNombre = {}, onMoneda = {}, onDiaCobro = {},
-        onCambiarContrasena = {}, onGuardar = {},
+        onEvent = {},
     )
 }

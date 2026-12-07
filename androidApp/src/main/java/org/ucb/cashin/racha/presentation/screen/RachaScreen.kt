@@ -1,8 +1,10 @@
 package org.ucb.cashin.racha.presentation.screen
 
-import org.ucb.cashin.racha.presentation.viewmodel.RachaViewModel
-import org.ucb.cashin.racha.presentation.viewmodel.RachaUiState
 import org.koin.compose.viewmodel.koinViewModel
+import org.ucb.cashin.racha.presentation.state.RachaEffect
+import org.ucb.cashin.racha.presentation.state.RachaEvent
+import org.ucb.cashin.racha.presentation.state.RachaUiState
+import org.ucb.cashin.racha.presentation.viewmodel.RachaViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -18,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,16 +58,25 @@ fun RachaScreen(
     viewModel: RachaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    RachaContenido(estado = estado, onAtras = onAtras, onAnotar = onAnotar, onReintentar = viewModel::cargar)
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                RachaEffect.NavegarAAnotar -> onAnotar()
+                RachaEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
+    RachaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 @Composable
 fun RachaContenido(
     estado: RachaUiState,
-    onAtras: () -> Unit,
-    onAnotar: () -> Unit,
-    onReintentar: () -> Unit,
+    onEvent: (RachaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(RachaEvent.Volver) }
+    val onAnotar = { onEvent(RachaEvent.Anotar) }
+    val onReintentar = { onEvent(RachaEvent.Cargar) }
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(titulo = stringResource(R.string.racha_titulo), onAtras = onAtras)
         when {
@@ -175,8 +187,6 @@ private fun RachaPreview() = CashinTheme {
     val hoy = LocalDate.of(2026, 11, 6)
     RachaContenido(
         estado = RachaUiState(racha = 4, rachaMaxima = 9, anotoHoy = true, nivel = 2, xp = 230, semana = semanaDeRacha(hoy, 4, true), cargando = false),
-        onAtras = {},
-        onAnotar = {},
-        onReintentar = {},
+        onEvent = {},
     )
 }
