@@ -1,5 +1,6 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.data.firestore.*
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
@@ -18,10 +19,20 @@ import org.ucb.cashin.model.siguienteFecha
  * Módulo M5 · Planificados (HU-15, HU-16): pagos e ingresos esperados, como el alquiler o el sueldo.
  * Son solo anotaciones: Cashin no paga ni cobra nada.
  */
-class PlanificadoRepository(private val supabase: SupabaseClient) {
+class PlanificadoRepository private constructor(
+    private val cliente: SupabaseClient?,
+    private val firestore: FirestoreDataSource?,
+) {
+    constructor(supabase: SupabaseClient) : this(supabase, null)
+    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+
+    private val supabase get() = checkNotNull(cliente)
 
     /** Los que siguen vigentes, del más próximo al más lejano. Los cancelados no se muestran. */
     suspend fun listar(): Result<List<RegistroPlanificado>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(planes) {
+            lista(planes).filter { it.estado != EstadoPlanificado.CANCELADO }.sortedBy { it.proximaFecha }
+        }
         supabase.from("registro_planificado").select {
             filter { neq("estado", EstadoPlanificado.CANCELADO.name) }
             order("proxima_fecha", Order.ASCENDING)
@@ -30,6 +41,7 @@ class PlanificadoRepository(private val supabase: SupabaseClient) {
 
     /** HU-15: anota un pago o ingreso esperado. */
     suspend fun crear(nuevo: NuevoPlanificado): Result<RegistroPlanificado> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) { planificar(nuevo) }
         supabase.from("registro_planificado").insert(nuevo) {
             select()
         }.decodeSingle<RegistroPlanificado>()
@@ -45,6 +57,7 @@ class PlanificadoRepository(private val supabase: SupabaseClient) {
      * 3. Si la anotación falla, devuelve la fecha a como estaba, para no perder ese periodo.
      */
     suspend fun registrarPago(planificado: RegistroPlanificado): Result<Registro?> = llamada {
+        if (firestore != null) return@llamada firestore.operar(planes, registros, categorias) { pagar(planificado) }
         val siguiente = planificado.frecuencia.siguienteFecha(planificado.proximaFecha)
         val avance = if (siguiente == null) {
             AvancePlanificado(proximaFecha = planificado.proximaFecha, estado = EstadoPlanificado.CANCELADO)
@@ -95,6 +108,10 @@ class PlanificadoRepository(private val supabase: SupabaseClient) {
      * las anotaciones que ya generó sigan apuntando a él.
      */
     suspend fun quitar(id: String): Result<Unit> = llamada {
+        if (firestore != null) return@llamada firestore.operar(planes) {
+            guardar(planes, fila(planes, id).copy(estado = EstadoPlanificado.CANCELADO))
+            Unit
+        }
         supabase.from("registro_planificado").update(EstadoDePlanificado(EstadoPlanificado.CANCELADO)) {
             filter { eq("id", id) }
         }

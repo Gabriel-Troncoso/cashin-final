@@ -1,5 +1,6 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.data.firestore.*
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
@@ -24,10 +25,18 @@ private const val CODIGO_COLUMNA_INEXISTENTE = "42703"
  * asignarlos, descartarlos y evaluarlos lo hacen funciones del servidor
  * (003_gamificacion.sql y 004_desafios_automaticos.sql), que también ponen las fechas y el XP.
  */
-class DesafioRepository(private val supabase: SupabaseClient) {
+class DesafioRepository private constructor(
+    private val cliente: SupabaseClient?,
+    private val firestore: FirestoreDataSource?,
+) {
+    constructor(supabase: SupabaseClient) : this(supabase, null)
+    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+
+    private val supabase get() = checkNotNull(cliente)
 
     /** Desafíos en curso (hasta 3 semanales y 1 mensual). */
     suspend fun listarActivos(): Result<List<Desafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos) { activos() }
         supabase.from("desafio").select {
             filter { eq("estado", EstadoDesafio.ACTIVO.name) }
             order("fecha_fin", Order.ASCENDING)
@@ -36,6 +45,10 @@ class DesafioRepository(private val supabase: SupabaseClient) {
 
     /** Últimos 20 desafíos terminados (cumplidos o fallidos), del más reciente al más antiguo. */
     suspend fun listarHistorial(): Result<List<Desafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos) {
+            lista(retos).filter { it.estado == EstadoDesafio.CUMPLIDO || it.estado == EstadoDesafio.FALLIDO }
+                .sortedByDescending { it.creadoEn }.take(20)
+        }
         supabase.from("desafio").select {
             filter { isIn("estado", listOf(EstadoDesafio.CUMPLIDO.name, EstadoDesafio.FALLIDO.name)) }
             order("creado_en", Order.DESCENDING)
@@ -45,6 +58,9 @@ class DesafioRepository(private val supabase: SupabaseClient) {
 
     /** Cuánto se gastó, anotó, ahorró… en cada desafío activo (para las barras). */
     suspend fun progreso(): Result<List<ProgresoDesafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos, registros, aportes) {
+            activos().map { medir(it) }
+        }
         supabase.postgrest.rpc("progreso_desafios").decodeList<ProgresoDesafio>()
     }
 
@@ -54,12 +70,16 @@ class DesafioRepository(private val supabase: SupabaseClient) {
      * así que llamarla dos veces no duplica nada. Devuelve los desafíos nuevos (vacío si ya estaban).
      */
     suspend fun asignar(periodo: PeriodoDesafio, desafios: List<DesafioAsignado>): Result<List<Desafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos, categorias) { asignarRetos(periodo, desafios) }
         supabase.postgrest.rpc("asignar_desafios", ParametrosAsignarDesafios(periodo, desafios))
             .decodeList<Desafio>()
     }
 
     /** Desafíos asignados por el sistema desde [desde] (cualquier estado): para saber si ya llegaron los del periodo. */
     suspend fun listarAutomaticosDesde(desde: LocalDate): Result<List<Desafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos) {
+            lista(retos).filter { it.automatico && it.fechaInicio >= desde }
+        }
         supabase.from("desafio").select {
             filter {
                 eq("automatico", true)
@@ -73,6 +93,7 @@ class DesafioRepository(private val supabase: SupabaseClient) {
      * Hasta entonces se sigue generando con la regla anterior, para que límite y medición coincidan.
      */
     suspend fun midenSinFijos(): Result<Boolean> = llamada {
+        if (firestore != null) return@llamada firestore.operar { true }
         try {
             supabase.from("desafio").select(Columns.list("categorias_excluidas")) { limit(1) }
             true
@@ -83,6 +104,7 @@ class DesafioRepository(private val supabase: SupabaseClient) {
 
     /** Descarta un desafío activo. Devuelve false si ya no estaba activo. */
     suspend fun descartar(id: String): Result<Boolean> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos) { descartarReto(id) }
         supabase.postgrest.rpc("descartar_desafio", buildJsonObject { put("p_id", id) })
             .decodeAs<Boolean>()
     }
@@ -92,6 +114,7 @@ class DesafioRepository(private val supabase: SupabaseClient) {
      * Devuelve solo los que cambiaron de estado. Se llama al abrir Inicio y Desafíos.
      */
     suspend fun evaluar(): Result<List<Desafio>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(retos, registros, aportes) { evaluarRetos() }
         supabase.postgrest.rpc("evaluar_desafios").decodeList<Desafio>()
     }
 }

@@ -74,7 +74,7 @@ fun RecuperarContenido(
 ) {
     val correo = estado.correo.trim()
     val instruccion = when (estado.paso) {
-        PasoRecuperar.CORREO -> AnnotatedString(stringResource(R.string.recuperar_paso1))
+        PasoRecuperar.CORREO -> AnnotatedString(stringResource(if (estado.porEnlace) R.string.recuperar_paso_enlace else R.string.recuperar_paso1))
         PasoRecuperar.CODIGO -> conCorreoResaltado(
             texto = stringResource(R.string.recuperar_paso2, correo),
             correo = correo,
@@ -89,7 +89,7 @@ fun RecuperarContenido(
         onAtras = onAtras,
         emocionAvatar = Emocion.NEUTRAL,
     ) {
-        IndicadorPasos(
+        if (!estado.porEnlace) IndicadorPasos(
             pasos = listOf(
                 stringResource(R.string.recuperar_paso_correo),
                 stringResource(R.string.recuperar_paso_codigo),
@@ -117,7 +117,7 @@ fun RecuperarContenido(
                     habilitado = !estado.cargando,
                 )
                 CashinBoton(
-                    texto = stringResource(R.string.recuperar_enviar),
+                    texto = stringResource(if (estado.porEnlace) R.string.recuperar_enviar_enlace else R.string.recuperar_enviar),
                     onClick = onEnviarCodigo,
                     cargando = estado.cargando,
                 )

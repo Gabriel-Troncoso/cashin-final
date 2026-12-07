@@ -21,6 +21,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -54,6 +65,12 @@ fun LoginScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val contexto = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    val clienteGoogle = remember(contexto) {
+        val recurso = contexto.resources.getIdentifier("default_web_client_id", "string", contexto.packageName)
+        if (recurso == 0) null else contexto.getString(recurso)
+    }
 
     // HU-02: la hoja de cuentas de Google (Credential Manager). Null si falta GOOGLE_WEB_CLIENT_ID.
     val google = viewModel.googleNativo?.rememberSignInWithGoogle(
@@ -78,7 +95,31 @@ fun LoginScreen(
         onContrasenaCambio = { viewModel.procesar(LoginIntent.CambiarContrasena(it)) },
         onIngresar = { viewModel.procesar(LoginIntent.Ingresar) },
         onGoogle = {
-            if (google == null) {
+            if (viewModel.usaFirebase && !clienteGoogle.isNullOrBlank()) {
+                viewModel.procesar(LoginIntent.GoogleInicio)
+                alcance.launch {
+                    val resultado = try {
+                        val opcion = GetSignInWithGoogleOption.Builder(clienteGoogle).build()
+                        val solicitud = GetCredentialRequest.Builder().addCredentialOption(opcion).build()
+                        val credencial = CredentialManager.create(contexto)
+                            .getCredential(contexto, solicitud).credential
+                        if (credencial is CustomCredential &&
+                            credencial.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                        ) {
+                            viewModel.ingresarGoogleFirebase(GoogleIdTokenCredential.createFrom(credencial.data).idToken)
+                        } else ResultadoGoogle.ERROR
+                    } catch (_: GetCredentialCancellationException) {
+                        ResultadoGoogle.CANCELADO
+                    } catch (_: NoCredentialException) {
+                        ResultadoGoogle.SIN_CUENTA_GOOGLE
+                    } catch (_: GetCredentialException) {
+                        ResultadoGoogle.ERROR
+                    } catch (_: IllegalArgumentException) {
+                        ResultadoGoogle.ERROR
+                    }
+                    viewModel.procesar(LoginIntent.GoogleResultado(resultado))
+                }
+            } else if (google == null) {
                 viewModel.procesar(LoginIntent.GoogleSinConfigurar)
             } else {
                 viewModel.procesar(LoginIntent.GoogleInicio)

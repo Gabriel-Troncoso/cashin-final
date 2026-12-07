@@ -56,6 +56,20 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
     /** Null si falta GOOGLE_WEB_CLIENT_ID en local.properties. */
     val googleNativo: ComposeAuth? = auth.googleNativo()
 
+    val usaFirebase: Boolean get() = auth.recuperaPorEnlace
+
+    internal suspend fun ingresarGoogleFirebase(token: String): ResultadoGoogle =
+        auth.ingresarConGoogle(token).fold(
+            onSuccess = { ResultadoGoogle.LISTO },
+            onFailure = {
+                when (it.comoErrorApp()) {
+                    ErrorApp.CORREO_YA_REGISTRADO -> ResultadoGoogle.CUENTA_CON_CORREO
+                    ErrorApp.SIN_CONEXION -> ResultadoGoogle.SIN_CONEXION
+                    else -> ResultadoGoogle.ERROR
+                }
+            },
+        )
+
     internal fun procesar(intencion: LoginIntent) {
         when (intencion) {
             LoginIntent.Ingresar -> ingresar()

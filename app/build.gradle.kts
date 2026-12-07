@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // AGP 9 trae Kotlin integrado: no hace falta el plugin org.jetbrains.kotlin.android.
 plugins {
+    alias(libs.plugins.googleServices)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -17,6 +18,13 @@ fun propLocal(nombre: String): String = localProps.getProperty(nombre, "").trim(
 
 fun literalConfig(valor: String): String =
     "\"" + valor.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+// Cada variante activa Firebase solo con su propio archivo. Sin él conserva Supabase.
+fun usaFirebase(entorno: String) = file("src/$entorno/google-services.json").isFile
+
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("GoogleServices") }.configureEach {
+    enabled = usaFirebase(if (name.startsWith("processDev")) "dev" else "prod")
+}
 
 android {
     namespace = "org.ucb.cashin"
@@ -35,6 +43,7 @@ android {
     flavorDimensions += "entorno"
     productFlavors {
         create("dev") {
+            buildConfigField("boolean", "USA_FIREBASE", usaFirebase("dev").toString())
             dimension = "entorno"
             applicationIdSuffix = ".dev"
             manifestPlaceholders["appLabel"] = "Cashin Dev"
@@ -43,6 +52,7 @@ android {
             }
         }
         create("prod") {
+            buildConfigField("boolean", "USA_FIREBASE", usaFirebase("prod").toString())
             dimension = "entorno"
             for (campo in listOf("SUPABASE_URL", "SUPABASE_KEY", "GOOGLE_WEB_CLIENT_ID")) {
                 buildConfigField("String", campo, literalConfig(propLocal(campo)))
@@ -84,6 +94,13 @@ kotlin {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.coroutines.play.services)
+    implementation(libs.credentials)
+    implementation(libs.credentials.google)
+    implementation(libs.googleid)
     implementation(libs.koin.androidx.compose)
     // AndroidX + Compose
     implementation(libs.androidx.core.ktx)

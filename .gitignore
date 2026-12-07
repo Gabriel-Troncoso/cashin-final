@@ -19,6 +19,9 @@ captures
 node_modules/
 
 # Cashin
+google-services.json
+.firebase/
+firebase-debug.log
 local.properties
 *.keystore
 *.jks

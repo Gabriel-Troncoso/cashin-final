@@ -46,6 +46,8 @@ cp local.properties.example local.properties   # en Windows: copy local.properti
 Si falta `local.properties`, la app abre igual y muestra en pantalla qué configurar.
 
 > Supabase ya está configurado; la guía de referencia es [`docs/SUPABASE.md`](docs/SUPABASE.md).
+
+La variante con Firebase y el procedimiento de importación se documentan en [`docs/FIRESTORE.md`](docs/FIRESTORE.md).
 >
 > Tablero del equipo: [Trello](https://trello.com/b/8wOuJi2k/cashin-taller-de-sistemas-de-informaci%C3%B3n) · Guía del sprint actual: [`docs/sprints/`](docs/sprints/).
 

@@ -1,5 +1,6 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.data.firestore.*
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
@@ -15,10 +16,18 @@ import org.ucb.cashin.model.PerfilEditable
  * Lee y cambia el perfil del usuario: nombre, XP, nivel y racha.
  * Cada usuario solo puede ver y cambiar el suyo.
  */
-class PerfilRepository(private val supabase: SupabaseClient) {
+class PerfilRepository private constructor(
+    private val cliente: SupabaseClient?,
+    private val firestore: FirestoreDataSource?,
+) {
+    constructor(supabase: SupabaseClient) : this(supabase, null)
+    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+
+    private val supabase get() = checkNotNull(cliente)
 
     /** El perfil de quien inició sesión. */
     suspend fun obtener(): Result<Perfil> = llamada {
+        if (firestore != null) return@llamada firestore.operar { perfil }
         supabase.from("perfil").select().decodeSingle<Perfil>()
     }
 
@@ -27,6 +36,7 @@ class PerfilRepository(private val supabase: SupabaseClient) {
      * El XP y la racha no se pueden cambiar desde la app: los maneja la base de datos.
      */
     suspend fun actualizar(id: String, cambios: PerfilEditable): Result<Perfil> = llamada {
+        if (firestore != null) return@llamada firestore.operar { actualizarPerfil(id, cambios) }
         supabase.from("perfil").update(cambios) {
             filter { eq("id", id) }
             select()
@@ -35,6 +45,9 @@ class PerfilRepository(private val supabase: SupabaseClient) {
 
     /** Los números del perfil (función estadisticas_perfil, migración 010). */
     suspend fun estadisticas(): Result<EstadisticasPerfil> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros, metas, aportes, deudas, retos) {
+            estadisticasCuenta()
+        }
         supabase.postgrest.rpc("estadisticas_perfil").decodeSingle<EstadisticasPerfil>()
     }
 
@@ -50,6 +63,9 @@ class PerfilRepository(private val supabase: SupabaseClient) {
         diaCobro: Int?,
         diaCobroCambio: Boolean,
     ): Result<Perfil> = llamada {
+        if (firestore != null) return@llamada firestore.operar {
+            actualizarPerfil(id, PerfilEditable(nombre, moneda, avatar), if (diaCobroCambio) diaCobro else perfil.diaCobro)
+        }
         val cambios = buildJsonObject {
             put("nombre", nombre)
             put("moneda", moneda.name)

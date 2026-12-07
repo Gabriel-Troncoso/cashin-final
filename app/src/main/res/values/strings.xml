@@ -758,4 +758,7 @@
     <string name="recordatorio_racha_texto">Anota lo que gastaste hoy y no la pierdas.</string>
     <string name="recordatorio_sin_racha_titulo">¿Ya anotaste lo de hoy?</string>
     <string name="recordatorio_sin_racha_texto">Anota tus gastos e ingresos del día y suma XP.</string>
+    <string name="recuperar_paso_enlace">Escribe tu correo para recibir un enlace de recuperación.</string>
+    <string name="recuperar_enviar_enlace">Enviar enlace</string>
+    <string name="recuperar_enlace_enviado">Si existe una cuenta con ese correo, recibirás un enlace para cambiar la contraseña.</string>
 </resources>

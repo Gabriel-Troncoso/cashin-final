@@ -18,6 +18,7 @@ import org.ucb.cashin.util.Validaciones
 enum class PasoRecuperar { CORREO, CODIGO }
 
 data class RecuperarUiState(
+    val porEnlace: Boolean = false,
     val paso: PasoRecuperar = PasoRecuperar.CORREO,
     val correo: String = "",
     val codigo: String = "",
@@ -39,7 +40,7 @@ data class RecuperarUiState(
  */
 class RecuperarViewModel(private val auth: AuthRepository) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(RecuperarUiState())
+    private val _uiState = MutableStateFlow(RecuperarUiState(porEnlace = auth.recuperaPorEnlace))
     val uiState: StateFlow<RecuperarUiState> = _uiState.asStateFlow()
 
     fun onCorreoCambio(v: String) = _uiState.update { it.copy(correo = v, errorCorreo = null, error = null) }
@@ -60,7 +61,8 @@ class RecuperarViewModel(private val auth: AuthRepository) : ViewModel() {
             auth.enviarCodigoRecuperacion(s.correo)
                 .onSuccess {
                     _uiState.update {
-                        it.copy(cargando = false, paso = PasoRecuperar.CODIGO, mensaje = R.string.recuperar_codigo_enviado)
+                        if (it.porEnlace) it.copy(cargando = false, mensaje = R.string.recuperar_enlace_enviado)
+                        else it.copy(cargando = false, paso = PasoRecuperar.CODIGO, mensaje = R.string.recuperar_codigo_enviado)
                     }
                 }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }

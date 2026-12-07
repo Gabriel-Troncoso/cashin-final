@@ -1,5 +1,6 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.data.firestore.*
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
@@ -13,10 +14,18 @@ import java.time.LocalDate
  * Guarda, lee, edita y borra los gastos e ingresos del usuario.
  * Cada usuario solo puede ver y cambiar sus propias anotaciones.
  */
-class RegistroRepository(private val supabase: SupabaseClient) {
+class RegistroRepository private constructor(
+    private val cliente: SupabaseClient?,
+    private val firestore: FirestoreDataSource?,
+) {
+    constructor(supabase: SupabaseClient) : this(supabase, null)
+    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+
+    private val supabase get() = checkNotNull(cliente)
 
     /** Guarda una anotación nueva y la devuelve ya creada. */
     suspend fun crear(nuevo: NuevoRegistro): Result<Registro> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros, categorias) { anotar(nuevo) }
         supabase.from("registro").insert(nuevo) {
             select()
         }.decodeSingle<Registro>()
@@ -24,6 +33,10 @@ class RegistroRepository(private val supabase: SupabaseClient) {
 
     /** Anotaciones de la más reciente a la más antigua. Con un límite, solo las últimas. */
     suspend fun listar(limite: Long? = null): Result<List<Registro>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros) {
+            val filas = lista(registros).sortedByDescending { it.fechaHora }
+            if (limite == null) filas else filas.take(limite.coerceIn(0, filas.size.toLong()).toInt())
+        }
         supabase.from("registro").select {
             order("fecha_hora", Order.DESCENDING)
             if (limite != null) limit(limite)
@@ -35,6 +48,9 @@ class RegistroRepository(private val supabase: SupabaseClient) {
      * o por cuándo se anotó. Los usan los desafíos para medir lo que ya se hizo en la semana o el mes.
      */
     suspend fun listarDesde(desde: LocalDate): Result<List<Registro>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros) {
+            lista(registros).filter { it.fechaHora.dia() >= desde || (it.creadoEn ?: it.fechaHora).dia() >= desde }
+        }
         val inicio = desde.atStartOfDay(ZONA_BOLIVIA).toInstant().toString()
         supabase.from("registro").select {
             filter {
@@ -48,6 +64,7 @@ class RegistroRepository(private val supabase: SupabaseClient) {
 
     /** Una anotación por su id, para poder editarla. */
     suspend fun obtener(id: String): Result<Registro> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros) { fila(registros, id) }
         supabase.from("registro").select {
             filter { eq("id", id) }
         }.decodeSingle<Registro>()
@@ -58,6 +75,9 @@ class RegistroRepository(private val supabase: SupabaseClient) {
      * Sirve para saber si la última todavía ganó XP: solo las 5 primeras del día suman.
      */
     suspend fun contarCreadosHoy(): Result<Int> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros) {
+            lista(registros).count { it.creadoEn?.dia() == hoy }
+        }
         val inicioDeHoy = Formato.hoy().atStartOfDay(ZONA_BOLIVIA).toInstant()
         supabase.from("registro").select {
             filter { gte("creado_en", inicioDeHoy.toString()) }
@@ -69,6 +89,9 @@ class RegistroRepository(private val supabase: SupabaseClient) {
      * Hay que mantener su fecha original para no moverla a "ahora".
      */
     suspend fun actualizar(id: String, cambios: NuevoRegistro): Result<Registro> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros, categorias) {
+            anotar(cambios, fila(registros, id))
+        }
         supabase.from("registro").update(cambios) {
             filter { eq("id", id) }
             select()
@@ -77,6 +100,7 @@ class RegistroRepository(private val supabase: SupabaseClient) {
 
     /** Borra una anotación. */
     suspend fun eliminar(id: String): Result<Unit> = llamada {
+        if (firestore != null) return@llamada firestore.operar(registros) { borrar(registros, id) }
         supabase.from("registro").delete {
             filter { eq("id", id) }
         }

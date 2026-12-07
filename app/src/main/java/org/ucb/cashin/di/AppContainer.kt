@@ -1,5 +1,8 @@
 package org.ucb.cashin.di
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import org.ucb.cashin.data.firestore.FirestoreDataSource
 import android.content.Context
 import android.content.res.Resources
 import io.github.jan.supabase.SupabaseClient
@@ -34,7 +37,16 @@ import org.ucb.cashin.notificaciones.RecordatorioLocal
  */
 class AppContainer(private val recursos: Resources, contexto: Context) {
 
-    val supabase: SupabaseClient = createSupabaseClient(
+    private val firestore by lazy {
+        FirestoreDataSource(FirebaseAuth.getInstance(), FirebaseFirestore.getInstance())
+    }
+
+    private fun <T> repositorio(firebase: (FirestoreDataSource) -> T, sql: (SupabaseClient) -> T): T =
+        if (BuildConfig.USA_FIREBASE) firebase(firestore) else sql(supabase)
+
+    val supabase: SupabaseClient by lazy { crearSupabase() }
+
+    private fun crearSupabase() = createSupabaseClient(
         supabaseUrl = BuildConfig.SUPABASE_URL,
         supabaseKey = BuildConfig.SUPABASE_KEY,
     ) {
@@ -54,24 +66,24 @@ class AppContainer(private val recursos: Resources, contexto: Context) {
         }
     }
 
-    val authRepository: AuthRepository by lazy { AuthRepository(supabase) }
+    val authRepository: AuthRepository by lazy { repositorio(::AuthRepository, ::AuthRepository) }
 
     // Sprint 2
-    val categoriaRepository: CategoriaRepository by lazy { CategoriaRepository(supabase) }
-    val registroRepository: RegistroRepository by lazy { RegistroRepository(supabase) }
-    val perfilRepository: PerfilRepository by lazy { PerfilRepository(supabase) }
-    val resumenRepository: ResumenRepository by lazy { ResumenRepository(supabase) }
+    val categoriaRepository: CategoriaRepository by lazy { repositorio(::CategoriaRepository, ::CategoriaRepository) }
+    val registroRepository: RegistroRepository by lazy { repositorio(::RegistroRepository, ::RegistroRepository) }
+    val perfilRepository: PerfilRepository by lazy { repositorio(::PerfilRepository, ::PerfilRepository) }
+    val resumenRepository: ResumenRepository by lazy { repositorio(::ResumenRepository, ::ResumenRepository) }
 
     // Sprint 3
-    val planificadoRepository: PlanificadoRepository by lazy { PlanificadoRepository(supabase) }
-    val metaRepository: MetaRepository by lazy { MetaRepository(supabase) }
+    val planificadoRepository: PlanificadoRepository by lazy { repositorio(::PlanificadoRepository, ::PlanificadoRepository) }
+    val metaRepository: MetaRepository by lazy { repositorio(::MetaRepository, ::MetaRepository) }
 
     // Sprint 4
-    val desafioRepository: DesafioRepository by lazy { DesafioRepository(supabase) }
+    val desafioRepository: DesafioRepository by lazy { repositorio(::DesafioRepository, ::DesafioRepository) }
 
     // Sprint 5
-    val reporteRepository: ReporteRepository by lazy { ReporteRepository(supabase) }
-    val deudaRepository: DeudaRepository by lazy { DeudaRepository(supabase) }
+    val reporteRepository: ReporteRepository by lazy { repositorio(::ReporteRepository, ::ReporteRepository) }
+    val deudaRepository: DeudaRepository by lazy { repositorio(::DeudaRepository, ::DeudaRepository) }
     val recordatorio: RecordatorioLocal = RecordatorioLocal(contexto.applicationContext)
     val preferenciasCuenta: PreferenciasCuenta = PreferenciasCuenta(contexto.applicationContext)
 
@@ -94,7 +106,7 @@ class AppContainer(private val recursos: Resources, contexto: Context) {
     companion object {
         /** Indica si las claves de Supabase están configuradas en local.properties. */
         val estaConfigurado: Boolean
-            get() = BuildConfig.SUPABASE_URL.startsWith("https://") && BuildConfig.SUPABASE_KEY.isNotBlank()
+            get() = BuildConfig.USA_FIREBASE || BuildConfig.SUPABASE_URL.startsWith("https://") && BuildConfig.SUPABASE_KEY.isNotBlank()
 
         /** HU-02: si GOOGLE_WEB_CLIENT_ID está en local.properties. */
         val googleConfigurado: Boolean

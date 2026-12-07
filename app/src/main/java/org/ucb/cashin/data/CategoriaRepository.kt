@@ -1,5 +1,6 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.data.firestore.*
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
@@ -15,10 +16,20 @@ private val CODIGOS_TABLA_INEXISTENTE = setOf("PGRST205", "42P01")
 /**
  * Lee y administra las categorías del usuario: las del sistema y las que él creó.
  */
-class CategoriaRepository(private val supabase: SupabaseClient) {
+class CategoriaRepository private constructor(
+    private val cliente: SupabaseClient?,
+    private val firestore: FirestoreDataSource?,
+) {
+    constructor(supabase: SupabaseClient) : this(supabase, null)
+    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+
+    private val supabase get() = checkNotNull(cliente)
 
     /** Categorías activas de un tipo, para elegir al anotar un gasto o ingreso. */
     suspend fun listar(tipo: TipoRegistro): Result<List<Categoria>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) {
+            lista(categorias).filter { it.tipo == tipo && !it.archivada }.sortedBy { it.nombre }
+        }
         supabase.from("categoria").select {
             filter {
                 eq("tipo", tipo.name)
@@ -30,6 +41,9 @@ class CategoriaRepository(private val supabase: SupabaseClient) {
 
     /** Categorías de un tipo con las archivadas incluidas, para la pantalla Mis categorías. */
     suspend fun listarConArchivadas(tipo: TipoRegistro): Result<List<Categoria>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) {
+            lista(categorias).filter { it.tipo == tipo }.sortedBy { it.nombre }
+        }
         supabase.from("categoria").select {
             filter { eq("tipo", tipo.name) }
             order("nombre", Order.ASCENDING)
@@ -40,6 +54,12 @@ class CategoriaRepository(private val supabase: SupabaseClient) {
 
     /** Guarda la importancia que la persona eligió; las categorías del sistema no se modifican. */
     suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) {
+            propietario(usuarioId)
+            validar(importancia in 1..5)
+            guardar(categorias, fila(categorias, categoriaId).copy(importancia = importancia))
+            Unit
+        }
         supabase.from("categoria_importancia").upsert(
             ImportanciaCategoria(usuarioId, categoriaId, importancia),
         ) {
@@ -65,12 +85,19 @@ class CategoriaRepository(private val supabase: SupabaseClient) {
 
     /** HU-11: crea una categoría propia. La BD rechaza el nombre repetido para el mismo tipo. */
     suspend fun crear(categoria: NuevaCategoria): Result<Unit> = llamada {
+        if (firestore != null) return@llamada firestore.operar { crearCategoria(categoria) }
         supabase.from("categoria").insert(categoria)
         Unit
     }
 
     /** HU-12: archiva (o desarchiva) una categoría. No se borra: el historial la sigue mostrando. */
     suspend fun archivar(id: String, archivada: Boolean): Result<Unit> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) {
+            val c = fila(categorias, id)
+            validar(!c.esDelSistema)
+            guardar(categorias, c.copy(archivada = archivada))
+            Unit
+        }
         supabase.from("categoria").update(mapOf("archivada" to archivada)) {
             filter { eq("id", id) }
         }
@@ -79,6 +106,7 @@ class CategoriaRepository(private val supabase: SupabaseClient) {
 
     /** Todas las categorías, incluso las archivadas, para mostrar el historial completo. */
     suspend fun listarTodas(): Result<List<Categoria>> = llamada {
+        if (firestore != null) return@llamada firestore.operar(categorias) { lista(categorias) }
         supabase.from("categoria").select().decodeList<Categoria>()
     }
 }

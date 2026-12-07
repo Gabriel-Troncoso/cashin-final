@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function titular(uid) {
+      return request.auth != null && request.auth.uid == uid &&
+        request.auth.token.email_verified == true;
+    }
+    function revisionActualizada(uid) {
+      let perfil = /databases/$(database)/documents/cashin/$(uid);
+      return existsAfter(perfil) &&
+        ((!exists(perfil) && getAfter(perfil).data.revision == 0) ||
+         (exists(perfil) && getAfter(perfil).data.revision == get(perfil).data.revision + 1));
+    }
+    function tablaValida(tabla) {
+      return tabla in ['categoria', 'registro', 'registro_planificado', 'meta', 'aporte_meta',
+        'deuda', 'abono_deuda', 'aumento_deuda', 'desafio'];
+    }
+    function perfilValido(uid) {
+      let datos = request.resource.data;
+      return datos.keys().hasOnly(['revision', 'perfil']) &&
+        datos.revision is int && datos.perfil.id == uid &&
+        datos.perfil.xp is int && datos.perfil.xp >= 0 &&
+        datos.perfil.racha_actual is int && datos.perfil.racha_actual >= 0 &&
+        datos.perfil.racha_maxima is int && datos.perfil.racha_maxima >= datos.perfil.racha_actual;
+    }
+    match /cashin/{uid} {
+      allow get: if titular(uid);
+      allow create: if titular(uid) && perfilValido(uid) && request.resource.data.revision == 0 &&
+        request.resource.data.perfil.xp == 0 && request.resource.data.perfil.racha_maxima == 0;
+      allow update: if titular(uid) && perfilValido(uid) &&
+        request.resource.data.revision == resource.data.revision + 1;
+      match /{tabla}/{id} {
+        allow read: if titular(uid) && tablaValida(tabla);
+        allow create, update: if titular(uid) && tablaValida(tabla) && revisionActualizada(uid) &&
+          request.resource.data.id == id && request.resource.data.get('usuario_id', uid) in [uid, null];
+        allow delete: if titular(uid) && tablaValida(tabla) && revisionActualizada(uid);
+      }
+    }
+  }
+}
