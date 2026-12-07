@@ -30,7 +30,7 @@ enum class VarianteBoton { PRINCIPAL, SECUNDARIO, PELIGRO, TEXTO }
 /**
  * Botón estándar de Cashin (píldora verde de 54 dp).
  * - PRINCIPAL: acción principal de la pantalla (una sola por pantalla).
- * - SECUNDARIO: con borde, para acciones alternativas ("Continuar con Google").
+ * - SECUNDARIO: con borde, para acciones alternativas ("Cancelar").
  * - PELIGRO: con borde rojo, para acciones que borran algo ("Eliminar").
  * - TEXTO: enlaces ("¿Olvidaste tu contraseña?").
  * Mientras [cargando] es true se muestra un indicador y el botón no responde.
@@ -116,7 +116,7 @@ private fun CashinBotonPreview() = CashinTheme {
     androidx.compose.foundation.layout.Column {
         CashinBoton("Iniciar sesión", onClick = {})
         CashinBoton("Guardando", onClick = {}, cargando = true)
-        CashinBoton("Continuar con Google", onClick = {}, variante = VarianteBoton.SECUNDARIO)
+        CashinBoton("Cancelar", onClick = {}, variante = VarianteBoton.SECUNDARIO)
         CashinBoton("Eliminar", onClick = {}, variante = VarianteBoton.PELIGRO)
         CashinBoton("¿Olvidaste tu contraseña?", onClick = {}, variante = VarianteBoton.TEXTO)
     }

@@ -14,20 +14,6 @@ import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.comoErrorApp
 import org.ucb.cashin.util.Validaciones
 
-/** Cómo terminó la hoja de cuentas de Google (la pantalla traduce el resultado de Credential Manager). */
-enum class ResultadoGoogle {
-    /** Entró: Firebase guardó la sesión y CashinRaiz cambia sola a la app. */
-    LISTO,
-    /** Cerró la hoja sin elegir: no se muestra nada. */
-    CANCELADO,
-    SIN_CONEXION,
-    /** El correo ya tiene una cuenta con contraseña (y no se pudo unir). */
-    CUENTA_CON_CORREO,
-    /** El teléfono no tiene una cuenta de Google para elegir. */
-    SIN_CUENTA_GOOGLE,
-    ERROR,
-}
-
 data class LoginUiState(
     val correo: String = "",
     val contrasena: String = "",
@@ -35,34 +21,13 @@ data class LoginUiState(
     @StringRes val errorContrasena: Int? = null,
     val error: ErrorApp? = null,
     val cargando: Boolean = false,
-    /** La hoja de Google está abierta o se está guardando la sesión. */
-    val cargandoGoogle: Boolean = false,
-    /** Aviso corto abajo (sin internet, sin configurar...). La pantalla lo muestra y lo limpia. */
-    @StringRes val avisoGoogle: Int? = null,
-    /** Diálogo "Ese correo ya tiene cuenta". */
-    val correoConCuenta: Boolean = false,
 )
 
-/**
- * HU-01 (ingresar con correo) y HU-02 (ingresar con Google).
- * Al ingresar de cualquiera de las dos formas, CashinRaiz cambia sola a la app principal.
- */
+/** Ingresar con correo y contraseña. Al ingresar, CashinRaiz cambia sola a la app principal. */
 class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
-
-    internal suspend fun ingresarGoogleFirebase(token: String): ResultadoGoogle =
-        auth.ingresarConGoogle(token).fold(
-            onSuccess = { ResultadoGoogle.LISTO },
-            onFailure = {
-                when (it.comoErrorApp()) {
-                    ErrorApp.CORREO_YA_REGISTRADO -> ResultadoGoogle.CUENTA_CON_CORREO
-                    ErrorApp.SIN_CONEXION -> ResultadoGoogle.SIN_CONEXION
-                    else -> ResultadoGoogle.ERROR
-                }
-            },
-        )
 
     internal fun procesar(intencion: LoginIntent) {
         when (intencion) {
@@ -73,7 +38,7 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private fun ingresar() {
         val estado = _uiState.value
-        if (estado.cargando || estado.cargandoGoogle) return
+        if (estado.cargando) return
         val errorCorreo = if (Validaciones.correoValido(estado.correo)) null else R.string.validacion_correo
         val errorContrasena = if (estado.contrasena.isNotEmpty()) null else R.string.validacion_contrasena_vacia
         if (errorCorreo != null || errorContrasena != null) {

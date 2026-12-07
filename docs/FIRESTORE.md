@@ -11,7 +11,7 @@ El proyecto de Firebase de la app móvil es [cashin-mobile](https://console.fire
 
 Descarga el archivo desde **Configuración del proyecto → General → Tus apps**. El cliente dev ya está registrado. Para activar la variante prod, registra primero su paquete y usa el JSON de esa app. Sin el JSON de su variante, esa variante no compila.
 
-Correo y contraseña están habilitados. Firebase envía un enlace de recuperación por correo. Para Google, habilita el proveedor en **Authentication → Método de acceso**, añade el SHA-1 del certificado de la variante y vuelve a descargar el JSON. Este debe contener el cliente web OAuth que genera `default_web_client_id`.
+Correo y contraseña están habilitados. Firebase envía un enlace de recuperación por correo.
 
 ## Activar la conexión
 

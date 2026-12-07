@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.data.AuthRepository
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
@@ -26,8 +25,6 @@ data class EditarPerfilUiState(
     val moneda: Moneda = Moneda.BOB,
     /** Null = no dijo qué día le pagan. */
     val diaCobro: Int? = null,
-    /** Solo las cuentas con correo pueden cambiar la contraseña (con Google no aparece). */
-    val puedeCambiarContrasena: Boolean = true,
     val cargando: Boolean = true,
     val errorCarga: ErrorApp? = null,
     @StringRes val errorNombre: Int? = null,
@@ -38,11 +35,10 @@ data class EditarPerfilUiState(
 
 /** HU-05: cambiar avatar, nombre, moneda y día de cobro. Se guarda todo junto con "Guardar cambios". */
 class EditarPerfilViewModel(
-    private val auth: AuthRepository,
     private val perfilRepository: PerfilRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EditarPerfilUiState(puedeCambiarContrasena = auth.esCuentaConCorreo()))
+    private val _uiState = MutableStateFlow(EditarPerfilUiState())
     val uiState: StateFlow<EditarPerfilUiState> = _uiState.asStateFlow()
 
     init { cargar() }
@@ -103,6 +99,6 @@ class EditarPerfilViewModel(
     }
 
     companion object {
-        val Factory = fabricaDe { EditarPerfilViewModel(it.authRepository, it.perfilRepository) }
+        val Factory = fabricaDe { EditarPerfilViewModel(it.perfilRepository) }
     }
 }

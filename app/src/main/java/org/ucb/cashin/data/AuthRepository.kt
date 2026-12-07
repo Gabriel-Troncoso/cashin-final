@@ -1,7 +1,6 @@
 package org.ucb.cashin.data
 
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -79,18 +78,6 @@ class AuthRepository(private val firestore: FirestoreDataSource) {
     /** Firebase no usa código de recuperación: la contraseña se cambia desde el enlace del correo. */
     suspend fun cambiarContrasenaConCodigo(correo: String, codigo: String, nueva: String): Result<Unit> =
         llamada { throw ErrorAppException(ErrorApp.CODIGO_INVALIDO) }
-
-    /** Si la cuenta entró con correo y contraseña. Solo esas pueden cambiar su contraseña desde la app. */
-    fun esCuentaConCorreo(): Boolean =
-        firebase.currentUser?.providerData?.any { it.providerId == "password" } == true
-
-    /** La cuenta entró con Google (para la bienvenida de la primera vez). */
-    fun esCuentaDeGoogle(): Boolean =
-        firebase.currentUser?.providerData?.any { it.providerId == "google.com" } == true
-
-    suspend fun ingresarConGoogle(token: String): Result<Unit> = llamada {
-        firebase.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-    }
 
     /** Perfil → Cambiar contraseña: con la sesión iniciada no hace falta la contraseña anterior. */
     suspend fun cambiarContrasena(nueva: String): Result<Unit> = llamada {

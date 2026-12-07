@@ -73,9 +73,6 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.config)
     implementation(libs.coroutines.play.services)
-    implementation(libs.credentials)
-    implementation(libs.credentials.google)
-    implementation(libs.googleid)
     implementation(libs.koin.androidx.compose)
     // AndroidX + Compose
     implementation(libs.androidx.core.ktx)

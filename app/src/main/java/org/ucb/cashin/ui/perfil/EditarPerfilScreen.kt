@@ -153,25 +153,23 @@ fun EditarPerfilContenido(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    if (estado.puedeCambiarContrasena) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Espacio.m),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(role = Role.Button, onClick = onCambiarContrasena)
-                                .heightIn(min = 48.dp),
-                        ) {
-                            Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
-                            Text(
-                                stringResource(R.string.editar_perfil_cambiar_contrasena),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Espacio.m),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClick = onCambiarContrasena)
+                            .heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+                        Text(
+                            stringResource(R.string.editar_perfil_cambiar_contrasena),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     estado.errorGuardar?.let {

@@ -13,7 +13,6 @@ import org.ucb.cashin.data.DeudaRepository
 import org.ucb.cashin.data.MetaRepository
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.data.PlanificadoRepository
-import org.ucb.cashin.data.PreferenciasCuenta
 import org.ucb.cashin.data.RegistroRepository
 import org.ucb.cashin.data.RenovadorDesafios
 import org.ucb.cashin.data.ReporteRepository
@@ -56,7 +55,6 @@ class AppContainer(private val recursos: Resources, contexto: Context) {
     val reporteRepository: ReporteRepository by lazy { ReporteRepository(firestore) }
     val deudaRepository: DeudaRepository by lazy { DeudaRepository(firestore) }
     val recordatorio: RecordatorioLocal = RecordatorioLocal(contexto.applicationContext)
-    val preferenciasCuenta: PreferenciasCuenta = PreferenciasCuenta(contexto.applicationContext)
 
     /** HU-22: asigna solos los desafíos de la semana y del mes (una vez por periodo). */
     val renovadorDesafios: RenovadorDesafios by lazy {
