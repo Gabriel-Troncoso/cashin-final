@@ -1,5 +1,7 @@
 package org.ucb.cashin.di
 
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import org.ucb.cashin.data.ConfiguracionRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import org.ucb.cashin.data.firestore.FirestoreDataSource
@@ -36,6 +38,10 @@ import org.ucb.cashin.notificaciones.RecordatorioLocal
  * [contexto] (la Application) lo usa el recordatorio diario, que se guarda en el teléfono.
  */
 class AppContainer(private val recursos: Resources, contexto: Context) {
+
+    val configuracionRepository: ConfiguracionRepository? by lazy {
+        if (BuildConfig.USA_FIREBASE) ConfiguracionRepository(FirebaseRemoteConfig.getInstance()) else null
+    }
 
     private val firestore by lazy {
         FirestoreDataSource(FirebaseAuth.getInstance(), FirebaseFirestore.getInstance())

@@ -97,6 +97,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.config)
     implementation(libs.coroutines.play.services)
     implementation(libs.credentials)
     implementation(libs.credentials.google)
@@ -127,4 +128,12 @@ dependencies {
 
     // Pruebas
     testImplementation(libs.junit)
+}
+
+// Muestra cada prueba en la terminal para la demostración.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }

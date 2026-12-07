@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.ucb.cashin.data.ConfiguracionRepository
 import org.ucb.cashin.data.DesafioRepository
 import org.ucb.cashin.data.MetaRepository
 import org.ucb.cashin.data.PerfilRepository
@@ -29,6 +30,7 @@ import java.math.RoundingMode
 /** Todo lo que la pantalla de Inicio necesita para dibujarse. */
 data class InicioUiState(
     val nombre: String = "",
+    val mensajeCashi: String? = null,
     val totalGastos: BigDecimal = BigDecimal.ZERO,
     val totalIngresos: BigDecimal = BigDecimal.ZERO,
     val racha: Int = 0,
@@ -77,6 +79,7 @@ class InicioViewModel(
     private val ultimoXpVisto: MutableMap<String, Int>,
     /** Recordatorio diario: guarda en el teléfono cuándo fue la última anotación y la racha. */
     private val recordatorio: RecordatorioLocal? = null,
+    private val configuracionRepository: ConfiguracionRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(InicioUiState())
@@ -89,6 +92,10 @@ class InicioViewModel(
      * lo último que se anotó, editó o eliminó. Si ya hay datos, se actualizan sin parpadear.
      */
     fun cargar() {
+        viewModelScope.launch {
+            val mensaje = configuracionRepository?.mensajeInicio()
+            _uiState.update { it.copy(mensajeCashi = mensaje) }
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = !yaSeMostro, error = null) }
 
@@ -174,7 +181,7 @@ class InicioViewModel(
             InicioViewModel(
                 it.perfilRepository, it.resumenRepository,
                 it.desafioRepository, it.renovadorDesafios, it.metaRepository, it.ultimoNivelVisto, it.ultimoXpVisto,
-                it.recordatorio,
+                it.recordatorio, it.configuracionRepository,
             )
         }
     }

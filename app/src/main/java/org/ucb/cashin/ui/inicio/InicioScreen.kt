@@ -247,7 +247,7 @@ private fun MensajeDeCashi(estado: InicioUiState) {
     val texto = if (nivel != null) {
         stringResource(R.string.inicio_subiste_nivel, nivel)
     } else {
-        stringResource(R.string.inicio_cashi_saludo)
+        estado.mensajeCashi ?: stringResource(R.string.inicio_cashi_saludo)
     }
     val colorGlobo = CashinColores.fondoAvatar
     val escala = remember { Animatable(0.75f) }

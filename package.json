@@ -1,0 +1,11 @@
+{
+  "name": "cashin-tests",
+  "private": true,
+  "description": "Ejecuta las pruebas Kotlin de Cashin y presenta sus resultados en la terminal.",
+  "scripts": {
+    "test": "node scripts/pruebas.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
