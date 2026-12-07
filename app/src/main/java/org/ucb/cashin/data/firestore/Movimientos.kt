@@ -1,7 +1,6 @@
 package org.ucb.cashin.data.firestore
 
 import org.ucb.cashin.model.*
-import java.math.BigDecimal
 import java.time.temporal.ChronoUnit
 
 internal fun Datos.crearCategoria(n: NuevaCategoria) {

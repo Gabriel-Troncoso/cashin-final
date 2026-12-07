@@ -14,7 +14,6 @@ fun ErrorApp.mensajeRes(): Int = when (this) {
     ErrorApp.CORREO_YA_REGISTRADO -> R.string.error_correo_registrado
     ErrorApp.CORREO_NO_CONFIRMADO -> R.string.error_correo_no_confirmado
     ErrorApp.CONTRASENA_DEBIL -> R.string.error_contrasena_debil
-    ErrorApp.CODIGO_INVALIDO -> R.string.error_codigo_invalido
     ErrorApp.DEMASIADOS_INTENTOS -> R.string.error_demasiados_intentos
     ErrorApp.SIN_PERMISO -> R.string.error_sin_permiso
     ErrorApp.DATO_INVALIDO -> R.string.error_dato_invalido

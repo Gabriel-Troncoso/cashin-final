@@ -3,8 +3,6 @@ package org.ucb.cashin.data
 import org.ucb.cashin.data.firestore.*
 import org.ucb.cashin.model.NuevoRegistro
 import org.ucb.cashin.model.Registro
-import org.ucb.cashin.util.Formato
-import org.ucb.cashin.util.ZONA_BOLIVIA
 import java.time.LocalDate
 
 /**

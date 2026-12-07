@@ -12,7 +12,7 @@ import org.ucb.cashin.ui.inicio.SplashScreen
 /**
  * Raíz de la app. Según la sesión muestra:
  *  - CARGANDO  → Splash (mientras Firebase recupera la sesión guardada)
- *  - SIN_SESION → flujo de cuenta (login, crear cuenta, recuperar)
+ *  - SIN_SESION → flujo de cuenta (login y crear cuenta)
  *  - CON_SESION → app principal con la barra inferior
  * Al iniciar o cerrar sesión el cambio es automático: ninguna pantalla navega a mano.
  */

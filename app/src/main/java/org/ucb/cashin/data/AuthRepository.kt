@@ -28,9 +28,6 @@ class AuthRepository(private val firestore: FirestoreDataSource) {
 
     private val firebase: FirebaseAuth get() = firestore.auth
 
-    /** La recuperación de contraseña de Firebase envía un enlace por correo. */
-    val recuperaPorEnlace: Boolean get() = true
-
     /** Emite el estado de sesión. La navegación raíz (CashinRaiz) reacciona a este Flow. */
     val estadoSesion: Flow<EstadoSesion> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener {
@@ -69,15 +66,6 @@ class AuthRepository(private val firestore: FirestoreDataSource) {
             throw ErrorAppException(ErrorApp.CORREO_NO_CONFIRMADO)
         }
     }
-
-    /** Envía al correo el enlace de Firebase para elegir una contraseña nueva. */
-    suspend fun enviarCodigoRecuperacion(correo: String): Result<Unit> = llamada {
-        firebase.sendPasswordResetEmail(correo.trim()).await()
-    }
-
-    /** Firebase no usa código de recuperación: la contraseña se cambia desde el enlace del correo. */
-    suspend fun cambiarContrasenaConCodigo(correo: String, codigo: String, nueva: String): Result<Unit> =
-        llamada { throw ErrorAppException(ErrorApp.CODIGO_INVALIDO) }
 
     /** Perfil → Cambiar contraseña: con la sesión iniciada no hace falta la contraseña anterior. */
     suspend fun cambiarContrasena(nueva: String): Result<Unit> = llamada {

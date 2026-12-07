@@ -7,11 +7,10 @@ import androidx.navigation.compose.rememberNavController
 import org.ucb.cashin.ui.auth.BienvenidaScreen
 import org.ucb.cashin.ui.auth.CrearCuentaScreen
 import org.ucb.cashin.ui.auth.LoginScreen
-import org.ucb.cashin.ui.auth.RecuperarScreen
 
 /**
  * Flujo sin sesión. Empieza en Bienvenida y desde ahí:
- * Bienvenida → Crear cuenta | Iniciar sesión → Recuperar contraseña.
+ * Bienvenida → Crear cuenta | Iniciar sesión.
  */
 @Composable
 fun AuthNavHost() {
@@ -38,7 +37,6 @@ fun AuthNavHost() {
         composable<Rutas.Login> {
             LoginScreen(
                 onCrearCuenta = { nav.navigate(Rutas.CrearCuenta) { launchSingleTop = true } },
-                onOlvideContrasena = { nav.navigate(Rutas.RecuperarContrasena) { launchSingleTop = true } },
                 onAtras = { nav.popBackStack() },
             )
         }
@@ -47,9 +45,6 @@ fun AuthNavHost() {
                 onIrALogin = irALogin,
                 onAtras = { nav.popBackStack() },
             )
-        }
-        composable<Rutas.RecuperarContrasena> {
-            RecuperarScreen(onAtras = { nav.popBackStack() })
         }
     }
 }

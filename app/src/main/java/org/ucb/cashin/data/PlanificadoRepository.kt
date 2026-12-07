@@ -1,13 +1,10 @@
 package org.ucb.cashin.data
 
 import org.ucb.cashin.data.firestore.*
-import org.ucb.cashin.model.AvancePlanificado
 import org.ucb.cashin.model.EstadoPlanificado
 import org.ucb.cashin.model.NuevoPlanificado
-import org.ucb.cashin.model.NuevoRegistro
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.RegistroPlanificado
-import org.ucb.cashin.model.siguienteFecha
 
 /**
  * Módulo M5 · Planificados (HU-15, HU-16): pagos e ingresos esperados, como el alquiler o el sueldo.

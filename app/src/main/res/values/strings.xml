@@ -27,7 +27,6 @@
     <string name="campo_correo">Correo electrónico</string>
     <string name="campo_contrasena">Contraseña</string>
     <string name="campo_confirmar_contrasena">Repite la contraseña</string>
-    <string name="campo_codigo">Código de 8 dígitos</string>
     <string name="campo_nueva_contrasena">Nueva contraseña</string>
 
     <!-- Validaciones -->
@@ -36,7 +35,6 @@
     <string name="validacion_contrasena">Mínimo 8 caracteres</string>
     <string name="validacion_contrasena_vacia">Escribe tu contraseña</string>
     <string name="validacion_no_coinciden">Las contraseñas no coinciden</string>
-    <string name="validacion_codigo">El código tiene 8 dígitos</string>
     <string name="validacion_monto">Escribe un monto mayor a 0</string>
     <string name="validacion_categoria">Elige una categoría</string>
     <string name="validacion_medio_pago">Elige un medio de pago</string>
@@ -51,7 +49,6 @@
     <string name="error_correo_registrado">Ya existe una cuenta con ese correo. Inicia sesión.</string>
     <string name="error_correo_no_confirmado">Confirma tu correo antes de ingresar (revisa tu bandeja de entrada).</string>
     <string name="error_contrasena_debil">Esa contraseña es muy débil. Prueba con una más larga.</string>
-    <string name="error_codigo_invalido">El código no es válido o ya venció. Pide uno nuevo.</string>
     <string name="error_demasiados_intentos">Demasiados intentos. Espera un minuto y vuelve a probar.</string>
     <string name="error_sin_permiso">No tienes permiso para ver o cambiar ese dato.</string>
     <string name="error_dato_invalido">Revisa los datos: algo no cumple las reglas.</string>
@@ -67,7 +64,6 @@
     <string name="login_titulo">¡Hola de nuevo!</string>
     <string name="login_subtitulo">Anota tus gastos en segundos.</string>
     <string name="login_boton">Iniciar sesión</string>
-    <string name="login_olvide">¿Olvidaste tu contraseña?</string>
     <string name="login_sin_cuenta">¿No tienes cuenta?</string>
     <string name="login_crear_cuenta">Crear cuenta</string>
 
@@ -79,16 +75,6 @@
     <string name="registro_revisa_correo">¡Listo! Te enviamos un correo a %1$s. Confírmalo y luego inicia sesión.</string>
     <string name="registro_ir_login">Ir a iniciar sesión</string>
 
-    <!-- Recuperar contraseña (HU-03) -->
-    <string name="recuperar_titulo">Recupera tu contraseña</string>
-    <string name="recuperar_paso_correo">Correo</string>
-    <string name="recuperar_paso_codigo">Código</string>
-    <string name="recuperar_paso1">Escribe tu correo y te enviaremos un código de 8 dígitos.</string>
-    <string name="recuperar_enviar">Enviar código</string>
-    <string name="recuperar_paso2">Revisa tu correo %1$s y escribe el código junto con tu nueva contraseña.</string>
-    <string name="recuperar_cambiar">Cambiar contraseña</string>
-    <string name="recuperar_reenviar">No me llegó: reenviar código</string>
-    <string name="recuperar_codigo_enviado">Código enviado. Revisa también la carpeta de spam.</string>
 
     <!-- Navegación inferior -->
     <string name="nav_inicio">Inicio</string>
@@ -739,7 +725,4 @@
     <string name="recordatorio_racha_texto">Anota lo que gastaste hoy y no la pierdas.</string>
     <string name="recordatorio_sin_racha_titulo">¿Ya anotaste lo de hoy?</string>
     <string name="recordatorio_sin_racha_texto">Anota tus gastos e ingresos del día y suma XP.</string>
-    <string name="recuperar_paso_enlace">Escribe tu correo para recibir un enlace de recuperación.</string>
-    <string name="recuperar_enviar_enlace">Enviar enlace</string>
-    <string name="recuperar_enlace_enviado">Si existe una cuenta con ese correo, recibirás un enlace para cambiar la contraseña.</string>
 </resources>

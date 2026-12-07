@@ -4,7 +4,6 @@ import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.data.firestore.*
 import org.ucb.cashin.model.GastoCategoriaMes
 import org.ucb.cashin.model.TotalesMes
-import org.ucb.cashin.util.Formato
 
 /**
  * Totales calculados a partir de las anotaciones. La app nunca guarda saldos:

@@ -15,7 +15,6 @@ object Rutas {
     @Serializable data object Bienvenida
     @Serializable data object Login
     @Serializable data object CrearCuenta
-    @Serializable data object RecuperarContrasena
 
     // ---- Con sesión: pestañas de la barra inferior (PrincipalNavHost) ----
     @Serializable data object Inicio

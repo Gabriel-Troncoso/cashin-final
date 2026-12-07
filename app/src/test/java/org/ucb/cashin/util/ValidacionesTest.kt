@@ -14,12 +14,9 @@ class ValidacionesTest {
         assertFalse(Validaciones.correoValido("ana correo.com"))
     }
 
-    @Test fun contrasenasYCodigos() {
+    @Test fun contrasenas() {
         assertTrue(Validaciones.contrasenaValida("12345678"))
         assertFalse(Validaciones.contrasenaValida("1234567"))
-        assertTrue(Validaciones.codigoValido("123456"))
-        assertFalse(Validaciones.codigoValido("12345"))
-        assertFalse(Validaciones.codigoValido("12a456"))
     }
 
     @Test fun montoMientrasSeEscribe() {
