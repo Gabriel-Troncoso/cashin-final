@@ -26,7 +26,6 @@ import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.NuevaCategoria
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.designsystem.theme.ColoresCategoria
 
 import org.ucb.cashin.categorias.domain.ValidacionCategoria
 
@@ -91,7 +90,7 @@ class CategoriasViewModel(
             dialogoAbierto = true,
             nombre = "",
             icono = ICONOS.first(),
-            color = ColoresCategoria.first(),
+            color = CategoriasUiState().color,
             errorNombre = null,
             errorGuardar = null,
         )

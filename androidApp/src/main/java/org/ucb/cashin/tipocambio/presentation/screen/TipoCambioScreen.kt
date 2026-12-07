@@ -1,4 +1,4 @@
-package org.ucb.cashin.tipocambio.presentation
+package org.ucb.cashin.tipocambio.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.tipocambio.presentation.state.TipoCambioEvent
+import org.ucb.cashin.tipocambio.presentation.state.TipoCambioUiState
+import org.ucb.cashin.tipocambio.presentation.viewmodel.TipoCambioViewModel
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -25,7 +28,7 @@ import java.time.format.FormatStyle
 @Composable
 fun TipoCambioScreen(onAtras: () -> Unit, viewModel: TipoCambioViewModel = koinViewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    TipoCambioContenido(estado, onAtras, viewModel::procesar)
+    TipoCambioContenido(estado, onAtras, viewModel::emitEvent)
 }
 
 @Composable
@@ -41,7 +44,7 @@ fun TipoCambioContenido(estado: TipoCambioUiState, onAtras: () -> Unit, onEvento
                 if (tasa.desdeCache) Text(stringResource(R.string.tipo_cambio_cache))
             }
             if (estado.error) Text(stringResource(R.string.tipo_cambio_error))
-            Button(onClick = { onEvento(TipoCambioEvent.ACTUALIZAR) }, enabled = !estado.cargando) {
+            Button(onClick = { onEvento(TipoCambioEvent.Actualizar) }, enabled = !estado.cargando) {
                 Text(stringResource(if (estado.cargando) R.string.tipo_cambio_cargando else R.string.tipo_cambio_actualizar))
             }
         }

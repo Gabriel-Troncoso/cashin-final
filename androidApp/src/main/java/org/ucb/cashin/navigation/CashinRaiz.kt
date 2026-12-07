@@ -18,8 +18,8 @@ import org.ucb.cashin.inicio.presentation.screen.SplashScreen
  */
 @Composable
 fun CashinRaiz(sesionViewModel: SesionViewModel = koinViewModel()) {
-    val estado by sesionViewModel.estado.collectAsStateWithLifecycle()
-    Crossfade(targetState = estado, label = "sesion") { actual ->
+    val uiState by sesionViewModel.uiState.collectAsStateWithLifecycle()
+    Crossfade(targetState = uiState.estado, label = "sesion") { actual ->
         when (actual) {
             EstadoSesion.CARGANDO -> SplashScreen()
             EstadoSesion.SIN_SESION -> AuthNavHost()

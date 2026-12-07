@@ -52,9 +52,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.ucb.cashin.R
-import org.ucb.cashin.recordatorio.presentation.RecordatorioUiState
-import org.ucb.cashin.recordatorio.presentation.RecordatorioEvent
-import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioEffect
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioUiState
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioEvent
+import org.ucb.cashin.recordatorio.presentation.viewmodel.RecordatorioViewModel
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.designsystem.components.CashinBoton
 import org.ucb.cashin.designsystem.components.CashinTopBar
@@ -73,23 +74,29 @@ fun RecordatorioScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
-    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.procesar(RecordatorioEvent.RevisarPermiso) }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.emitEvent(RecordatorioEvent.RevisarPermiso) }
 
-    LaunchedEffect(estado.guardado) { if (estado.guardado) onGuardado() }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                RecordatorioEffect.Guardado -> onGuardado()
+            }
+        }
+    }
 
     RecordatorioContenido(
         estado = estado,
         onAtras = onAtras,
         onActivo = { activo ->
-            viewModel.procesar(RecordatorioEvent.Activo(activo))
+            viewModel.emitEvent(RecordatorioEvent.Activo(activo))
             if (activo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                viewModel.procesar(RecordatorioEvent.RevisarPermiso)
+                viewModel.emitEvent(RecordatorioEvent.RevisarPermiso)
             }
         },
-        onHora = { hora, minuto -> viewModel.procesar(RecordatorioEvent.Hora(hora, minuto)) },
-        onSoloLaborables = { viewModel.procesar(RecordatorioEvent.Laborables(it)) },
+        onHora = { hora, minuto -> viewModel.emitEvent(RecordatorioEvent.Hora(hora, minuto)) },
+        onSoloLaborables = { viewModel.emitEvent(RecordatorioEvent.Laborables(it)) },
         onAbrirAjustes = {
             contexto.startActivity(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -97,7 +104,7 @@ fun RecordatorioScreen(
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         },
-        onGuardar = { viewModel.procesar(RecordatorioEvent.Guardar) },
+        onGuardar = { viewModel.emitEvent(RecordatorioEvent.Guardar) },
     )
 }
 

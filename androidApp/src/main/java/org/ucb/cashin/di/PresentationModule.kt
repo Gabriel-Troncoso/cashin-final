@@ -18,8 +18,8 @@ import org.ucb.cashin.moneda.presentation.viewmodel.MonedaViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.EditarPerfilViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.PerfilViewModel
-import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
-import org.ucb.cashin.tipocambio.presentation.TipoCambioViewModel
+import org.ucb.cashin.recordatorio.presentation.viewmodel.RecordatorioViewModel
+import org.ucb.cashin.tipocambio.presentation.viewmodel.TipoCambioViewModel
 import org.ucb.cashin.planificados.presentation.viewmodel.NuevoPlanificadoViewModel
 import org.ucb.cashin.planificados.presentation.viewmodel.PlanificadosViewModel
 import org.ucb.cashin.racha.presentation.viewmodel.RachaViewModel

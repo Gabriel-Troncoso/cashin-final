@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.core.util.Formato
-import org.ucb.cashin.designsystem.components.mensajeRes
+import org.ucb.cashin.core.util.mensajeRes
 import org.ucb.cashin.deudas.domain.usecase.DeudaUseCases
 import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEffect
 import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEvent

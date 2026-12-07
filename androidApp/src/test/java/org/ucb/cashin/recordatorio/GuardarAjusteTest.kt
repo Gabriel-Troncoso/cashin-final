@@ -15,8 +15,10 @@ import org.ucb.cashin.recordatorio.domain.model.*
 import org.ucb.cashin.recordatorio.domain.repository.*
 import org.ucb.cashin.recordatorio.domain.usecase.*
 import org.ucb.cashin.reglas.AjusteRecordatorio
-import org.ucb.cashin.recordatorio.presentation.RecordatorioEvent
-import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
+import org.ucb.cashin.presentacion.efectosDe
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioEffect
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioEvent
+import org.ucb.cashin.recordatorio.presentation.viewmodel.RecordatorioViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuardarAjusteTest {
@@ -37,14 +39,15 @@ class GuardarAjusteTest {
                 override suspend fun programar() { programado = repo.ajuste }
             }
             val vm = RecordatorioViewModel(ObtenerAjusteUseCase(repo), GuardarAjusteUseCase(repo), programador)
+            val efectos = efectosDe(vm.effect)
             assertTrue(vm.uiState.value.ocupado)
             advanceUntilIdle()
-            vm.procesar(RecordatorioEvent.Activo(true))
-            vm.procesar(RecordatorioEvent.Hora(7, 30))
-            vm.procesar(RecordatorioEvent.Guardar)
+            vm.emitEvent(RecordatorioEvent.Activo(true))
+            vm.emitEvent(RecordatorioEvent.Hora(7, 30))
+            vm.emitEvent(RecordatorioEvent.Guardar)
             advanceUntilIdle()
             assertEquals(AjusteRecordatorio(true, 7, 30), programado)
-            assertTrue(vm.uiState.value.guardado)
+            assertEquals(listOf(RecordatorioEffect.Guardado), efectos)
         } finally {
             Dispatchers.resetMain()
         }

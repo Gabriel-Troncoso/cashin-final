@@ -68,7 +68,7 @@ import org.ucb.cashin.perfil.presentation.screen.EditarPerfilScreen
 import org.ucb.cashin.perfil.presentation.screen.OpcionPerfil
 import org.ucb.cashin.perfil.presentation.screen.PerfilScreen
 import org.ucb.cashin.perfil.presentation.screen.RecordatorioScreen
-import org.ucb.cashin.tipocambio.presentation.TipoCambioScreen
+import org.ucb.cashin.tipocambio.presentation.screen.TipoCambioScreen
 import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.TipoRegistro

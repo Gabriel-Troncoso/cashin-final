@@ -90,7 +90,7 @@ class AuthFalso(
     var nuevaContrasena: String? = null
     var cerroSesion = false
 
-    override val estadoSesion: Flow<EstadoSesion> = emptyFlow()
+    override var estadoSesion: Flow<EstadoSesion> = emptyFlow()
     override fun usuarioIdActual() = uid
     override fun correoActual() = correo
     override suspend fun registrar(nombre: String, correo: String, contrasena: String): Result<ResultadoRegistro> {

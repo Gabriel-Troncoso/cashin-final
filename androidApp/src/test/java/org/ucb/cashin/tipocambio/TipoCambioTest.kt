@@ -15,7 +15,7 @@ import org.ucb.cashin.tipocambio.data.repository.*
 import org.ucb.cashin.tipocambio.domain.model.*
 import org.ucb.cashin.tipocambio.domain.repository.*
 import org.ucb.cashin.tipocambio.domain.usecase.*
-import org.ucb.cashin.tipocambio.presentation.TipoCambioViewModel
+import org.ucb.cashin.tipocambio.presentation.viewmodel.TipoCambioViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TipoCambioTest {

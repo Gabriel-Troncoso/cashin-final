@@ -11,11 +11,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.ucb.cashin.recordatorio.presentation.RecordatorioUiState
+import org.ucb.cashin.recordatorio.presentation.state.RecordatorioUiState
 import org.ucb.cashin.tipocambio.domain.model.TipoCambio
-import org.ucb.cashin.tipocambio.presentation.TipoCambioContenido
-import org.ucb.cashin.tipocambio.presentation.TipoCambioEvent
-import org.ucb.cashin.tipocambio.presentation.TipoCambioUiState
+import org.ucb.cashin.tipocambio.presentation.screen.TipoCambioContenido
+import org.ucb.cashin.tipocambio.presentation.state.TipoCambioEvent
+import org.ucb.cashin.tipocambio.presentation.state.TipoCambioUiState
 import org.ucb.cashin.auth.presentation.screen.LoginContenido
 import org.ucb.cashin.auth.presentation.state.LoginUiState
 import org.ucb.cashin.metas.presentation.screen.MetasContenido
@@ -35,7 +35,7 @@ class CashinPantallasTest {
         compose.setContent {
             CashinTheme {
                 TipoCambioContenido(TipoCambioUiState(TipoCambio(7.25, 1_800_000_000, true)), {}) {
-                    actualizo = it == TipoCambioEvent.ACTUALIZAR
+                    actualizo = it == TipoCambioEvent.Actualizar
                 }
             }
         }

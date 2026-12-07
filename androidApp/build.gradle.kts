@@ -91,7 +91,8 @@ tasks.register("downloadLocaliseTranslations") {
         conexion.setRequestProperty("Authorization", "Bearer $clave")
         conexion.connectTimeout = 15_000
         conexion.readTimeout = 30_000
-        val destinos = mapOf("values-es" to "values", "values-en" to "values-en")
+        // Loco exporta el inglés de USA como values-en-rUS; en la app va en values-en.
+        val destinos = mapOf("values-es" to "values", "values-en" to "values-en", "values-en-rUS" to "values-en")
         val descargas = mutableMapOf<String, ByteArray>()
         try {
             check(conexion.responseCode == 200) { "Loco devolvió HTTP ${conexion.responseCode}." }
