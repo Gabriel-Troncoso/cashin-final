@@ -702,8 +702,10 @@
     <string name="recordatorio_titulo">Recordatorio diario</string>
     <string name="recordatorio_activar">Recordarme anotar</string>
     <string name="recordatorio_activar_ayuda">Un aviso si ese día todavía no anotaste nada.</string>
-    <string name="recordatorio_hora">¿A qué hora?</string>
-    <string name="recordatorio_cambiar_hora">Cambiar la hora</string>
+    <string name="recordatorio_hora">¿A qué hora? (formato 24 h)</string>
+    <string name="recordatorio_campo_hora">Hora (0–23)</string>
+    <string name="recordatorio_campo_minutos">Minutos (0–59)</string>
+    <string name="recordatorio_hora_invalida">Escribe una hora entre 00:00 y 23:59.</string>
     <string name="recordatorio_todos">Todos los días</string>
     <string name="recordatorio_laborables">Lun–Vie</string>
     <string name="recordatorio_guardar">Guardar</string>

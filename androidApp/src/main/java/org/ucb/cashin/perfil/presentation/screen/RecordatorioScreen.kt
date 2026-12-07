@@ -15,10 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -27,10 +28,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -119,8 +121,25 @@ fun RecordatorioContenido(
     onAbrirAjustes: () -> Unit,
     onGuardar: () -> Unit,
 ) {
-    var eligiendoHora by remember { mutableStateOf(false) }
     val ajuste = estado.ajuste
+    // Lo que el usuario escribe; solo se envía al ViewModel cuando es una hora válida.
+    var textoHora by remember { mutableStateOf("%02d".format(ajuste.hora)) }
+    var textoMinuto by remember { mutableStateOf("%02d".format(ajuste.minuto)) }
+    val hora = textoHora.toIntOrNull()?.takeIf { it in 0..23 }
+    val minuto = textoMinuto.toIntOrNull()?.takeIf { it in 0..59 }
+    val horaValida = hora != null && minuto != null
+    // Si el ajuste guardado llega después (o cambia desde fuera), se muestra en los campos.
+    LaunchedEffect(ajuste.hora, ajuste.minuto) {
+        if (textoHora.toIntOrNull() != ajuste.hora) textoHora = "%02d".format(ajuste.hora)
+        if (textoMinuto.toIntOrNull() != ajuste.minuto) textoMinuto = "%02d".format(ajuste.minuto)
+    }
+    fun escribir(nuevaHora: String, nuevoMinuto: String) {
+        textoHora = nuevaHora
+        textoMinuto = nuevoMinuto
+        val h = nuevaHora.toIntOrNull()?.takeIf { it in 0..23 }
+        val m = nuevoMinuto.toIntOrNull()?.takeIf { it in 0..59 }
+        if (h != null && m != null) onHora(h, m)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(titulo = stringResource(R.string.recordatorio_titulo), onAtras = onAtras)
@@ -177,20 +196,38 @@ fun RecordatorioContenido(
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.fillMaxWidth().padding(start = 12.dp),
                 )
-                Surface(
-                    onClick = { eligiendoHora = true },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    CampoNumeroHora(
+                        valor = textoHora,
+                        etiqueta = stringResource(R.string.recordatorio_campo_hora),
+                        error = hora == null,
+                        onValor = { escribir(it, textoMinuto) },
+                    )
                     Text(
-                        text = "%02d:%02d".format(ajuste.hora, ajuste.minuto),
+                        text = ":",
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(horizontal = Espacio.s),
+                    )
+                    CampoNumeroHora(
+                        valor = textoMinuto,
+                        etiqueta = stringResource(R.string.recordatorio_campo_minutos),
+                        error = minuto == null,
+                        onValor = { escribir(textoHora, it) },
+                    )
+                }
+                if (!horaValida) {
+                    Text(
+                        text = stringResource(R.string.recordatorio_hora_invalida),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = Espacio.s),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Espacio.s), modifier = Modifier.fillMaxWidth()) {
@@ -211,30 +248,47 @@ fun RecordatorioContenido(
         CashinBoton(
             texto = stringResource(R.string.recordatorio_guardar),
             onClick = onGuardar,
-            habilitado = !estado.ocupado,
+            habilitado = !estado.ocupado && (!ajuste.activo || horaValida),
             modifier = Modifier.fillMaxWidth().padding(horizontal = Espacio.pantalla, vertical = Espacio.m),
         )
     }
+}
 
-    if (eligiendoHora) {
-        val reloj = rememberTimePickerState(initialHour = ajuste.hora, initialMinute = ajuste.minuto, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { eligiendoHora = false },
-            containerColor = MaterialTheme.colorScheme.background,
-            title = { Text(stringResource(R.string.recordatorio_cambiar_hora)) },
-            text = {
-                TimePicker(
-                    state = reloj,
-                    colors = TimePickerDefaults.colors(
-                        selectorColor = MaterialTheme.colorScheme.secondary,
-                        timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { onHora(reloj.hour, reloj.minute); eligiendoHora = false }) { Text(stringResource(R.string.accion_aceptar)) }
-            },
-            dismissButton = { TextButton(onClick = { eligiendoHora = false }) { Text(stringResource(R.string.accion_cancelar)) } },
+/** Campo grande para escribir la hora o los minutos (solo números, hasta 2 dígitos). */
+@Composable
+private fun CampoNumeroHora(
+    valor: String,
+    etiqueta: String,
+    error: Boolean,
+    onValor: (String) -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlinedTextField(
+            value = valor,
+            onValueChange = { nuevo -> if (nuevo.length <= 2 && nuevo.all(Char::isDigit)) onValor(nuevo) },
+            singleLine = true,
+            isError = error,
+            textStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
+            shape = RoundedCornerShape(18.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            ),
+            modifier = Modifier
+                .width(104.dp)
+                .onFocusChanged { foco ->
+                    // Al salir del campo se completa con cero: 7 → 07.
+                    if (!foco.isFocused && valor.length == 1) onValor("0$valor")
+                },
+        )
+        Text(
+            text = etiqueta,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Espacio.xs),
         )
     }
 }

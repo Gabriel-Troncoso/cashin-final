@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recordatorio · hora escrita</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4 landscape;margin:12mm}
+body{font-family:Poppins,sans-serif;color:#2B5333;background:#fff;padding:8px}
+h1{font-size:20px;margin-bottom:4px}.sub{font-size:12px;color:#6B6F68;margin-bottom:14px}
+.fila{display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:300px}
+.et{font-size:13px;font-weight:700}
+.tel{width:300px;height:620px;background:#FCF7EA;border:1px solid #CCC8BE;border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:14px 14px 6px;font-weight:700;font-size:16px}
+.cont{padding:6px 16px;display:flex;flex-direction:column;gap:10px;align-items:center;flex:1;position:relative}
+.cashi{width:96px;height:96px;border:1.5px dashed #CCC8BE;border-radius:20px;background:#F1EBDC;font-size:9px;color:#6B6F68;display:flex;align-items:center;justify-content:center}
+.card{width:100%;background:#FFFCF3;border:1.5px solid #CCC8BE;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.sw{width:40px;height:22px;border-radius:11px;background:#6D9A5A;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#fff}
+.lab{align-self:stretch;font-size:12px;font-weight:500;padding-left:8px}
+.hora{width:100%;background:#FFFCF3;border:2px solid #CCC8BE;border-radius:16px;text-align:center;font-size:30px;font-weight:700;padding:6px 0}
+.chips{display:flex;gap:6px;align-self:stretch}.chip{font-size:11px;font-weight:500;border:1.5px solid #CCC8BE;border-radius:10px;padding:5px 10px}.chip.on{background:#B4D5AA;border-color:#B4D5AA}
+.btn{margin:10px 16px 16px;height:44px;border-radius:22px;background:#6D9A5A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.dlg{position:absolute;inset:0;background:rgba(28,28,26,.45);display:flex;align-items:center;justify-content:center}
+.dlgc{width:250px;background:#FCF7EA;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.reloj{width:170px;height:170px;border-radius:50%;background:#FDF9EE;position:relative}
+.reloj:after{content:"";position:absolute;left:84px;top:22px;width:2px;height:63px;background:#2B5333}
+.campos{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+.campo{width:96px;height:72px;border-radius:18px;background:#FDF9EE;border:2px solid #6D9A5A;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.campo.off{border-color:#CCC8BE}
+.dos{font-size:34px;font-weight:700}
+.peq{display:flex;gap:56px;font-size:10px;color:#6B6F68;margin-top:-4px}
+.err{font-size:11px;color:#C0473A;align-self:center}
+ul{font-size:12px;line-height:18px;padding-left:16px;color:#2B5333}
+</style></head><body>
+<h1>Recordatorio diario · escribir la hora</h1>
+<div class="sub">Se cambia solo cómo se elige la hora. Encender, días, permiso y Guardar quedan igual.</div>
+<div class="fila">
+ <div class="col"><span class="et">Antes · toca la hora y se abre un reloj</span>
+  <div class="tel"><div class="top">← Recordatorio diario</div><div class="cont">
+   <div class="cashi">Cashi racha</div>
+   <div class="card"><div style="flex:1"><div style="font-size:12px;font-weight:700">Recordarme anotar</div><div style="font-size:10px;color:#6B6F68">Un aviso si ese día todavía no anotaste nada.</div></div><div class="sw"></div></div>
+   <div class="lab">¿A qué hora?</div><div class="hora">20:00</div>
+   <div class="chips"><span class="chip on">Todos los días</span><span class="chip">Lun–Vie</span></div>
+   <div class="dlg"><div class="dlgc"><b style="font-size:13px">Cambiar la hora</b><div class="reloj"></div><div style="align-self:flex-end;font-size:11px;font-weight:700">Cancelar &nbsp; Aceptar</div></div></div>
+  </div><div class="btn">Guardar</div></div>
+ </div>
+ <div class="col"><span class="et">Después · se escribe la hora directo</span>
+  <div class="tel"><div class="top">← Recordatorio diario</div><div class="cont">
+   <div class="cashi">Cashi racha</div>
+   <div class="card"><div style="flex:1"><div style="font-size:12px;font-weight:700">Recordarme anotar</div><div style="font-size:10px;color:#6B6F68">Un aviso si ese día todavía no anotaste nada.</div></div><div class="sw"></div></div>
+   <div class="lab">¿A qué hora? (formato 24 h)</div>
+   <div class="campos"><div class="campo">20</div><span class="dos">:</span><div class="campo off">30</div></div>
+   <div class="peq"><span>Hora (0–23)</span><span>Minutos (0–59)</span></div>
+   <div class="chips"><span class="chip on">Todos los días</span><span class="chip">Lun–Vie</span></div>
+  </div><div class="btn">Guardar</div></div>
+ </div>
+ <div class="col"><span class="et">Después · hora no válida</span>
+  <div class="tel"><div class="top">← Recordatorio diario</div><div class="cont">
+   <div class="cashi">Cashi racha</div>
+   <div class="card"><div style="flex:1"><div style="font-size:12px;font-weight:700">Recordarme anotar</div><div style="font-size:10px;color:#6B6F68">Un aviso si ese día todavía no anotaste nada.</div></div><div class="sw"></div></div>
+   <div class="lab">¿A qué hora? (formato 24 h)</div>
+   <div class="campos"><div class="campo" style="border-color:#C0473A;color:#C0473A">25</div><span class="dos">:</span><div class="campo off">30</div></div>
+   <div class="err">Escribe una hora entre 00:00 y 23:59.</div>
+   <div class="chips"><span class="chip on">Todos los días</span><span class="chip">Lun–Vie</span></div>
+  </div><div class="btn" style="opacity:.55">Guardar</div></div>
+ </div>
+</div>
+<ul style="margin-top:14px">
+ <li>Se quita el reloj (diálogo con TimePicker) y el toque sobre la hora.</li>
+ <li>Dos campos grandes, solo números (teclado numérico): hora y minutos, separados por “:”. Mismos colores, bordes y fuente Poppins.</li>
+ <li>Si la hora no es válida, el campo se pone en rojo con un mensaje y Guardar queda deshabilitado hasta corregirla.</li>
+ <li>Al salir de un campo, el número se completa con cero (7 → 07).</li>
+ <li>Textos nuevos en strings.xml (es y en). Lo demás no cambia: ViewModel, guardado y navegación quedan igual.</li>
+</ul>
+</body></html>

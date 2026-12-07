@@ -12,10 +12,12 @@
     <string name="recordatorio_titulo">Daily reminder</string>
     <string name="recordatorio_activar_ayuda">Send a reminder if you have not logged anything that day.</string>
     <string name="recordatorio_guardar">Save reminder</string>
-    <string name="recordatorio_cambiar_hora">Change time</string>
+    <string name="recordatorio_campo_hora">Hour (0–23)</string>
+    <string name="recordatorio_campo_minutos">Minutes (0–59)</string>
+    <string name="recordatorio_hora_invalida">Enter a time between 00:00 and 23:59.</string>
     <string name="recordatorio_abrir_ajustes">Open settings</string>
     <string name="recordatorio_guardado">Reminder saved</string>
-    <string name="recordatorio_hora">At what time?</string>
+    <string name="recordatorio_hora">At what time? (24-hour format)</string>
     <string name="recordatorio_todos">Every day</string>
     <string name="recordatorio_laborables">Mon–Fri</string>
     <string name="recordatorio_sin_permiso">Allow notifications in your device settings to receive reminders.</string>
