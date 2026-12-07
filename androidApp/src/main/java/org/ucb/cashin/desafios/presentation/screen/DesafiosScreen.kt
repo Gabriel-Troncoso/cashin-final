@@ -1,7 +1,9 @@
 package org.ucb.cashin.desafios.presentation.screen
 
 import org.ucb.cashin.desafios.presentation.viewmodel.DesafiosViewModel
-import org.ucb.cashin.desafios.presentation.viewmodel.DesafiosUiState
+import org.ucb.cashin.desafios.presentation.state.DesafiosEffect
+import org.ucb.cashin.desafios.presentation.state.DesafiosEvent
+import org.ucb.cashin.desafios.presentation.state.DesafiosUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -96,32 +98,36 @@ fun DesafiosScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Cada vez que se entra: se cierran los vencidos y, si empezó la semana o el mes, llegan los nuevos.
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(DesafiosEvent.Cargar) }
 
-    DesafiosContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = viewModel::cargar,
-        onDescartar = viewModel::descartar,
-        onResultadoVisto = viewModel::resultadoVisto,
-        onNuevosVistos = viewModel::nuevosVistos,
-    )
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                DesafiosEffect.NavegarAtras -> onAtras?.invoke()
+            }
+        }
+    }
+
+    DesafiosContenido(estado = estado, onEvent = viewModel::emitEvent, mostrarAtras = onAtras != null)
 }
 
 /** Solo dibuja. Estados: cargando, error, sin desafíos todavía o con datos. */
 @Composable
 fun DesafiosContenido(
     estado: DesafiosUiState,
-    onAtras: (() -> Unit)?,
-    onReintentar: () -> Unit,
-    onDescartar: (String) -> Unit,
-    onResultadoVisto: () -> Unit,
-    onNuevosVistos: () -> Unit,
+    onEvent: (DesafiosEvent) -> Unit,
+    /** false cuando va como pestaña dentro de Metas (sin barra superior). */
+    mostrarAtras: Boolean = true,
 ) {
+    val onAtras = { onEvent(DesafiosEvent.Volver) }
+    val onReintentar = { onEvent(DesafiosEvent.Cargar) }
+    val onDescartar = { desafioId: String -> onEvent(DesafiosEvent.Descartar(desafioId)) }
+    val onResultadoVisto = { onEvent(DesafiosEvent.ResultadoVisto) }
+    val onNuevosVistos = { onEvent(DesafiosEvent.NuevosVistos) }
     var porDescartar by remember { mutableStateOf<Desafio?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        if (onAtras != null) CashinTopBar(titulo = stringResource(R.string.perfil_desafios), onAtras = onAtras)
+        if (mostrarAtras) CashinTopBar(titulo = stringResource(R.string.perfil_desafios), onAtras = onAtras)
 
         when {
             estado.cargando -> EstadoCargando()
@@ -632,10 +638,6 @@ private fun DesafiosPreview() = CashinTheme {
                 semanal.copy(id = "h1", estado = EstadoDesafio.CUMPLIDO, fechaInicio = lunes.minusDays(7), fechaFin = lunes.minusDays(1)),
             ),
         ),
-        onAtras = {},
-        onReintentar = {},
-        onDescartar = {},
-        onResultadoVisto = {},
-        onNuevosVistos = {},
+        onEvent = {},
     )
 }
