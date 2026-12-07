@@ -26,6 +26,7 @@ import org.ucb.cashin.auth.data.datasource.AuthFirebaseDataSource
 import org.ucb.cashin.auth.data.repository.AuthRepositoryImpl
 import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.data.CategoriaRepository
+import org.ucb.cashin.categorias.domain.repository.CategoriasRepository
 import org.ucb.cashin.data.ConfiguracionRepository
 import org.ucb.cashin.data.DesafioRepository
 import org.ucb.cashin.data.DeudaRepository
@@ -51,6 +52,7 @@ val dataModule = module {
     single { AuthFirebaseDataSource(get()) }
     single<AuthRepository> { AuthRepositoryImpl(get()) }
     single { CategoriaRepository(get()) }
+    single<CategoriasRepository> { get<CategoriaRepository>() }
     single { RegistroRepository(get()) }
     single { PerfilRepository(get()) }
     single { ResumenRepository(get()) }

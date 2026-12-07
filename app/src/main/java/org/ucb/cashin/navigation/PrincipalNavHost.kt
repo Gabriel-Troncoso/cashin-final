@@ -48,7 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.ui.categorias.CategoriasScreen
+import org.ucb.cashin.categorias.presentation.screen.CategoriasScreen
 import org.ucb.cashin.ui.desafios.DesafiosScreen
 import org.ucb.cashin.ui.deudas.DetalleDeudaScreen
 import org.ucb.cashin.ui.deudas.DeudasScreen

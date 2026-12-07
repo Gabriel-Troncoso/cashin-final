@@ -1,4 +1,4 @@
-package org.ucb.cashin.ui.categorias
+package org.ucb.cashin.categorias.presentation.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke

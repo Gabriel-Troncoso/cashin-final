@@ -1,6 +1,5 @@
-package org.ucb.cashin.ui.categorias
+package org.ucb.cashin.categorias.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -11,7 +10,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.auth.domain.repository.AuthRepository
-import org.ucb.cashin.data.CategoriaRepository
+import org.ucb.cashin.categorias.domain.usecase.ArchivarCategoriaUseCase
+import org.ucb.cashin.categorias.domain.usecase.CrearCategoriaUseCase
+import org.ucb.cashin.categorias.domain.usecase.FijarImportanciaCategoriaUseCase
+import org.ucb.cashin.categorias.domain.usecase.ListarCategoriasUseCase
+import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
+import org.ucb.cashin.categorias.presentation.state.CategoriasUiState
+import org.ucb.cashin.categorias.presentation.state.ICONOS
+import org.ucb.cashin.categorias.presentation.state.mismoNombre
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
@@ -20,48 +26,14 @@ import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.designsystem.theme.ColoresCategoria
 
-/** Todo lo que la pantalla Mis categorías necesita para dibujarse. */
-data class CategoriasUiState(
-    val tipo: TipoRegistro = TipoRegistro.GASTO,
-    /** Ya ordenadas: del sistema, propias y, al final, archivadas. */
-    val categorias: List<Categoria> = emptyList(),
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-    /** Error de archivar/desarchivar (la lista sigue visible). */
-    val errorAccion: ErrorApp? = null,
-    val dialogoAbierto: Boolean = false,
-    val nombre: String = "",
-    val icono: String = ICONOS.first(),
-    val color: String = ColoresCategoria.first(),
-    @StringRes val errorNombre: Int? = null,
-    val errorGuardar: ErrorApp? = null,
-    val guardando: Boolean = false,
-    /** Categoría cuya importancia se está cambiando; null si la hoja está cerrada. */
-    val categoriaEditando: Categoria? = null,
-    val importanciaElegida: Int = IMPORTANCIA_POR_DEFECTO,
-    val guardandoImportancia: Boolean = false,
-    val errorImportancia: ErrorApp? = null,
-)
-
-/** Nombres de ícono que entiende `iconoCategoria()`. */
-val ICONOS = listOf(
-    "restaurant", "bus", "home", "health", "school", "movie", "work", "store", "gift",
-    "laptop", "star", "family", "key", "trending", "refund", "more",
-)
-
-/** Largo máximo del nombre de una categoría. */
 private const val MAX_NOMBRE = 50
-
-/**
- * "  Café " y "café" cuentan como el mismo nombre.
- * Se compara sin espacios de más y sin distinguir mayúsculas.
- */
-fun mismoNombre(a: String, b: String): Boolean =
-    a.trim().equals(b.trim(), ignoreCase = true)
 
 /** Crear categorías propias y archivarlas sin perder el historial. */
 class CategoriasViewModel(
-    private val categoriaRepository: CategoriaRepository,
+    private val listarCategorias: ListarCategoriasUseCase,
+    private val crearCategoria: CrearCategoriaUseCase,
+    private val archivarCategoria: ArchivarCategoriaUseCase,
+    private val fijarImportancia: FijarImportanciaCategoriaUseCase,
     private val authRepository: AuthRepository,
 ) : ViewModel() {
 
@@ -74,24 +46,42 @@ class CategoriasViewModel(
         cargar()
     }
 
-    fun cargar() {
+    fun emitEvent(evento: CategoriasEvent) {
+        when (evento) {
+            CategoriasEvent.Cargar -> cargar()
+            is CategoriasEvent.CambiarTipo -> onTipoCambio(evento.tipo)
+            CategoriasEvent.AbrirDialogo -> abrirDialogo()
+            CategoriasEvent.CerrarDialogo -> cerrarDialogo()
+            is CategoriasEvent.CambiarNombre -> onNombreCambio(evento.nombre)
+            is CategoriasEvent.CambiarIcono -> onIconoCambio(evento.icono)
+            is CategoriasEvent.CambiarColor -> onColorCambio(evento.color)
+            CategoriasEvent.Crear -> crear()
+            is CategoriasEvent.Archivar -> archivar(evento.categoria, evento.archivada)
+            is CategoriasEvent.AbrirImportancia -> abrirImportancia(evento.categoria)
+            is CategoriasEvent.CambiarImportancia -> onImportanciaCambio(evento.importancia)
+            CategoriasEvent.GuardarImportancia -> guardarImportancia()
+            CategoriasEvent.CerrarImportancia -> cerrarImportancia()
+        }
+    }
+
+    private fun cargar() {
         val tipo = _uiState.value.tipo
         carga?.cancel()
         carga = viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
-            categoriaRepository.listarConArchivadas(tipo)
+            listarCategorias(tipo)
                 .onSuccess { lista -> _uiState.update { it.copy(categorias = ordenar(lista), cargando = false) } }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }
         }
     }
 
-    fun onTipoCambio(tipo: TipoRegistro) {
+    private fun onTipoCambio(tipo: TipoRegistro) {
         if (tipo == _uiState.value.tipo) return
         _uiState.update { it.copy(tipo = tipo, categorias = emptyList(), errorAccion = null) }
         cargar()
     }
 
-    fun abrirDialogo() = _uiState.update {
+    private fun abrirDialogo() = _uiState.update {
         it.copy(
             dialogoAbierto = true,
             nombre = "",
@@ -102,19 +92,19 @@ class CategoriasViewModel(
         )
     }
 
-    fun cerrarDialogo() {
+    private fun cerrarDialogo() {
         if (_uiState.value.guardando) return
         _uiState.update { it.copy(dialogoAbierto = false) }
     }
 
-    fun onNombreCambio(valor: String) =
+    private fun onNombreCambio(valor: String) =
         _uiState.update { it.copy(nombre = valor.take(MAX_NOMBRE), errorNombre = null, errorGuardar = null) }
 
-    fun onIconoCambio(valor: String) = _uiState.update { it.copy(icono = valor) }
+    private fun onIconoCambio(valor: String) = _uiState.update { it.copy(icono = valor) }
 
-    fun onColorCambio(valor: String) = _uiState.update { it.copy(color = valor) }
+    private fun onColorCambio(valor: String) = _uiState.update { it.copy(color = valor) }
 
-    fun crear() {
+    private fun crear() {
         val estado = _uiState.value
         if (estado.guardando) return
 
@@ -145,7 +135,7 @@ class CategoriasViewModel(
                 icono = estado.icono,
                 color = estado.color,
             )
-            categoriaRepository.crear(nueva)
+            crearCategoria(nueva)
                 .onSuccess {
                     _uiState.update { it.copy(guardando = false, dialogoAbierto = false) }
                     cargar()
@@ -157,28 +147,28 @@ class CategoriasViewModel(
     }
 
     /** Con [archivada] = true se archiva; con false vuelve a aparecer al anotar. */
-    fun archivar(categoria: Categoria, archivada: Boolean) {
+    private fun archivar(categoria: Categoria, archivada: Boolean) {
         viewModelScope.launch {
             _uiState.update { it.copy(errorAccion = null) }
-            categoriaRepository.archivar(categoria.id, archivada)
+            archivarCategoria(categoria, archivada)
                 .onSuccess { cargar() }
                 .onFailure { e -> _uiState.update { it.copy(errorAccion = e.comoErrorApp()) } }
         }
     }
 
-    fun abrirImportancia(categoria: Categoria) = _uiState.update {
+    private fun abrirImportancia(categoria: Categoria) = _uiState.update {
         it.copy(categoriaEditando = categoria, importanciaElegida = categoria.importancia, errorImportancia = null)
     }
 
-    fun onImportanciaCambio(valor: Int) = _uiState.update { it.copy(importanciaElegida = valor, errorImportancia = null) }
+    private fun onImportanciaCambio(valor: Int) = _uiState.update { it.copy(importanciaElegida = valor, errorImportancia = null) }
 
-    fun cerrarImportancia() {
+    private fun cerrarImportancia() {
         if (_uiState.value.guardandoImportancia) return
         _uiState.update { it.copy(categoriaEditando = null) }
     }
 
     /** Si no cambió nada solo cierra. Si falla, la hoja sigue abierta con lo elegido. */
-    fun guardarImportancia() {
+    private fun guardarImportancia() {
         val estado = _uiState.value
         val categoria = estado.categoriaEditando ?: return
         if (estado.guardandoImportancia) return
@@ -196,7 +186,7 @@ class CategoriasViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(guardandoImportancia = true, errorImportancia = null) }
-            categoriaRepository.fijarImportancia(usuarioId, categoria.id, importancia)
+            fijarImportancia(usuarioId, categoria.id, importancia)
                 .onSuccess {
                     _uiState.update { actual ->
                         actual.copy(

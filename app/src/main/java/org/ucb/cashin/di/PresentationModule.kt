@@ -6,7 +6,7 @@ import org.koin.dsl.module
 import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.LoginViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
-import org.ucb.cashin.ui.categorias.CategoriasViewModel
+import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
 import org.ucb.cashin.ui.desafios.DesafiosViewModel
 import org.ucb.cashin.ui.deudas.DetalleDeudaViewModel
 import org.ucb.cashin.ui.deudas.DeudasViewModel

@@ -1,4 +1,4 @@
-package org.ucb.cashin.ui.categorias
+package org.ucb.cashin.categorias.presentation.screen
 
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
@@ -46,6 +46,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
+import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
+import org.ucb.cashin.categorias.presentation.state.CategoriasUiState
+import org.ucb.cashin.categorias.presentation.state.ICONOS
+import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.designsystem.components.AvatarBurbuja
@@ -74,19 +78,19 @@ fun CategoriasScreen(
     CategoriasContenido(
         estado = estado,
         onAtras = onAtras,
-        onReintentar = viewModel::cargar,
-        onTipoCambio = viewModel::onTipoCambio,
-        onNueva = viewModel::abrirDialogo,
-        onArchivar = viewModel::archivar,
-        onNombreCambio = viewModel::onNombreCambio,
-        onIconoCambio = viewModel::onIconoCambio,
-        onColorCambio = viewModel::onColorCambio,
-        onCrear = viewModel::crear,
-        onCerrarDialogo = viewModel::cerrarDialogo,
-        onAbrirImportancia = viewModel::abrirImportancia,
-        onImportanciaCambio = viewModel::onImportanciaCambio,
-        onGuardarImportancia = viewModel::guardarImportancia,
-        onCerrarImportancia = viewModel::cerrarImportancia,
+        onReintentar = { viewModel.emitEvent(CategoriasEvent.Cargar) },
+        onTipoCambio = { tipo -> viewModel.emitEvent(CategoriasEvent.CambiarTipo(tipo)) },
+        onNueva = { viewModel.emitEvent(CategoriasEvent.AbrirDialogo) },
+        onArchivar = { categoria, archivada -> viewModel.emitEvent(CategoriasEvent.Archivar(categoria, archivada)) },
+        onNombreCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarNombre(valor)) },
+        onIconoCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarIcono(valor)) },
+        onColorCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarColor(valor)) },
+        onCrear = { viewModel.emitEvent(CategoriasEvent.Crear) },
+        onCerrarDialogo = { viewModel.emitEvent(CategoriasEvent.CerrarDialogo) },
+        onAbrirImportancia = { categoria -> viewModel.emitEvent(CategoriasEvent.AbrirImportancia(categoria)) },
+        onImportanciaCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarImportancia(valor)) },
+        onGuardarImportancia = { viewModel.emitEvent(CategoriasEvent.GuardarImportancia) },
+        onCerrarImportancia = { viewModel.emitEvent(CategoriasEvent.CerrarImportancia) },
     )
 }
 
