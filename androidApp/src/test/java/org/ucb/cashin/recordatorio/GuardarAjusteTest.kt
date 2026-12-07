@@ -11,7 +11,9 @@ import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.ucb.cashin.recordatorio.domain.*
+import org.ucb.cashin.recordatorio.domain.model.*
+import org.ucb.cashin.recordatorio.domain.repository.*
+import org.ucb.cashin.recordatorio.domain.usecase.*
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.recordatorio.presentation.RecordatorioEvent
 import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel

@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.ucb.cashin.tipocambio.domain.ObtenerTipoCambioUseCase
-import org.ucb.cashin.tipocambio.domain.TipoCambio
+import org.ucb.cashin.tipocambio.domain.usecase.ObtenerTipoCambioUseCase
+import org.ucb.cashin.tipocambio.domain.model.TipoCambio
 
 data class TipoCambioUiState(val tasa: TipoCambio? = null, val cargando: Boolean = false, val error: Boolean = false)
 

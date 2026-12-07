@@ -5,10 +5,10 @@ import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import org.ucb.cashin.recordatorio.data.AjusteRecordatorioDao
-import org.ucb.cashin.recordatorio.data.AjusteRecordatorioEntity
-import org.ucb.cashin.tipocambio.data.TipoCambioDao
-import org.ucb.cashin.tipocambio.data.TipoCambioEntity
+import org.ucb.cashin.recordatorio.data.datasource.AjusteRecordatorioDao
+import org.ucb.cashin.recordatorio.data.datasource.AjusteRecordatorioEntity
+import org.ucb.cashin.tipocambio.data.datasource.TipoCambioDao
+import org.ucb.cashin.tipocambio.data.datasource.TipoCambioEntity
 
 @Database(entities = [AjusteRecordatorioEntity::class, TipoCambioEntity::class], version = 1)
 abstract class CashinDatabase : RoomDatabase() {

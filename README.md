@@ -54,3 +54,7 @@ La configuración de Firestore y Remote Config está en [`docs/FIRESTORE.md`](do
 ./gradlew :app:assembleDevDebug
 ./gradlew :app:testDevDebugUnitTest
 ```
+
+## Arquitectura por funcionalidad
+
+Ver [CLEAN_ARCHITECTURE.md](docs/CLEAN_ARCHITECTURE.md) para las capas, contratos, casos de uso y comprobaciones de dependencias.

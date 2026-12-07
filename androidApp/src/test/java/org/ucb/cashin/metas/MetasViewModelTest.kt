@@ -16,7 +16,7 @@ import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.metas.domain.usecase.ListarMetasUseCase
 import org.ucb.cashin.metas.presentation.state.MetasEffect
 import org.ucb.cashin.metas.presentation.state.MetasEvent
-import org.ucb.cashin.ui.metas.MetasViewModel
+import org.ucb.cashin.metas.presentation.viewmodel.MetasViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetasViewModelTest {

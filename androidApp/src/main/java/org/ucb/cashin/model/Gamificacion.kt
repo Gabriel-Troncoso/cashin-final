@@ -37,4 +37,3 @@ data class DesafioAsignado(
     val objetivo: Int? = null,
     val plantilla: String? = null,
 )
-

@@ -10,8 +10,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.*
 import org.junit.Test
-import org.ucb.cashin.tipocambio.data.*
-import org.ucb.cashin.tipocambio.domain.*
+import org.ucb.cashin.tipocambio.data.datasource.*
+import org.ucb.cashin.tipocambio.data.repository.*
+import org.ucb.cashin.tipocambio.domain.model.*
+import org.ucb.cashin.tipocambio.domain.repository.*
+import org.ucb.cashin.tipocambio.domain.usecase.*
 import org.ucb.cashin.tipocambio.presentation.TipoCambioViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)

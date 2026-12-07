@@ -1,6 +1,6 @@
 package org.ucb.cashin.core.firestore
 
-import org.ucb.cashin.data.MovimientosGuardados
+import org.ucb.cashin.deudas.domain.model.MovimientosGuardados
 import org.ucb.cashin.model.*
 import org.ucb.cashin.reglas.*
 

@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.reglas.AjusteRecordatorio
-import org.ucb.cashin.recordatorio.domain.ObtenerAjusteUseCase
-import org.ucb.cashin.recordatorio.domain.GuardarAjusteUseCase
-import org.ucb.cashin.recordatorio.domain.ProgramadorRecordatorio
+import org.ucb.cashin.recordatorio.domain.usecase.ObtenerAjusteUseCase
+import org.ucb.cashin.recordatorio.domain.usecase.GuardarAjusteUseCase
+import org.ucb.cashin.recordatorio.domain.repository.ProgramadorRecordatorio
 
 data class RecordatorioUiState(
     val ajuste: AjusteRecordatorio = AjusteRecordatorio(),

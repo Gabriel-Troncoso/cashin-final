@@ -7,8 +7,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.ucb.cashin.database.CashinDatabase
-import org.ucb.cashin.recordatorio.data.AjusteRecordatorioEntity
-import org.ucb.cashin.tipocambio.data.TipoCambioEntity
+import org.ucb.cashin.recordatorio.data.datasource.AjusteRecordatorioEntity
+import org.ucb.cashin.tipocambio.data.datasource.TipoCambioEntity
 
 class CashinDatabaseTest {
     @Test fun conservaLosAjustesYLaActividadEnLaMismaFila() = runBlocking {

@@ -35,10 +35,10 @@ El mensaje del docente sustituye las pruebas UI por unidad e integración, y per
 |---|---:|---|
 | Design System | 5 | Tema y componentes compartidos en Android. Falta revisión visual en dispositivo; aún no compartidos con iOS. |
 | Mockups Figma | 2 | Fuera del alcance acordado; no verificado. |
-| Clean Architecture | 20 | Parcial. Auth y Categorías separadas, lista de Metas con contrato y caso de uso. Anotar, Historial y formularios/detalle de Metas pendientes. Crear source sets no completa esta separación. |
+| Clean Architecture | 20 | Separación Android ampliada a todas las funcionalidades financieras: fuentes, implementaciones, contratos y casos de uso; ViewModels sin infraestructura. 0 infracciones de imports. Ver CLEAN_ARCHITECTURE.md. Pendientes APK y posible separación futura de DTO/entidades. |
 | MVVM / MVI | 20 | ViewModels y estado observable presentes. Login con reductor; Categorías con eventos y estado. Falta evidencia de ejecución completa actual. |
 | Koin | 5 | Módulos data/domain/presentation y registro de Categorías presentes. Falta confirmar arranque de la app tras los cambios de Gradle. |
-| Unidad e integración | 18 | 8 pruebas aprobadas en esta sesión; nuevas pruebas de Categorías cubren comportamiento con repositorio falso. Falta suite oficial completa y ejecución instrumentada de Room en dispositivo. |
+| Unidad e integración | 18 | Revisión posterior de Clean Architecture: 133 pruebas unitarias aprobadas con compilación Kotlin/JUnit aislada. Falta suite oficial Gradle y ejecución instrumentada de Room en dispositivo. |
 | Firebase Remote Config | 5 | Implementado con valores locales y caché. Falta demostrar un parámetro publicado que cambie la app. |
 | Ktor REST / Room | 5 | Integrados tipo de cambio, caché y ajustes de recordatorio. Falta demostrar lectura online y lectura sin conexión en la app actual. |
 | Notificaciones | 5 | Recordatorio interno y WorkManager integrados en Android. Falta observar entrega y permisos en dispositivo. iOS pendiente. |
@@ -64,3 +64,5 @@ sh gradlew :shared:iosSimulatorArm64Test
 ```
 
 Antes de continuar Registros: validar configuración KMP y APK Android, ejecutar las pruebas instrumentadas y abrir iosApp en una versión compatible de Xcode. Después migrar Anotar, Historial y formularios/detalle de Metas, un bloque por vez.
+
+Actualización posterior: Registros, formularios/detalle de Metas y demás funcionalidades Android se separaron por capas. La evidencia y límites actuales están en [CLEAN_ARCHITECTURE.md](CLEAN_ARCHITECTURE.md).

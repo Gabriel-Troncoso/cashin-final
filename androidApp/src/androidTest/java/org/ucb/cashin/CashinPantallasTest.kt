@@ -12,17 +12,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.ucb.cashin.recordatorio.presentation.RecordatorioUiState
-import org.ucb.cashin.tipocambio.domain.TipoCambio
+import org.ucb.cashin.tipocambio.domain.model.TipoCambio
 import org.ucb.cashin.tipocambio.presentation.TipoCambioContenido
 import org.ucb.cashin.tipocambio.presentation.TipoCambioEvent
 import org.ucb.cashin.tipocambio.presentation.TipoCambioUiState
 import org.ucb.cashin.auth.presentation.screen.LoginContenido
 import org.ucb.cashin.auth.presentation.state.LoginUiState
-import org.ucb.cashin.ui.metas.MetasContenido
-import org.ucb.cashin.ui.metas.MetasUiState
-import org.ucb.cashin.ui.perfil.RecordatorioContenido
-import org.ucb.cashin.ui.registros.AnotarContenido
-import org.ucb.cashin.ui.registros.AnotarUiState
+import org.ucb.cashin.metas.presentation.screen.MetasContenido
+import org.ucb.cashin.metas.presentation.viewmodel.MetasUiState
+import org.ucb.cashin.perfil.presentation.screen.RecordatorioContenido
+import org.ucb.cashin.registros.presentation.screen.AnotarContenido
+import org.ucb.cashin.registros.presentation.viewmodel.AnotarUiState
 import org.ucb.cashin.designsystem.theme.CashinTheme
 import java.text.NumberFormat
 

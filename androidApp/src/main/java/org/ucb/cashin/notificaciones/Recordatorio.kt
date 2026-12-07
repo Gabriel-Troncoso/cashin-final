@@ -16,8 +16,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import org.ucb.cashin.MainActivity
 import org.ucb.cashin.R
-import org.ucb.cashin.recordatorio.domain.RecordatorioRepository
-import org.ucb.cashin.recordatorio.domain.ProgramadorRecordatorio
+import org.ucb.cashin.recordatorio.domain.repository.RecordatorioRepository
+import org.ucb.cashin.recordatorio.domain.repository.ProgramadorRecordatorio
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.reglas.TipoAviso
 import org.ucb.cashin.reglas.debeAvisar

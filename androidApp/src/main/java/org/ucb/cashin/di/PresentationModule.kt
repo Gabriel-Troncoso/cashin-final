@@ -7,25 +7,25 @@ import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.LoginViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
 import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
-import org.ucb.cashin.ui.desafios.DesafiosViewModel
-import org.ucb.cashin.ui.deudas.DetalleDeudaViewModel
-import org.ucb.cashin.ui.deudas.DeudasViewModel
-import org.ucb.cashin.ui.deudas.FormularioDeudaViewModel
-import org.ucb.cashin.ui.inicio.InicioViewModel
-import org.ucb.cashin.ui.metas.DetalleMetaViewModel
-import org.ucb.cashin.ui.metas.MetasViewModel
-import org.ucb.cashin.ui.metas.NuevaMetaViewModel
-import org.ucb.cashin.ui.perfil.CambiarContrasenaViewModel
-import org.ucb.cashin.ui.perfil.EditarPerfilViewModel
-import org.ucb.cashin.ui.perfil.PerfilViewModel
+import org.ucb.cashin.desafios.presentation.viewmodel.DesafiosViewModel
+import org.ucb.cashin.deudas.presentation.viewmodel.DetalleDeudaViewModel
+import org.ucb.cashin.deudas.presentation.viewmodel.DeudasViewModel
+import org.ucb.cashin.deudas.presentation.viewmodel.FormularioDeudaViewModel
+import org.ucb.cashin.inicio.presentation.viewmodel.InicioViewModel
+import org.ucb.cashin.metas.presentation.viewmodel.DetalleMetaViewModel
+import org.ucb.cashin.metas.presentation.viewmodel.MetasViewModel
+import org.ucb.cashin.metas.presentation.viewmodel.NuevaMetaViewModel
+import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaViewModel
+import org.ucb.cashin.perfil.presentation.viewmodel.EditarPerfilViewModel
+import org.ucb.cashin.perfil.presentation.viewmodel.PerfilViewModel
 import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
 import org.ucb.cashin.tipocambio.presentation.TipoCambioViewModel
-import org.ucb.cashin.ui.planificados.NuevoPlanificadoViewModel
-import org.ucb.cashin.ui.planificados.PlanificadosViewModel
-import org.ucb.cashin.ui.racha.RachaViewModel
-import org.ucb.cashin.ui.registros.AnotarViewModel
-import org.ucb.cashin.ui.registros.HistorialViewModel
-import org.ucb.cashin.ui.reportes.ReportesViewModel
+import org.ucb.cashin.planificados.presentation.viewmodel.NuevoPlanificadoViewModel
+import org.ucb.cashin.planificados.presentation.viewmodel.PlanificadosViewModel
+import org.ucb.cashin.racha.presentation.viewmodel.RachaViewModel
+import org.ucb.cashin.registros.presentation.viewmodel.AnotarViewModel
+import org.ucb.cashin.registros.presentation.viewmodel.HistorialViewModel
+import org.ucb.cashin.reportes.presentation.viewmodel.ReportesViewModel
 
 /** Todos los ViewModels. Las pantallas los piden con koinViewModel(). */
 val presentationModule = module {

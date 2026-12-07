@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.auth.domain.model.EstadoSesion
 import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
-import org.ucb.cashin.ui.inicio.SplashScreen
+import org.ucb.cashin.inicio.presentation.screen.SplashScreen
 
 /**
  * Raíz de la app. Según la sesión muestra:
