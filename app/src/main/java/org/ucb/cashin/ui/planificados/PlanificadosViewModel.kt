@@ -12,12 +12,12 @@ import org.ucb.cashin.R
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.RegistroPlanificado
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.model.sePuedeMarcar
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 
 /** Un pago o ingreso esperado junto con su categoría, listo para mostrarse. */
 data class PlanificadoConCategoria(

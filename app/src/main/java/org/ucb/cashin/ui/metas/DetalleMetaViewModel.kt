@@ -12,12 +12,12 @@ import org.ucb.cashin.R
 import org.ucb.cashin.data.MetaRepository
 import org.ucb.cashin.model.AporteMeta
 import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.EstadoMeta
 import org.ucb.cashin.model.NuevoAporteMeta
 import org.ucb.cashin.model.TipoAporte
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 
 /** Todo lo que la pantalla de una meta necesita para dibujarse. */
 data class DetalleMetaUiState(

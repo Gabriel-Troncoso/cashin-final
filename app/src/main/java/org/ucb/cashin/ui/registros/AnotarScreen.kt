@@ -53,21 +53,21 @@ import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.MedioPago
 import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.ui.components.AvatarBurbuja
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinCampoMonto
-import org.ucb.cashin.ui.components.CashinCampoTexto
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.Emocion
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.components.SelectorCategoria
-import org.ucb.cashin.ui.components.VarianteBoton
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
+import org.ucb.cashin.designsystem.components.AvatarBurbuja
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinCampoMonto
+import org.ucb.cashin.designsystem.components.CashinCampoTexto
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.Emocion
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.SelectorCategoria
+import org.ucb.cashin.designsystem.components.VarianteBoton
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
 
 /**
  * Anotar un gasto o un ingreso.

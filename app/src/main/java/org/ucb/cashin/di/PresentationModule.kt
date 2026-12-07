@@ -3,9 +3,9 @@ package org.ucb.cashin.di
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import org.ucb.cashin.ui.auth.CrearCuentaViewModel
-import org.ucb.cashin.ui.auth.LoginViewModel
-import org.ucb.cashin.ui.auth.SesionViewModel
+import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaViewModel
+import org.ucb.cashin.auth.presentation.viewmodel.LoginViewModel
+import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
 import org.ucb.cashin.ui.categorias.CategoriasViewModel
 import org.ucb.cashin.ui.desafios.DesafiosViewModel
 import org.ucb.cashin.ui.deudas.DetalleDeudaViewModel

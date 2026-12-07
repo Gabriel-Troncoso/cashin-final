@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DeudaRepository
 import org.ucb.cashin.model.EstadoDeuda
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.NuevoAbonoDeuda
 import org.ucb.cashin.model.NuevoAumentoDeuda
 import org.ucb.cashin.model.ResumenDeuda
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.reglas.MovimientoDeuda
 import org.ucb.cashin.reglas.PasoDeuda
 import org.ucb.cashin.reglas.TipoMovimiento
@@ -25,8 +25,8 @@ import org.ucb.cashin.reglas.movimientosDe
 import org.ucb.cashin.reglas.ultimoBorrable
 import org.ucb.cashin.reglas.validarAbono
 import org.ucb.cashin.reglas.validarAumento
-import org.ucb.cashin.ui.components.mensajeRes
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.mensajeRes
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
 

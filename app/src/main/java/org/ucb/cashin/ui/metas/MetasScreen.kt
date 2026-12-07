@@ -32,22 +32,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.ui.components.AnilloAvance
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.Emocion
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.EstadoVacio
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.components.TarjetaJuego
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.GrisTexto
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.AnilloAvance
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.Emocion
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.EstadoVacio
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.TarjetaJuego
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.GrisTexto
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
+import org.ucb.cashin.metas.presentation.state.MetasEvent
+import org.ucb.cashin.metas.presentation.state.MetasEffect
 
 /**
  * Pestaña Metas.
@@ -66,14 +68,22 @@ fun MetasScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra (después de crear una meta o anotar un ahorro).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(viewModel) { viewModel.emitEvent(MetasEvent.Cargar) }
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                MetasEffect.NuevaMeta -> onNueva()
+                is MetasEffect.AbrirMeta -> onMetaClick(efecto.id)
+            }
+        }
+    }
 
     MetasContenido(
         estado = estado,
-        onReintentar = viewModel::cargar,
-        onNueva = onNueva,
-        onMetaClick = onMetaClick,
-        onVerCompletadasCambio = viewModel::onVerCompletadasCambio,
+        onReintentar = { viewModel.emitEvent(MetasEvent.Cargar) },
+        onNueva = { viewModel.emitEvent(MetasEvent.NuevaMeta) },
+        onMetaClick = { viewModel.emitEvent(MetasEvent.AbrirMeta(it)) },
+        onVerCompletadasCambio = { viewModel.emitEvent(MetasEvent.AlternarCompletadas) },
         mostrarTitulo = mostrarTitulo,
     )
 }

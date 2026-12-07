@@ -7,11 +7,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.ucb.cashin.data.MetaRepository
+import org.ucb.cashin.metas.domain.usecase.ListarMetasUseCase
+import org.ucb.cashin.metas.presentation.state.MetasEvent
+import org.ucb.cashin.metas.presentation.state.MetasEffect
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -50,17 +54,29 @@ val AvanceMeta.porcentaje: Int
 
 /** Lista de metas con su avance, separando las completadas. */
 class MetasViewModel(
-    private val metaRepository: MetaRepository,
+    private val listarMetas: ListarMetasUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MetasUiState())
     val uiState: StateFlow<MetasUiState> = _uiState.asStateFlow()
 
     /** Se llama cada vez que se abre la pestaña (después de crear una meta o anotar un ahorro). */
-    fun cargar() {
+    private val efectos = Channel<MetasEffect>(Channel.BUFFERED)
+    val effect = efectos.receiveAsFlow()
+
+    fun emitEvent(evento: MetasEvent) {
+        when (evento) {
+            MetasEvent.Cargar -> cargar()
+            MetasEvent.AlternarCompletadas -> onVerCompletadasCambio()
+            MetasEvent.NuevaMeta -> efectos.trySend(MetasEffect.NuevaMeta)
+            is MetasEvent.AbrirMeta -> efectos.trySend(MetasEffect.AbrirMeta(evento.id))
+        }
+    }
+
+    private fun cargar() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = it.sinMetas, error = null) }
-            metaRepository.listarAvances()
+            listarMetas()
                 .onSuccess { lista ->
                     val (completadas, activas) = lista.partition { meta -> meta.estado == EstadoMeta.COMPLETADA }
                     _uiState.update { it.copy(activas = activas, completadas = completadas, cargando = false) }
@@ -69,5 +85,5 @@ class MetasViewModel(
         }
     }
 
-    fun onVerCompletadasCambio() = _uiState.update { it.copy(verCompletadas = !it.verCompletadas) }
+    private fun onVerCompletadasCambio() = _uiState.update { it.copy(verCompletadas = !it.verCompletadas) }
 }

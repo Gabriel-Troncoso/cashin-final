@@ -66,8 +66,8 @@ import org.ucb.cashin.tipocambio.presentation.TipoCambioScreen
 import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.ui.components.CelebracionRacha
-import org.ucb.cashin.ui.components.PremioRapido
+import org.ucb.cashin.designsystem.components.CelebracionRacha
+import org.ucb.cashin.designsystem.components.PremioRapido
 import org.ucb.cashin.ui.racha.RachaScreen
 import org.ucb.cashin.ui.planificados.NuevoPlanificadoScreen
 import org.ucb.cashin.ui.planificados.PlanificadosScreen

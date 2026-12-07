@@ -22,19 +22,22 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
-import org.ucb.cashin.data.AuthRepository
+import org.ucb.cashin.auth.data.datasource.AuthFirebaseDataSource
+import org.ucb.cashin.auth.data.repository.AuthRepositoryImpl
+import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.ConfiguracionRepository
 import org.ucb.cashin.data.DesafioRepository
 import org.ucb.cashin.data.DeudaRepository
 import org.ucb.cashin.data.MetaRepository
+import org.ucb.cashin.metas.domain.repository.MetasConsultaRepository
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.data.PlanificadoRepository
 import org.ucb.cashin.data.RegistroRepository
 import org.ucb.cashin.data.RenovadorDesafios
 import org.ucb.cashin.data.ReporteRepository
 import org.ucb.cashin.data.ResumenRepository
-import org.ucb.cashin.data.firestore.FirestoreDataSource
+import org.ucb.cashin.core.firestore.FirestoreDataSource
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.ui.inicio.NivelesVistos
 
@@ -45,13 +48,15 @@ val dataModule = module {
     single { FirebaseRemoteConfig.getInstance() }
     single { FirestoreDataSource(get(), get()) }
 
-    single { AuthRepository(get()) }
+    single { AuthFirebaseDataSource(get()) }
+    single<AuthRepository> { AuthRepositoryImpl(get()) }
     single { CategoriaRepository(get()) }
     single { RegistroRepository(get()) }
     single { PerfilRepository(get()) }
     single { ResumenRepository(get()) }
     single { PlanificadoRepository(get()) }
     single { MetaRepository(get()) }
+    single<MetasConsultaRepository> { get<MetaRepository>() }
     single { DesafioRepository(get()) }
     single { ReporteRepository(get()) }
     single { DeudaRepository(get()) }

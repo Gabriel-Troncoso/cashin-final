@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.MetaRepository
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.NuevaMeta
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
 

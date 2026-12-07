@@ -30,17 +30,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.data.AuthRepository
-import org.ucb.cashin.model.ErrorApp
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinCampoTexto
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.util.Validaciones
+import org.ucb.cashin.auth.domain.usecase.CambiarContrasenaUseCase
+import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinCampoTexto
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.core.util.Validaciones
 
 data class CambiarContrasenaUiState(
     val nueva: String = "",
@@ -53,7 +53,7 @@ data class CambiarContrasenaUiState(
 )
 
 /** Cambiar la contraseña con la sesión iniciada: se pide la nueva dos veces. Solo cuentas con correo. */
-class CambiarContrasenaViewModel(private val auth: AuthRepository) : ViewModel() {
+class CambiarContrasenaViewModel(private val cambiarContrasena: CambiarContrasenaUseCase) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CambiarContrasenaUiState())
     val uiState: StateFlow<CambiarContrasenaUiState> = _uiState.asStateFlow()
@@ -73,7 +73,7 @@ class CambiarContrasenaViewModel(private val auth: AuthRepository) : ViewModel()
         }
         viewModelScope.launch {
             _uiState.update { it.copy(guardando = true, error = null) }
-            auth.cambiarContrasena(estado.nueva)
+            cambiarContrasena(estado.nueva)
                 .onSuccess { _uiState.update { it.copy(guardando = false, guardada = true) } }
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, error = e.comoErrorApp()) } }
         }

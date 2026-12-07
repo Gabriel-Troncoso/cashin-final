@@ -12,12 +12,12 @@ import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
 import org.ucb.cashin.data.ReporteRepository
 import org.ucb.cashin.data.ResumenRepository
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.GastoCategoriaMes
 import org.ucb.cashin.model.IngresoCategoriaMes
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.model.TotalesMes
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.reglas.DesgloseGastos
 import org.ucb.cashin.reglas.DivisionGastoMes
 import org.ucb.cashin.reglas.FraseReporte
@@ -30,7 +30,7 @@ import org.ucb.cashin.reglas.fraseIngresos
 import org.ucb.cashin.reglas.fraseMeses
 import org.ucb.cashin.reglas.reportePorCategoria
 import org.ucb.cashin.reglas.ultimosMeses
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 import java.time.YearMonth
 
 /** Las tres vistas de la pestaña Reportes. */

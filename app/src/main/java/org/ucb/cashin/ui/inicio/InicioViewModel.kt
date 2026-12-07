@@ -16,13 +16,13 @@ import org.ucb.cashin.data.ResumenRepository
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.EstadoMeta
 import org.ucb.cashin.model.ProgresoDesafio
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.reglas.elegirMetaPrincipal
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.math.RoundingMode
 

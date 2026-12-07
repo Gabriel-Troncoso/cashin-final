@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.ucb.cashin.R
-import org.ucb.cashin.ui.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.CashinTopBar
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId

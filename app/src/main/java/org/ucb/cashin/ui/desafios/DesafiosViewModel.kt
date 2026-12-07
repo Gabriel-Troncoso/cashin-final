@@ -10,11 +10,11 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DesafioRepository
 import org.ucb.cashin.data.RenovadorDesafios
 import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.ProgresoDesafio
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 
 /** Todo lo que la pantalla de Desafíos necesita para dibujarse. */
 data class DesafiosUiState(

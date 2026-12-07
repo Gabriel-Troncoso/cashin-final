@@ -48,20 +48,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.ui.components.AvatarBurbuja
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinCampoTexto
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.Emocion
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.EstadoVacio
-import org.ucb.cashin.ui.components.colorCategoria
-import org.ucb.cashin.ui.components.iconoCategoria
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.ColoresCategoria
-import org.ucb.cashin.ui.theme.Espacio
+import org.ucb.cashin.designsystem.components.AvatarBurbuja
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinCampoTexto
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.Emocion
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.EstadoVacio
+import org.ucb.cashin.designsystem.components.colorCategoria
+import org.ucb.cashin.designsystem.components.iconoCategoria
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.ColoresCategoria
+import org.ucb.cashin.designsystem.theme.Espacio
 
 /** Lista de categorías con pestañas Gasto / Ingreso, para crear y archivar las propias. */
 @Composable

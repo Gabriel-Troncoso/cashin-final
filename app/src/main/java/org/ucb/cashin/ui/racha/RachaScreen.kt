@@ -28,21 +28,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
 import org.ucb.cashin.model.semanaDeRacha
-import org.ucb.cashin.ui.components.AvatarBurbuja
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.Emocion
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.ImagenCashi
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.components.SemanaRacha
-import org.ucb.cashin.ui.components.TarjetaJuego
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.ui.theme.Naranja
+import org.ucb.cashin.designsystem.components.AvatarBurbuja
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.Emocion
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.ImagenCashi
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.SemanaRacha
+import org.ucb.cashin.designsystem.components.TarjetaJuego
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.designsystem.theme.Naranja
 import java.time.LocalDate
 
 /** La racha con su momento propio: Cashi, los días seguidos y la semana. */

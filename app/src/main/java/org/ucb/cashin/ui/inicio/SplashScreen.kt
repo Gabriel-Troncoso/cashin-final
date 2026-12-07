@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.ucb.cashin.R
-import org.ucb.cashin.ui.components.ImagenCashi
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.theme.Espacio
+import org.ucb.cashin.designsystem.components.ImagenCashi
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.theme.Espacio
 
 /** Se ve un instante al abrir la app mientras se recupera la sesión guardada. */
 @Composable

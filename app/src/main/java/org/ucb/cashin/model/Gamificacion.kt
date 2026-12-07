@@ -5,7 +5,7 @@ package org.ucb.cashin.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
-import org.ucb.cashin.util.BigDecimalSerializer
+import org.ucb.cashin.core.util.BigDecimalSerializer
 import java.math.BigDecimal
 
 /* Datos de la gamificación: progreso y asignación de desafíos. */

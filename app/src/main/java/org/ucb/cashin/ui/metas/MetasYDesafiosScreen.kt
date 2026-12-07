@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import org.ucb.cashin.R
-import org.ucb.cashin.ui.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.CashinTopBar
 import org.ucb.cashin.ui.desafios.DesafiosScreen
 
 /** Las dos pestañas de arriba. */

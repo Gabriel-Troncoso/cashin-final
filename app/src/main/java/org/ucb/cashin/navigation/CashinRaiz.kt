@@ -5,8 +5,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.ucb.cashin.data.EstadoSesion
-import org.ucb.cashin.ui.auth.SesionViewModel
+import org.ucb.cashin.auth.domain.model.EstadoSesion
+import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
 import org.ucb.cashin.ui.inicio.SplashScreen
 
 /**

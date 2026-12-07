@@ -56,13 +56,13 @@ import org.ucb.cashin.recordatorio.presentation.RecordatorioUiState
 import org.ucb.cashin.recordatorio.presentation.RecordatorioEvent
 import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
 import org.ucb.cashin.reglas.AjusteRecordatorio
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.ImagenCashi
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.components.VarianteBoton
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.ImagenCashi
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.VarianteBoton
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
 
 /** "Recordarme anotar": encender, elegir la hora y los días. Pide permiso de notificaciones si hace falta. */
 @Composable

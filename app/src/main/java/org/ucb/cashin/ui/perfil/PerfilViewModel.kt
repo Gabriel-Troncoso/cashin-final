@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.ucb.cashin.data.AuthRepository
+import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.data.PerfilRepository
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.Perfil
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.reglas.AjusteRecordatorio
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 
 /** Todo lo que la pantalla Perfil necesita para dibujarse. */
 data class PerfilUiState(

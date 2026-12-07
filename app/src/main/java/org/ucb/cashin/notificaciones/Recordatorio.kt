@@ -23,7 +23,7 @@ import org.ucb.cashin.reglas.TipoAviso
 import org.ucb.cashin.reglas.debeAvisar
 import org.ucb.cashin.reglas.mensajeRecordatorio
 import org.ucb.cashin.reglas.proximoAviso
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime

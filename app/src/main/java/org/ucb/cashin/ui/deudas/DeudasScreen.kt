@@ -41,16 +41,16 @@ import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.EstadoVacio
-import org.ucb.cashin.ui.components.RecursoCashi
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.EstadoVacio
+import org.ucb.cashin.designsystem.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
 

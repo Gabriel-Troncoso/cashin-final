@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.model.DiaRacha
-import org.ucb.cashin.model.ErrorApp
-import org.ucb.cashin.model.comoErrorApp
+import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.model.semanaDeRacha
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 
 data class RachaUiState(
     val racha: Int = 0,

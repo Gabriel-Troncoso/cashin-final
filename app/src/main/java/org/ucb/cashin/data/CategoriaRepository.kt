@@ -1,6 +1,7 @@
 package org.ucb.cashin.data
 
-import org.ucb.cashin.data.firestore.*
+import org.ucb.cashin.core.data.llamada
+import org.ucb.cashin.core.firestore.*
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.NuevaCategoria
 import org.ucb.cashin.model.TipoRegistro

@@ -1,5 +1,7 @@
 package org.ucb.cashin.data
 
+import org.ucb.cashin.auth.domain.repository.AuthRepository
+
 import android.content.res.Resources
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AporteMeta
@@ -21,7 +23,7 @@ import org.ucb.cashin.reglas.finDelPeriodo
 import org.ucb.cashin.reglas.inicioDelPeriodo
 import org.ucb.cashin.reglas.semillaDe
 import org.ucb.cashin.reglas.sortearDesafios
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 
 /**

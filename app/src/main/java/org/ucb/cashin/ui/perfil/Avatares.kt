@@ -15,8 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.ucb.cashin.R
-import org.ucb.cashin.ui.components.ImagenCashi
-import org.ucb.cashin.ui.components.RecursoCashi
+import org.ucb.cashin.designsystem.components.ImagenCashi
+import org.ucb.cashin.designsystem.components.RecursoCashi
 
 /**
  * Las poses de Cashi que se pueden elegir como avatar. [clave] es lo que se guarda en `perfil.avatar`.

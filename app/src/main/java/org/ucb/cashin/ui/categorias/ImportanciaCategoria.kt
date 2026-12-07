@@ -44,14 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.colorCategoria
-import org.ucb.cashin.ui.components.iconoCategoria
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.ui.theme.VerdeProfundo
+import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.colorCategoria
+import org.ucb.cashin.designsystem.components.iconoCategoria
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.designsystem.theme.VerdeProfundo
 
 @StringRes
 private fun nombreImportancia(importancia: Int): Int = when (importancia) {

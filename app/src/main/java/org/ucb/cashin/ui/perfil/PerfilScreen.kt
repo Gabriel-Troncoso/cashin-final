@@ -56,16 +56,16 @@ import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.Perfil
 import org.ucb.cashin.reglas.AjusteRecordatorio
-import org.ucb.cashin.ui.components.BarraProgreso
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.TarjetaJuego
-import org.ucb.cashin.ui.components.VarianteBoton
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.BarraProgreso
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.TarjetaJuego
+import org.ucb.cashin.designsystem.components.VarianteBoton
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.time.LocalDate
 

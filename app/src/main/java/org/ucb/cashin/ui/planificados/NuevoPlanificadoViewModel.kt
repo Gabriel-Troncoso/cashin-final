@@ -13,13 +13,13 @@ import org.ucb.cashin.R
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.Frecuencia
 import org.ucb.cashin.model.MedioPago
 import org.ucb.cashin.model.NuevoPlanificado
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import java.time.LocalDate
 
 /**

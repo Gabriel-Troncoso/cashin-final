@@ -37,18 +37,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.reglas.ProblemaEdicion
-import org.ucb.cashin.ui.components.CashinBoton
-import org.ucb.cashin.ui.components.CashinCampoMonto
-import org.ucb.cashin.ui.components.CashinCampoTexto
-import org.ucb.cashin.ui.components.CashinTopBar
-import org.ucb.cashin.ui.components.EstadoCargando
-import org.ucb.cashin.ui.components.EstadoError
-import org.ucb.cashin.ui.components.VarianteBoton
-import org.ucb.cashin.ui.components.mensaje
-import org.ucb.cashin.ui.theme.CashinTheme
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.ui.theme.NaranjaRelieve
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.CashinBoton
+import org.ucb.cashin.designsystem.components.CashinCampoMonto
+import org.ucb.cashin.designsystem.components.CashinCampoTexto
+import org.ucb.cashin.designsystem.components.CashinTopBar
+import org.ucb.cashin.designsystem.components.EstadoCargando
+import org.ucb.cashin.designsystem.components.EstadoError
+import org.ucb.cashin.designsystem.components.VarianteBoton
+import org.ucb.cashin.designsystem.components.mensaje
+import org.ucb.cashin.designsystem.theme.CashinTheme
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.designsystem.theme.NaranjaRelieve
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 
 /**

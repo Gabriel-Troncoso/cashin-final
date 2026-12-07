@@ -5,8 +5,8 @@ package org.ucb.cashin.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
-import org.ucb.cashin.util.BigDecimalSerializer
-import org.ucb.cashin.util.LocalDateSerializer
+import org.ucb.cashin.core.util.BigDecimalSerializer
+import org.ucb.cashin.core.util.LocalDateSerializer
 import java.math.BigDecimal
 import java.time.LocalDate
 

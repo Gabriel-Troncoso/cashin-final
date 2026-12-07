@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.PerfilRepository
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.Moneda
 import org.ucb.cashin.model.Perfil
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Validaciones
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Validaciones
 
 /** Todo lo que "Editar perfil" necesita para dibujarse. */
 data class EditarPerfilUiState(

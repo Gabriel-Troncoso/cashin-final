@@ -10,11 +10,11 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.RegistroRepository
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.DayOfWeek

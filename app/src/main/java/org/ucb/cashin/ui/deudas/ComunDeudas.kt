@@ -33,11 +33,11 @@ import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.reglas.AvisoVencimiento
 import org.ucb.cashin.reglas.vencimientoDe
-import org.ucb.cashin.ui.components.TarjetaJuego
-import org.ucb.cashin.ui.theme.CashinColores
-import org.ucb.cashin.ui.theme.Espacio
-import org.ucb.cashin.ui.theme.NaranjaRelieve
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.designsystem.components.TarjetaJuego
+import org.ucb.cashin.designsystem.theme.CashinColores
+import org.ucb.cashin.designsystem.theme.Espacio
+import org.ucb.cashin.designsystem.theme.NaranjaRelieve
+import org.ucb.cashin.core.util.Formato
 import java.time.LocalDate
 
 /** El texto correcto según quién le debe a quién. */

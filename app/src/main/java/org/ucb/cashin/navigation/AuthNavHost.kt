@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import org.ucb.cashin.ui.auth.BienvenidaScreen
-import org.ucb.cashin.ui.auth.CrearCuentaScreen
-import org.ucb.cashin.ui.auth.LoginScreen
+import org.ucb.cashin.auth.presentation.screen.BienvenidaScreen
+import org.ucb.cashin.auth.presentation.screen.CrearCuentaScreen
+import org.ucb.cashin.auth.presentation.screen.LoginScreen
 
 /**
  * Flujo sin sesión. Empieza en Bienvenida y desde ahí:

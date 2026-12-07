@@ -15,7 +15,7 @@ import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.data.RegistroRepository
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.MedioPago
 import org.ucb.cashin.model.NuevoRegistro
 import org.ucb.cashin.model.Perfil
@@ -23,8 +23,8 @@ import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.model.calcularRecompensa
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.util.Formato
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 
 /** Todo lo que la pantalla Anotar (o Editar) necesita para dibujarse. */

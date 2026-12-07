@@ -10,15 +10,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.data.AuthRepository
+import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.ErrorApp
+import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
 import org.ucb.cashin.model.NuevaCategoria
 import org.ucb.cashin.model.TipoRegistro
-import org.ucb.cashin.model.comoErrorApp
-import org.ucb.cashin.ui.theme.ColoresCategoria
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.designsystem.theme.ColoresCategoria
 
 /** Todo lo que la pantalla Mis categorías necesita para dibujarse. */
 data class CategoriasUiState(

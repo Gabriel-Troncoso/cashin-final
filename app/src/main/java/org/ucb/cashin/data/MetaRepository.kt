@@ -1,6 +1,8 @@
 package org.ucb.cashin.data
 
-import org.ucb.cashin.data.firestore.*
+import org.ucb.cashin.core.data.llamada
+import org.ucb.cashin.metas.domain.repository.MetasConsultaRepository
+import org.ucb.cashin.core.firestore.*
 import org.ucb.cashin.model.AporteMeta
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.EstadoMeta
@@ -15,13 +17,13 @@ import java.time.LocalDate
  * Metas. Una meta es solo información:
  * Cashin no guarda ni mueve dinero, la persona anota cuánto fue apartando.
  */
-class MetaRepository(private val firestore: FirestoreDataSource) {
+class MetaRepository(private val firestore: FirestoreDataSource) : MetasConsultaRepository {
 
     /**
      * Metas con su total ahorrado.
      * Las canceladas no se muestran.
  */
-    suspend fun listarAvances(): Result<List<AvanceMeta>> = llamada {
+    override suspend fun listarAvances(): Result<List<AvanceMeta>> = llamada {
         firestore.operar(metas, aportes) {
             lista(metas).filter { it.estado != EstadoMeta.CANCELADA }.sortedBy { it.nombre }.map { avance(it) }
         }
