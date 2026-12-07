@@ -6,8 +6,8 @@ El proyecto de Firebase de la app móvil es [cashin-mobile](https://console.fire
 
 | Variante | Paquete | Archivo |
 | --- | --- | --- |
-| dev | `org.ucb.cashin.dev` | `app/src/dev/google-services.json` |
-| prod | `org.ucb.cashin` | `app/src/prod/google-services.json` |
+| dev | `org.ucb.cashin.dev` | `androidApp/src/dev/google-services.json` |
+| prod | `org.ucb.cashin` | `androidApp/src/prod/google-services.json` |
 
 Descarga el archivo desde **Configuración del proyecto → General → Tus apps**. El cliente dev ya está registrado. Para activar la variante prod, registra primero su paquete y usa el JSON de esa app. Sin el JSON de su variante, esa variante no compila.
 
@@ -21,7 +21,7 @@ Los montos se conservan con precisión decimal. Las colecciones se guardan bajo 
 
 ## Remote Config
 
-El parámetro string `inicio_mensaje_cashi` permite cambiar el mensaje de Cashi en Inicio. Se declara con valor vacío en `app/src/main/res/xml/remote_config_defaults.xml`, para que la app utilice el saludo traducible de `strings.xml` hasta que haya un mensaje remoto.
+El parámetro string `inicio_mensaje_cashi` permite cambiar el mensaje de Cashi en Inicio. Se declara con valor vacío en `androidApp/src/main/res/xml/remote_config_defaults.xml`, para que la app utilice el saludo traducible de `strings.xml` hasta que haya un mensaje remoto.
 
 En Firebase Console abre Remote Config dentro de `cashin-mobile`, crea el parámetro con un mensaje de prueba y publica los cambios. Al volver a Inicio, el ViewModel descarga y activa el mensaje. La celebración de nivel conserva su prioridad sobre el saludo.
 
@@ -29,13 +29,13 @@ En compilaciones debug se permite consultar al abrir Inicio para facilitar la de
 
 ## Mostrar pruebas unitarias
 
-Desde Android Studio (clic derecho en `app/src/test` → **Run Tests**) o con Gradle desde la raíz del proyecto:
+Desde Android Studio (clic derecho en `androidApp/src/test` → **Run Tests**) o con Gradle desde la raíz del proyecto:
 
 ```sh
 sh gradlew :app:testDevDebugUnitTest --rerun-tasks --console=plain
 ```
 
-Cada prueba aparece en la terminal con su resultado. El informe HTML se genera en `app/build/reports/tests/testDevDebugUnitTest/index.html`. Para ejecutar solamente MVI Login:
+Cada prueba aparece en la terminal con su resultado. El informe HTML se genera en `androidApp/build/reports/tests/testDevDebugUnitTest/index.html`. Para ejecutar solamente MVI Login:
 
 ```sh
 sh gradlew :app:testDevDebugUnitTest --tests "org.ucb.cashin.ui.auth.LoginReducerTest" --rerun-tasks --console=plain

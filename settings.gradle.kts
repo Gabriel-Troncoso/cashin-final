@@ -28,3 +28,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Cashin"
 include(":app")
+project(":app").projectDir = file("androidApp")
+
+include(":shared")

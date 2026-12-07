@@ -8,7 +8,7 @@
 
 ### Traducciones
 
-El idioma base está en `app/src/main/res/values/strings.xml`. El recurso `values-en/strings.xml` incluye traducciones iniciales para el tipo de cambio, recordatorio, navegación y pantallas principales.
+El idioma base está en `androidApp/src/main/res/values/strings.xml`. El recurso `values-en/strings.xml` incluye traducciones iniciales para el tipo de cambio, recordatorio, navegación y pantallas principales.
 
 Para sincronizar Loco, importa el XML base al proyecto del equipo y configura una clave de exportación en `~/.gradle/gradle.properties` como `LOCO_API_KEY`. Ejecuta `gradlew.bat :app:downloadLocaliseTranslations`. La tarea comprueba que el ZIP tenga español e inglés antes de escribir los archivos.
 
@@ -37,14 +37,14 @@ Proyecto final de Programación Móvil.
 ## Primeros pasos
 
 1. Clona el repositorio y ábrelo en Android Studio.
-2. Copia `google-services.json` en `app/src/dev/` (y en `app/src/prod/` si vas a usar esa variante).
+2. Copia `google-services.json` en `androidApp/src/dev/` (y en `androidApp/src/prod/` si vas a usar esa variante).
 3. Espera el **Gradle Sync**.
 4. En **Build Variants**, selecciona `devDebug` y ejecuta el módulo **app**.
 
 | Variante | ID de aplicación | Archivo de Firebase |
 |---|---|---|
-| `dev` | `org.ucb.cashin.dev` | `app/src/dev/google-services.json` |
-| `prod` | `org.ucb.cashin` | `app/src/prod/google-services.json` |
+| `dev` | `org.ucb.cashin.dev` | `androidApp/src/dev/google-services.json` |
+| `prod` | `org.ucb.cashin` | `androidApp/src/prod/google-services.json` |
 
 La configuración de Firestore y Remote Config está en [`docs/FIRESTORE.md`](docs/FIRESTORE.md).
 
