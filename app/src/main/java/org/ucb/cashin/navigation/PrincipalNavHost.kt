@@ -62,6 +62,7 @@ import org.ucb.cashin.ui.perfil.EditarPerfilScreen
 import org.ucb.cashin.ui.perfil.OpcionPerfil
 import org.ucb.cashin.ui.perfil.PerfilScreen
 import org.ucb.cashin.ui.perfil.RecordatorioScreen
+import org.ucb.cashin.tipocambio.presentation.TipoCambioScreen
 import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.TipoRegistro
@@ -284,6 +285,7 @@ fun PrincipalNavHost() {
                         },
                     )
                 }
+                composable<Rutas.TipoCambio> { TipoCambioScreen(onAtras = { nav.popBackStack() }) }
                 composable<Rutas.Recordatorio> {
                     RecordatorioScreen(
                         onAtras = { nav.popBackStack() },
@@ -403,6 +405,7 @@ private fun rutaDe(opcion: OpcionPerfil): Any = when (opcion) {
     OpcionPerfil.DESAFIOS -> Rutas.Desafios
     OpcionPerfil.REPORTES -> Rutas.Reportes
     OpcionPerfil.RECORDATORIO -> Rutas.Recordatorio
+    OpcionPerfil.TIPO_CAMBIO -> Rutas.TipoCambio
 }
 
 /**

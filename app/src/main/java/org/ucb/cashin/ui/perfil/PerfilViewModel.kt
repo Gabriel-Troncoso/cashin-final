@@ -48,7 +48,8 @@ class PerfilViewModel(
     /** Trae el perfil y sus números. Se llama cada vez que se abre la pestaña, así todo está al día. */
     fun cargar() {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = it.perfil == null, errorCarga = null, recordatorio = recordatorio.ajuste()) }
+            val ajuste = recordatorio.ajuste()
+            _uiState.update { it.copy(cargando = it.perfil == null, errorCarga = null, recordatorio = ajuste) }
             val estadisticas = async { perfilRepository.estadisticas() }
             perfilRepository.obtener()
                 .onSuccess { perfil ->

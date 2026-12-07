@@ -16,6 +16,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import org.ucb.cashin.MainActivity
 import org.ucb.cashin.R
+import org.ucb.cashin.recordatorio.domain.RecordatorioRepository
+import org.ucb.cashin.recordatorio.domain.ProgramadorRecordatorio
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.reglas.TipoAviso
 import org.ucb.cashin.reglas.debeAvisar
@@ -43,26 +45,18 @@ private const val TRABAJO = "recordatorio_diario"
  */
 class RecordatorioLocal(
     private val contexto: Context,
-    private val ajustes: AjustesRecordatorioDataSource,
-) {
+    private val ajustes: RecordatorioRepository,
+) : ProgramadorRecordatorio {
 
-    fun ajuste(): AjusteRecordatorio = ajustes.ajuste()
+    suspend fun ajuste(): AjusteRecordatorio = ajustes.leer().ajuste
 
-    /** Guarda y vuelve a programar (o cancela) el recordatorio. */
-    fun guardar(ajuste: AjusteRecordatorio) {
-        ajustes.guardarAjuste(ajuste)
-        programar()
-    }
-
-    val ultimaAnotacion: LocalDate? get() = ajustes.ultimaAnotacion
-
-    val racha: Int get() = ajustes.racha
+    suspend fun racha(): Int = ajustes.leer().racha
 
     /** Lo que se sabe del perfil (al abrir Inicio) o de una anotación recién guardada. */
-    fun conocer(ultimaAnotacion: LocalDate?, racha: Int) = ajustes.conocer(ultimaAnotacion, racha)
+    suspend fun conocer(ultimaAnotacion: LocalDate?, racha: Int) = ajustes.conocer(ultimaAnotacion, racha)
 
     /** Si el teléfono puede mostrar el aviso (en Android 13+ hace falta permiso). */
-    fun puedeNotificar(): Boolean {
+    override fun puedeNotificar(): Boolean {
         val permiso = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         return permiso && NotificationManagerCompat.from(contexto).areNotificationsEnabled()
@@ -72,7 +66,7 @@ class RecordatorioLocal(
      * Programa el próximo aviso según el ajuste guardado, o lo cancela si está apagado.
      * Reemplaza al que estaba programado, así nunca hay dos.
      */
-    fun programar() {
+    override suspend fun programar() {
         val trabajos = WorkManager.getInstance(contexto)
         val ahora = LocalDateTime.now()
         val cuando = proximoAviso(ahora, ajuste())
@@ -88,11 +82,12 @@ class RecordatorioLocal(
     }
 
     /** Muestra el aviso si hoy todavía no se anotó nada. Tocarlo abre la app. */
-    fun avisar() {
+    suspend fun avisar() {
         val hoy = Formato.hoy()
-        if (!debeAvisar(hoy, ultimaAnotacion, ajuste()) || !puedeNotificar()) return
+        val estado = ajustes.leer()
+        if (!debeAvisar(hoy, estado.ultimaAnotacion, estado.ajuste) || !puedeNotificar()) return
 
-        val mensaje = mensajeRecordatorio(hoy, ultimaAnotacion, racha)
+        val mensaje = mensajeRecordatorio(hoy, estado.ultimaAnotacion, estado.racha)
         val titulo = when (mensaje.tipo) {
             TipoAviso.RACHA_EN_RIESGO -> contexto.resources.getQuantityString(R.plurals.recordatorio_racha_titulo, mensaje.racha, mensaje.racha)
             TipoAviso.SIN_RACHA -> contexto.getString(R.string.recordatorio_sin_racha_titulo)

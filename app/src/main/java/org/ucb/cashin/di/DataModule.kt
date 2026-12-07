@@ -1,5 +1,22 @@
 package org.ucb.cashin.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import org.ucb.cashin.database.CashinDatabase
+import org.ucb.cashin.recordatorio.data.AjustesRecordatorioRoomDataSource
+import org.ucb.cashin.recordatorio.data.RecordatorioRepositoryImpl
+import org.ucb.cashin.recordatorio.domain.RecordatorioRepository
+import org.ucb.cashin.recordatorio.domain.ProgramadorRecordatorio
+import org.ucb.cashin.tipocambio.data.TipoCambioLocalDataSource
+import org.ucb.cashin.tipocambio.data.TipoCambioRemoteDataSource
+import org.ucb.cashin.tipocambio.data.TipoCambioRepositoryImpl
+import org.ucb.cashin.tipocambio.data.TipoCambioRoomDataSource
+import org.ucb.cashin.tipocambio.data.TipoCambioService
+import org.ucb.cashin.tipocambio.domain.TipoCambioRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -18,8 +35,6 @@ import org.ucb.cashin.data.RenovadorDesafios
 import org.ucb.cashin.data.ReporteRepository
 import org.ucb.cashin.data.ResumenRepository
 import org.ucb.cashin.data.firestore.FirestoreDataSource
-import org.ucb.cashin.notificaciones.AjustesRecordatorioDataSource
-import org.ucb.cashin.notificaciones.AjustesRecordatorioPreferencias
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.ui.inicio.NivelesVistos
 
@@ -47,10 +62,23 @@ val dataModule = module {
         RenovadorDesafios(get(), get(), get(), get(), get(), get(), get(), androidContext().resources)
     }
 
-    // Recordatorio diario. Los ajustes se guardan por ahora con SharedPreferences;
-    // para pasarlos a Room solo cambia esta línea.
-    single<AjustesRecordatorioDataSource> { AjustesRecordatorioPreferencias(androidContext()) }
     single { RecordatorioLocal(androidContext(), get()) }
 
     single { NivelesVistos() }
+
+    // --- recordatorio / tipocambio / room ---
+    single { CashinDatabase.abrir(androidContext()) }
+    single { AjustesRecordatorioRoomDataSource(get<CashinDatabase>().ajustes(), androidContext()) }
+    single<RecordatorioRepository> { RecordatorioRepositoryImpl(get()) }
+    single<ProgramadorRecordatorio> { get<RecordatorioLocal>() }
+    single {
+        HttpClient(OkHttp) {
+            expectSuccess = true
+            install(HttpTimeout) { requestTimeoutMillis = 8_000 }
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+    }
+    single<TipoCambioRemoteDataSource> { TipoCambioService(get()) }
+    single<TipoCambioLocalDataSource> { TipoCambioRoomDataSource(get<CashinDatabase>().tiposDeCambio()) }
+    single<TipoCambioRepository> { TipoCambioRepositoryImpl(get(), get()) }
 }

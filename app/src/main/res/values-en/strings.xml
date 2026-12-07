@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tipo_cambio">Exchange rate</string>
+    <string name="tipo_cambio_tasa">1 USD = %1$s BOB</string>
+    <string name="tipo_cambio_fecha">Last updated: %1$s</string>
+    <string name="tipo_cambio_cache">Showing the last saved exchange rate.</string>
+    <string name="tipo_cambio_error">The exchange rate could not be updated.</string>
+    <string name="tipo_cambio_cargando">Updating…</string>
+    <string name="tipo_cambio_actualizar">Refresh</string>
+    <string name="recordatorio_error_local">The reminder could not be loaded or saved. Try again.</string>
+    <string name="recordatorio_activar">Remind me to log</string>
+    <string name="recordatorio_titulo">Daily reminder</string>
+    <string name="recordatorio_activar_ayuda">Send a reminder if you have not logged anything that day.</string>
+    <string name="recordatorio_guardar">Save reminder</string>
+    <string name="recordatorio_cambiar_hora">Change time</string>
+    <string name="recordatorio_abrir_ajustes">Open settings</string>
+    <string name="recordatorio_guardado">Reminder saved</string>
+    <string name="recordatorio_hora">At what time?</string>
+    <string name="recordatorio_todos">Every day</string>
+    <string name="recordatorio_laborables">Mon–Fri</string>
+    <string name="recordatorio_sin_permiso">Allow notifications in your device settings to receive reminders.</string>
+    <string name="recordatorio_canal">Daily reminder</string>
+    <string name="recordatorio_canal_desc">A daily reminder if you have not logged anything yet.</string>
+    <plurals name="recordatorio_racha_titulo">
+        <item quantity="one">Keep your %1$d-day streak</item>
+        <item quantity="other">Keep your %1$d-day streak</item>
+    </plurals>
+    <string name="recordatorio_racha_texto">Log today\'s spending to keep your streak.</string>
+    <string name="recordatorio_sin_racha_titulo">Have you logged anything today?</string>
+    <string name="recordatorio_sin_racha_texto">Log your daily expenses and income to earn XP.</string>
+    <string name="perfil_recordatorio">Daily reminder</string>
+    <string name="perfil_recordatorio_activo">Every day at %1$s</string>
+    <string name="perfil_recordatorio_activo_laborables">Weekdays at %1$s</string>
+    <string name="perfil_recordatorio_apagado">Off</string>
+    <string name="nav_inicio">Home</string>
+    <string name="nav_historial">History</string>
+    <string name="nav_anotar">Log</string>
+    <string name="nav_metas">Goals</string>
+    <string name="nav_perfil">Profile</string>
+    <string name="login_titulo">Sign in</string>
+    <string name="login_subtitulo">Welcome back to Cashin</string>
+    <string name="login_boton">Sign in</string>
+    <string name="login_sin_cuenta">New to Cashin?</string>
+    <string name="login_crear_cuenta">Create an account</string>
+    <string name="anotar_guardar">Save</string>
+    <string name="anotar_guardar_cambios">Save changes</string>
+    <string name="validacion_monto">Enter an amount greater than zero</string>
+    <string name="campo_correo">Email</string>
+    <string name="campo_contrasena">Password</string>
+    <string name="validacion_correo">Enter a valid email address</string>
+    <string name="validacion_contrasena_vacia">Enter your password</string>
+    <string name="metas_vacio_titulo">You have no goals yet</string>
+    <string name="metas_vacio_mensaje">Create a savings goal and log what you save.</string>
+    <string name="metas_vacio_accion">Create my first goal</string>
+    <string name="inicio_gastos">Expenses</string>
+    <string name="inicio_ingresos">Income</string>
+    <string name="inicio_diferencia_corta">Difference</string>
+    <string name="inicio_este_mes">This month · %1$s</string>
+    <string name="inicio_saludo">Hello, %1$s!</string>
+    <string name="inicio_tu_meta">Your goal</string>
+    <string name="inicio_ver_meta">View my goal</string>
+    <string name="inicio_tu_reto">Your challenge</string>
+</resources>

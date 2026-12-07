@@ -1,6 +1,10 @@
 package org.ucb.cashin
 
 import android.app.Application
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -19,6 +23,6 @@ class CashinApp : Application() {
         }
         // Recordatorio diario: el canal de notificaciones y el próximo aviso (si está activo).
         crearCanalRecordatorio(this)
-        get<RecordatorioLocal>().programar()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch { get<RecordatorioLocal>().programar() }
     }
 }

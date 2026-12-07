@@ -70,7 +70,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /** Opciones del menú del Perfil. Cada una abre la pantalla de su módulo. */
-enum class OpcionPerfil { MIS_CATEGORIAS, PLANIFICADOS, DEUDAS, DESAFIOS, REPORTES, RECORDATORIO }
+enum class OpcionPerfil { MIS_CATEGORIAS, PLANIFICADOS, DEUDAS, DESAFIOS, REPORTES, RECORDATORIO, TIPO_CAMBIO }
 
 /**
  * Perfil con avatar, nombre, correo, nivel, racha y "Tus números". El lápiz abre
@@ -416,6 +416,7 @@ private fun OpcionPerfil.etiqueta(): Int = when (this) {
     OpcionPerfil.DESAFIOS -> R.string.perfil_desafios
     OpcionPerfil.REPORTES -> R.string.perfil_reportes
     OpcionPerfil.RECORDATORIO -> R.string.perfil_recordatorio
+    OpcionPerfil.TIPO_CAMBIO -> R.string.tipo_cambio
 }
 
 private fun OpcionPerfil.icono(): ImageVector = when (this) {
@@ -425,6 +426,7 @@ private fun OpcionPerfil.icono(): ImageVector = when (this) {
     OpcionPerfil.DESAFIOS -> Icons.Outlined.EmojiEvents
     OpcionPerfil.REPORTES -> Icons.Outlined.PieChart
     OpcionPerfil.RECORDATORIO -> Icons.Outlined.NotificationsNone
+    OpcionPerfil.TIPO_CAMBIO -> Icons.Outlined.NotificationsNone
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFCF7EA, heightDp = 1200)

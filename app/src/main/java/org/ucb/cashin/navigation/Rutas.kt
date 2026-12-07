@@ -59,6 +59,7 @@ object Rutas {
     @Serializable data object CambiarContrasena
     /** Recordatorio diario (se abre desde el menú del Perfil). */
     @Serializable data object Recordatorio
+    @Serializable data object TipoCambio
     /** Historial abierto directo en la pestaña Reportes (desde el menú del Perfil). */
     @Serializable data object Reportes
     /** La racha con su semana (se abre desde Inicio y Perfil). */

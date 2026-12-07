@@ -18,7 +18,8 @@ import org.ucb.cashin.ui.metas.NuevaMetaViewModel
 import org.ucb.cashin.ui.perfil.CambiarContrasenaViewModel
 import org.ucb.cashin.ui.perfil.EditarPerfilViewModel
 import org.ucb.cashin.ui.perfil.PerfilViewModel
-import org.ucb.cashin.ui.perfil.RecordatorioViewModel
+import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
+import org.ucb.cashin.tipocambio.presentation.TipoCambioViewModel
 import org.ucb.cashin.ui.planificados.NuevoPlanificadoViewModel
 import org.ucb.cashin.ui.planificados.PlanificadosViewModel
 import org.ucb.cashin.ui.racha.RachaViewModel
@@ -59,6 +60,8 @@ val presentationModule = module {
     viewModelOf(::PerfilViewModel)
     viewModelOf(::EditarPerfilViewModel)
     viewModelOf(::CambiarContrasenaViewModel)
+    // --- recordatorio / tipocambio / room ---
     viewModelOf(::RecordatorioViewModel)
+    viewModelOf(::TipoCambioViewModel)
     viewModelOf(::RachaViewModel)
 }

@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tipo_cambio">Tipo de cambio</string>
+    <string name="tipo_cambio_tasa">1 USD = %1$s Bs</string>
+    <string name="tipo_cambio_fecha">Última actualización: %1$s</string>
+    <string name="tipo_cambio_cache">Mostrando la última tasa guardada.</string>
+    <string name="tipo_cambio_error">No se pudo actualizar el tipo de cambio.</string>
+    <string name="tipo_cambio_cargando">Actualizando…</string>
+    <string name="tipo_cambio_actualizar">Actualizar</string>
+    <string name="recordatorio_error_local">No se pudo abrir o guardar el recordatorio. Vuelve a intentarlo.</string>
     <!-- REGLA: todo texto visible va aquí (español). Prefijo = pantalla o módulo. -->
     <string name="app_name">Cashin</string>
 

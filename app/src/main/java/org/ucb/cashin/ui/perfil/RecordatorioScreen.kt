@@ -52,7 +52,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.ucb.cashin.R
-import org.ucb.cashin.notificaciones.RecordatorioLocal
+import org.ucb.cashin.recordatorio.presentation.RecordatorioUiState
+import org.ucb.cashin.recordatorio.presentation.RecordatorioEvent
+import org.ucb.cashin.recordatorio.presentation.RecordatorioViewModel
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinTopBar
@@ -61,36 +63,6 @@ import org.ucb.cashin.ui.components.RecursoCashi
 import org.ucb.cashin.ui.components.VarianteBoton
 import org.ucb.cashin.ui.theme.CashinTheme
 import org.ucb.cashin.ui.theme.Espacio
-
-data class RecordatorioUiState(
-    val ajuste: AjusteRecordatorio = AjusteRecordatorio(),
-    /** El teléfono no deja notificar: se explica y se ofrece abrir los ajustes. */
-    val sinPermiso: Boolean = false,
-    val guardado: Boolean = false,
-)
-
-/** Recordatorio diario: se guarda en el teléfono y programa el aviso al guardar. */
-class RecordatorioViewModel(private val local: RecordatorioLocal) : ViewModel() {
-
-    private val _uiState = MutableStateFlow(
-        RecordatorioUiState(ajuste = local.ajuste(), sinPermiso = local.ajuste().activo && !local.puedeNotificar()),
-    )
-    val uiState: StateFlow<RecordatorioUiState> = _uiState.asStateFlow()
-
-    fun onActivo(activo: Boolean) = _uiState.update { it.copy(ajuste = it.ajuste.copy(activo = activo)) }
-
-    fun onHora(hora: Int, minuto: Int) = _uiState.update { it.copy(ajuste = it.ajuste.copy(hora = hora, minuto = minuto)) }
-
-    fun onSoloLaborables(solo: Boolean) = _uiState.update { it.copy(ajuste = it.ajuste.copy(soloLaborables = solo)) }
-
-    /** Respuesta del permiso de notificaciones (o al volver de los ajustes del teléfono). */
-    fun revisarPermiso() = _uiState.update { it.copy(sinPermiso = it.ajuste.activo && !local.puedeNotificar()) }
-
-    fun guardar() {
-        local.guardar(_uiState.value.ajuste)
-        _uiState.update { it.copy(guardado = true) }
-    }
-}
 
 /** "Recordarme anotar": encender, elegir la hora y los días. Pide permiso de notificaciones si hace falta. */
 @Composable
@@ -101,7 +73,7 @@ fun RecordatorioScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
-    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.revisarPermiso() }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.procesar(RecordatorioEvent.RevisarPermiso) }
 
     LaunchedEffect(estado.guardado) { if (estado.guardado) onGuardado() }
 
@@ -109,15 +81,15 @@ fun RecordatorioScreen(
         estado = estado,
         onAtras = onAtras,
         onActivo = { activo ->
-            viewModel.onActivo(activo)
+            viewModel.procesar(RecordatorioEvent.Activo(activo))
             if (activo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                viewModel.revisarPermiso()
+                viewModel.procesar(RecordatorioEvent.RevisarPermiso)
             }
         },
-        onHora = viewModel::onHora,
-        onSoloLaborables = viewModel::onSoloLaborables,
+        onHora = { hora, minuto -> viewModel.procesar(RecordatorioEvent.Hora(hora, minuto)) },
+        onSoloLaborables = { viewModel.procesar(RecordatorioEvent.Laborables(it)) },
         onAbrirAjustes = {
             contexto.startActivity(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -125,7 +97,7 @@ fun RecordatorioScreen(
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         },
-        onGuardar = viewModel::guardar,
+        onGuardar = { viewModel.procesar(RecordatorioEvent.Guardar) },
     )
 }
 
@@ -145,6 +117,13 @@ fun RecordatorioContenido(
 
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(titulo = stringResource(R.string.recordatorio_titulo), onAtras = onAtras)
+        if (estado.error) {
+            Text(
+                stringResource(R.string.recordatorio_error_local),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = Espacio.pantalla),
+            )
+        }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -168,6 +147,7 @@ fun RecordatorioContenido(
                     }
                     Switch(
                         checked = ajuste.activo,
+                        enabled = !estado.ocupado,
                         onCheckedChange = onActivo,
                         colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
                     )
@@ -224,6 +204,7 @@ fun RecordatorioContenido(
         CashinBoton(
             texto = stringResource(R.string.recordatorio_guardar),
             onClick = onGuardar,
+            habilitado = !estado.ocupado,
             modifier = Modifier.fillMaxWidth().padding(horizontal = Espacio.pantalla, vertical = Espacio.m),
         )
     }

@@ -1,5 +1,17 @@
 # Cashin
 
+## Android Dev
+
+- **Perfil → Tipo de cambio** consulta USD/BOB con Ktor. Presenta la fecha publicada por el proveedor y muestra un aviso al recurrir a la última tasa guardada en Room.
+- **Perfil → Recordatorio diario** guarda los ajustes en Room y programa el aviso con WorkManager. Al abrir la versión nueva se importan los ajustes locales anteriores si existen.
+- Para ejecutar las pruebas en Windows, usa `gradlew.bat :app:testDevDebugUnitTest`. Con un dispositivo conectado, usa `gradlew.bat :app:connectedDevDebugAndroidTest`.
+
+### Traducciones
+
+El idioma base está en `app/src/main/res/values/strings.xml`. El recurso `values-en/strings.xml` incluye traducciones iniciales para el tipo de cambio, recordatorio, navegación y pantallas principales.
+
+Para sincronizar Loco, importa el XML base al proyecto del equipo y configura una clave de exportación en `~/.gradle/gradle.properties` como `LOCO_API_KEY`. Ejecuta `gradlew.bat :app:downloadLocaliseTranslations`. La tarea comprueba que el ZIP tenga español e inglés antes de escribir los archivos.
+
 Libreta digital de finanzas personales para Android. Puedes anotar gastos, ingresos, pagos esperados, metas de ahorro y deudas, y participar en desafíos semanales y mensuales. Cashi celebra tus rachas y logros.
 
 > **Cashin no maneja dinero.** Solo guarda anotaciones: no hay saldos, cuentas ni transferencias.

@@ -202,7 +202,7 @@ class AnotarViewModel(
             resultado
                 .onSuccess { _ ->
                     val recompensa = if (anterior == null) recompensaDeEstaAnotacion(perfilAntes, estado.tipo) else null
-                    if (anterior == null) recordatorio?.let { it.conocer(Formato.hoy(), recompensa?.racha ?: it.racha) }
+                    if (anterior == null) recordatorio?.let { it.conocer(Formato.hoy(), recompensa?.racha ?: it.racha()) }
                     _uiState.update { it.copy(cargando = false, guardado = true, recompensa = recompensa) }
                 }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }
