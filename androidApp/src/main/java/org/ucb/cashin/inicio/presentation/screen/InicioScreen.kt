@@ -1,7 +1,9 @@
 package org.ucb.cashin.inicio.presentation.screen
 
 import org.ucb.cashin.inicio.presentation.viewmodel.InicioViewModel
-import org.ucb.cashin.inicio.presentation.viewmodel.InicioUiState
+import org.ucb.cashin.inicio.presentation.state.InicioEffect
+import org.ucb.cashin.inicio.presentation.state.InicioEvent
+import org.ucb.cashin.inicio.presentation.state.InicioUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -99,29 +101,27 @@ fun InicioScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra a Inicio (por ejemplo, después de anotar).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(InicioEvent.Cargar) }
 
-    InicioContenido(
-        estado = estado,
-        onReintentar = viewModel::cargar,
-        onMetaClick = onMetaClick,
-        onNuevaMeta = onNuevaMeta,
-        onAbrirDesafios = {
-            viewModel.avisoNuevosVisto()
-            onAbrirDesafios()
-        },
-        onAbrirRacha = onAbrirRacha,
-    )
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is InicioEffect.NavegarAMeta -> onMetaClick(efecto.metaId)
+                InicioEffect.NavegarANuevaMeta -> onNuevaMeta()
+                InicioEffect.NavegarADesafios -> onAbrirDesafios()
+                InicioEffect.NavegarARacha -> onAbrirRacha()
+            }
+        }
+    }
+
+    InicioContenido(estado = estado, onEvent = viewModel::emitEvent)
 
     // Si al abrir Inicio se cerró un desafío, se muestra la animación (cumplido o fallido).
     estado.resultadosDesafios.firstOrNull()?.let { desafio ->
         ResultadoDesafioDialogo(
             desafio = desafio,
-            onCerrar = viewModel::resultadoVisto,
-            onOtroReto = {
-                viewModel.resultadoVisto()
-                onAbrirDesafios()
-            },
+            onCerrar = { viewModel.emitEvent(InicioEvent.ResultadoVisto) },
+            onOtroReto = { viewModel.emitEvent(InicioEvent.OtroReto) },
         )
     }
 }
@@ -130,12 +130,14 @@ fun InicioScreen(
 @Composable
 fun InicioContenido(
     estado: InicioUiState,
-    onReintentar: () -> Unit,
-    onMetaClick: (metaId: String) -> Unit,
-    onNuevaMeta: () -> Unit,
-    onAbrirDesafios: () -> Unit,
-    onAbrirRacha: () -> Unit = {},
+    onEvent: (InicioEvent) -> Unit,
 ) {
+    val onReintentar = { onEvent(InicioEvent.Cargar) }
+    val onMetaClick = { metaId: String -> onEvent(InicioEvent.AbrirMeta(metaId)) }
+    val onNuevaMeta = { onEvent(InicioEvent.NuevaMeta) }
+    val onAbrirDesafios = { onEvent(InicioEvent.AbrirDesafios) }
+    val onAbrirRacha = { onEvent(InicioEvent.AbrirRacha) }
+
     when {
         estado.cargando -> EstadoCargando()
 
@@ -515,9 +517,6 @@ private fun InicioPreview() = CashinTheme {
             hayDesafiosNuevos = true,
             cargando = false,
         ),
-        onReintentar = {},
-        onMetaClick = {},
-        onNuevaMeta = {},
-        onAbrirDesafios = {},
+        onEvent = {},
     )
 }

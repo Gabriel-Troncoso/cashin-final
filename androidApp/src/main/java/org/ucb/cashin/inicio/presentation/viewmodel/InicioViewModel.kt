@@ -1,68 +1,33 @@
 package org.ucb.cashin.inicio.presentation.viewmodel
 
-import org.ucb.cashin.inicio.presentation.state.NivelesVistos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.configuracion.domain.usecase.ConfiguracionUseCases
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import org.ucb.cashin.desafios.domain.usecase.DesafioUseCases
-import org.ucb.cashin.metas.domain.usecase.MetaUseCases
-import org.ucb.cashin.perfil.domain.usecase.PerfilUseCases
 import org.ucb.cashin.desafios.domain.usecase.RenovadorDesafios
 import org.ucb.cashin.inicio.domain.usecase.ResumenUseCases
-import org.ucb.cashin.recordatorio.domain.usecase.ActividadRecordatorioUseCases
-import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.inicio.presentation.state.InicioEffect
+import org.ucb.cashin.inicio.presentation.state.InicioEvent
+import org.ucb.cashin.inicio.presentation.state.InicioUiState
+import org.ucb.cashin.inicio.presentation.state.NivelesVistos
+import org.ucb.cashin.metas.domain.usecase.MetaUseCases
 import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.model.ProgresoDesafio
-import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.perfil.domain.usecase.PerfilUseCases
+import org.ucb.cashin.recordatorio.domain.usecase.ActividadRecordatorioUseCases
 import org.ucb.cashin.reglas.elegirMetaPrincipal
-import org.ucb.cashin.core.util.Formato
 import java.math.BigDecimal
 import java.math.RoundingMode
-
-/** Todo lo que la pantalla de Inicio necesita para dibujarse. */
-data class InicioUiState(
-    val nombre: String = "",
-    val mensajeCashi: String? = null,
-    val totalGastos: BigDecimal = BigDecimal.ZERO,
-    val totalIngresos: BigDecimal = BigDecimal.ZERO,
-    val racha: Int = 0,
-    val anotoHoy: Boolean = false,
-    val nivel: Int = 1,
-    val xp: Int = 0,
-    /** La meta que se muestra en Inicio; null si no tiene ninguna activa. */
-    val metaPrincipal: AvanceMeta? = null,
-    /** Si se pudieron leer las metas: sin esto no se invita a crear la primera por error. */
-    val metasDisponibles: Boolean = false,
-    /** Ya completó alguna: entonces no es su "primera meta". */
-    val tieneMetasCompletadas: Boolean = false,
-    /** El reto que se muestra: el que va más cerca de pasarse o, si ninguno tiene límite, el primero. */
-    val retoPrincipal: Desafio? = null,
-    val progresoDesafios: Map<String, ProgresoDesafio> = emptyMap(),
-    /** Desafíos que la evaluación cerró (cumplidos o fallidos) y todavía no se mostraron (animación). */
-    val resultadosDesafios: List<Desafio> = emptyList(),
-    /** Acaban de llegar los desafíos de la semana o del mes. */
-    val hayDesafiosNuevos: Boolean = false,
-    /** Nivel al que se acaba de subir (celebración); null si no subió. */
-    val subioANivel: Int? = null,
-    /** XP ganados desde la última vez que se vio Inicio, para la celebración. */
-    val xpGanado: Int? = null,
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-) {
-    /** Ingresos menos gastos del mes. Es solo una diferencia de anotaciones, no un saldo. */
-    val diferencia: BigDecimal get() = totalIngresos - totalGastos
-
-    /** Hoy todavía no anotó y tiene una racha que puede perder. */
-    val rachaEnRiesgo: Boolean get() = !anotoHoy && racha > 0
-}
 
 /**
  * Totales registrados del mes. Asigna y evalúa desafíos al abrir.
@@ -84,13 +49,38 @@ class InicioViewModel(
     private val _uiState = MutableStateFlow(InicioUiState())
     val uiState: StateFlow<InicioUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<InicioEffect>()
+    val effect: SharedFlow<InicioEffect> = _effect.asSharedFlow()
+
     private var yaSeMostro = false
+
+    fun emitEvent(evento: InicioEvent) {
+        when (evento) {
+            InicioEvent.Cargar -> cargar()
+            is InicioEvent.AbrirMeta -> emitEffect(InicioEffect.NavegarAMeta(evento.metaId))
+            InicioEvent.NuevaMeta -> emitEffect(InicioEffect.NavegarANuevaMeta)
+            InicioEvent.AbrirDesafios -> {
+                _uiState.update { it.copy(hayDesafiosNuevos = false) }
+                emitEffect(InicioEffect.NavegarADesafios)
+            }
+            InicioEvent.AbrirRacha -> emitEffect(InicioEffect.NavegarARacha)
+            InicioEvent.ResultadoVisto -> resultadoVisto()
+            InicioEvent.OtroReto -> {
+                resultadoVisto()
+                emitEffect(InicioEffect.NavegarADesafios)
+            }
+        }
+    }
+
+    private fun emitEffect(efecto: InicioEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
 
     /**
      * Carga todo el resumen. Se llama cada vez que se abre Inicio, así refleja
      * lo último que se anotó, editó o eliminó. Si ya hay datos, se actualizan sin parpadear.
      */
-    fun cargar() {
+    private fun cargar() {
         viewModelScope.launch {
             val mensaje = configuracionRepository?.mensajeInicio()
             _uiState.update { it.copy(mensajeCashi = mensaje) }
@@ -167,10 +157,7 @@ class InicioViewModel(
     }
 
     /** La animación del primer desafío cerrado ya se vio: pasa al siguiente (si hay). */
-    fun resultadoVisto() = _uiState.update { it.copy(resultadosDesafios = it.resultadosDesafios.drop(1)) }
-
-    /** El aviso de desafíos nuevos ya se vio (se abrió Desafíos). */
-    fun avisoNuevosVisto() = _uiState.update { it.copy(hayDesafiosNuevos = false) }
+    private fun resultadoVisto() = _uiState.update { it.copy(resultadosDesafios = it.resultadosDesafios.drop(1)) }
 
     private fun mostrarError(e: Throwable) =
         _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) }
