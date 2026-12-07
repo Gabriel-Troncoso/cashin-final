@@ -18,6 +18,10 @@ Libreta digital de finanzas personales para Android. Puedes anotar gastos, ingre
 
 Proyecto final de Programación Móvil.
 
+## Diseño
+
+Prototipo de las pantallas en Figma: [Cashin · Mockups](https://www.figma.com/proto/syDZtlctR6ON4SeF4QlCeR/html.to.design-%E2%80%94-by-%E2%80%B9div%E2%80%BARIOTS-%E2%80%94-Import-websites-to-Figma-designs--web-html-css---Comunidad-?node-id=0-1&t=EPwqtVIyU9rB0hPA-1)
+
 ---
 ## Stack
 
