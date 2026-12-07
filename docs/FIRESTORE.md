@@ -29,9 +29,7 @@ En compilaciones debug se permite consultar al abrir Inicio para facilitar la de
 
 ## Mostrar pruebas unitarias
 
-Desde la raíz de `cashin-final`, Node.js 18 o superior permite ejecutar `npm test` sin instalar paquetes. El comando inicia Gradle, colorea cada resultado y devuelve un código de error si falla Gradle o alguna prueba. El resumen aprobado requiere que se haya ejecutado al menos una prueba.
-
-También puedes ejecutar Gradle directamente:
+Desde Android Studio (clic derecho en `app/src/test` → **Run Tests**) o con Gradle desde la raíz del proyecto:
 
 ```sh
 sh gradlew :app:testDevDebugUnitTest --rerun-tasks --console=plain
