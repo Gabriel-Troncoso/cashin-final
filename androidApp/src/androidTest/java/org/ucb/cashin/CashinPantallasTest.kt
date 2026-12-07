@@ -61,7 +61,7 @@ class CashinPantallasTest {
         compose.setContent {
             CashinTheme {
                 LoginContenido(LoginUiState(correo = "invalido", errorCorreo = R.string.validacion_correo),
-                    remember { SnackbarHostState() }, {}, {}, {}, {})
+                    remember { SnackbarHostState() }, {})
             }
         }
         compose.onNodeWithText(contexto.getString(R.string.validacion_correo)).assertIsDisplayed()

@@ -4,6 +4,8 @@ import org.ucb.cashin.auth.presentation.composable.AuthLayout
 import org.ucb.cashin.auth.presentation.viewmodel.LoginViewModel
 import org.ucb.cashin.auth.presentation.state.LoginUiState
 import org.ucb.cashin.auth.presentation.state.LoginEvent
+import org.ucb.cashin.auth.presentation.state.LoginEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -35,14 +37,20 @@ fun LoginScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                LoginEffect.NavegarACrearCuenta -> onCrearCuenta()
+                LoginEffect.NavegarAtras -> onAtras?.invoke()
+            }
+        }
+    }
+
     LoginContenido(
         estado = estado,
         snackbar = snackbar,
-        onCorreoCambio = { viewModel.emitEvent(LoginEvent.CambiarCorreo(it)) },
-        onContrasenaCambio = { viewModel.emitEvent(LoginEvent.CambiarContrasena(it)) },
-        onIngresar = { viewModel.emitEvent(LoginEvent.Ingresar) },
-        onCrearCuenta = onCrearCuenta,
-        onAtras = onAtras,
+        onEvent = viewModel::emitEvent,
+        mostrarAtras = onAtras != null,
     )
 }
 
@@ -51,24 +59,22 @@ fun LoginScreen(
 fun LoginContenido(
     estado: LoginUiState,
     snackbar: SnackbarHostState,
-    onCorreoCambio: (String) -> Unit,
-    onContrasenaCambio: (String) -> Unit,
-    onIngresar: () -> Unit,
-    onCrearCuenta: () -> Unit,
-    onAtras: (() -> Unit)? = null,
+    onEvent: (LoginEvent) -> Unit,
+    mostrarAtras: Boolean = false,
 ) {
+    val onIngresar = { onEvent(LoginEvent.Ingresar) }
     AuthLayout(
         titulo = stringResource(R.string.login_titulo),
         subtitulo = stringResource(R.string.login_subtitulo),
         snackbar = snackbar,
         error = estado.error,
-        onAtras = onAtras,
+        onAtras = if (mostrarAtras) { { onEvent(LoginEvent.Volver) } } else null,
         recursoCashi = RecursoCashi.INICIO_SESION,
     ) {
         CashinCampoTexto(
             etiqueta = stringResource(R.string.campo_correo),
             valor = estado.correo,
-            onValorCambio = onCorreoCambio,
+            onValorCambio = { onEvent(LoginEvent.CambiarCorreo(it)) },
             error = estado.errorCorreo?.let { stringResource(it) },
             tipoTeclado = KeyboardType.Email,
             habilitado = !estado.cargando,
@@ -76,7 +82,7 @@ fun LoginContenido(
         CashinCampoTexto(
             etiqueta = stringResource(R.string.campo_contrasena),
             valor = estado.contrasena,
-            onValorCambio = onContrasenaCambio,
+            onValorCambio = { onEvent(LoginEvent.CambiarContrasena(it)) },
             error = estado.errorContrasena?.let { stringResource(it) },
             esContrasena = true,
             accionIme = ImeAction.Done,
@@ -96,7 +102,7 @@ fun LoginContenido(
             )
             CashinBoton(
                 texto = stringResource(R.string.login_crear_cuenta),
-                onClick = onCrearCuenta,
+                onClick = { onEvent(LoginEvent.IrACrearCuenta) },
                 variante = VarianteBoton.TEXTO,
             )
         }
@@ -109,7 +115,6 @@ private fun LoginPreview() = CashinTheme {
     LoginContenido(
         estado = LoginUiState(correo = "ana@correo.com"),
         snackbar = remember { SnackbarHostState() },
-        onCorreoCambio = {}, onContrasenaCambio = {}, onIngresar = {},
-        onCrearCuenta = {},
+        onEvent = {},
     )
 }

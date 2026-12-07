@@ -2,10 +2,13 @@ package org.ucb.cashin.auth.presentation.screen
 
 import org.ucb.cashin.auth.presentation.composable.AuthLayout
 import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaViewModel
-import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaUiState
+import org.ucb.cashin.auth.presentation.state.CrearCuentaEffect
+import org.ucb.cashin.auth.presentation.state.CrearCuentaEvent
+import org.ucb.cashin.auth.presentation.state.CrearCuentaUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -29,35 +32,32 @@ fun CrearCuentaScreen(
     viewModel: CrearCuentaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    CrearCuentaContenido(
-        estado = estado,
-        onNombreCambio = viewModel::onNombreCambio,
-        onCorreoCambio = viewModel::onCorreoCambio,
-        onContrasenaCambio = viewModel::onContrasenaCambio,
-        onConfirmarCambio = viewModel::onConfirmarCambio,
-        onCrear = viewModel::crearCuenta,
-        onIrALogin = onIrALogin,
-        onAtras = onAtras,
-    )
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                CrearCuentaEffect.NavegarALogin -> onIrALogin()
+                CrearCuentaEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
+
+    CrearCuentaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 @Composable
 fun CrearCuentaContenido(
     estado: CrearCuentaUiState,
-    onNombreCambio: (String) -> Unit,
-    onCorreoCambio: (String) -> Unit,
-    onContrasenaCambio: (String) -> Unit,
-    onConfirmarCambio: (String) -> Unit,
-    onCrear: () -> Unit,
-    onIrALogin: () -> Unit,
-    onAtras: () -> Unit,
+    onEvent: (CrearCuentaEvent) -> Unit,
 ) {
+    val onCrear = { onEvent(CrearCuentaEvent.Crear) }
+    val onIrALogin = { onEvent(CrearCuentaEvent.IrALogin) }
     AuthLayout(
         titulo = stringResource(R.string.registro_titulo),
         subtitulo = stringResource(R.string.registro_subtitulo),
         snackbar = remember { SnackbarHostState() },
         error = estado.error,
-        onAtras = onAtras,
+        onAtras = { onEvent(CrearCuentaEvent.Volver) },
         recursoCashi = RecursoCashi.CREAR_CUENTA,
     ) {
         // Cuenta creada pero falta confirmar el correo: se reemplaza el formulario.
@@ -72,7 +72,7 @@ fun CrearCuentaContenido(
             CashinCampoTexto(
                 etiqueta = stringResource(R.string.campo_nombre),
                 valor = estado.nombre,
-                onValorCambio = onNombreCambio,
+                onValorCambio = { onEvent(CrearCuentaEvent.CambiarNombre(it)) },
                 error = estado.errorNombre?.let { stringResource(it) },
                 capitalizar = true,
                 habilitado = !estado.cargando,
@@ -80,7 +80,7 @@ fun CrearCuentaContenido(
             CashinCampoTexto(
                 etiqueta = stringResource(R.string.campo_correo),
                 valor = estado.correo,
-                onValorCambio = onCorreoCambio,
+                onValorCambio = { onEvent(CrearCuentaEvent.CambiarCorreo(it)) },
                 error = estado.errorCorreo?.let { stringResource(it) },
                 tipoTeclado = KeyboardType.Email,
                 habilitado = !estado.cargando,
@@ -88,7 +88,7 @@ fun CrearCuentaContenido(
             CashinCampoTexto(
                 etiqueta = stringResource(R.string.campo_contrasena),
                 valor = estado.contrasena,
-                onValorCambio = onContrasenaCambio,
+                onValorCambio = { onEvent(CrearCuentaEvent.CambiarContrasena(it)) },
                 error = estado.errorContrasena?.let { stringResource(it) },
                 esContrasena = true,
                 habilitado = !estado.cargando,
@@ -96,7 +96,7 @@ fun CrearCuentaContenido(
             CashinCampoTexto(
                 etiqueta = stringResource(R.string.campo_confirmar_contrasena),
                 valor = estado.confirmar,
-                onValorCambio = onConfirmarCambio,
+                onValorCambio = { onEvent(CrearCuentaEvent.CambiarConfirmar(it)) },
                 error = estado.errorConfirmar?.let { stringResource(it) },
                 esContrasena = true,
                 accionIme = ImeAction.Done,
@@ -118,7 +118,6 @@ fun CrearCuentaContenido(
 private fun CrearCuentaPreview() = CashinTheme {
     CrearCuentaContenido(
         estado = CrearCuentaUiState(nombre = "Ana", errorContrasena = R.string.validacion_contrasena),
-        onNombreCambio = {}, onCorreoCambio = {}, onContrasenaCambio = {},
-        onConfirmarCambio = {}, onCrear = {}, onIrALogin = {}, onAtras = {},
+        onEvent = {},
     )
 }

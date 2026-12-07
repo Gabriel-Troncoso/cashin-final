@@ -1,34 +1,23 @@
 package org.ucb.cashin.auth.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.auth.domain.usecase.RegistrarUseCase
 import org.ucb.cashin.auth.domain.model.ResultadoRegistro
-import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.auth.domain.usecase.RegistrarUseCase
+import org.ucb.cashin.auth.presentation.state.CrearCuentaEffect
+import org.ucb.cashin.auth.presentation.state.CrearCuentaEvent
+import org.ucb.cashin.auth.presentation.state.CrearCuentaUiState
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.core.util.Validaciones
-
-data class CrearCuentaUiState(
-    val nombre: String = "",
-    val correo: String = "",
-    val contrasena: String = "",
-    val confirmar: String = "",
-    @StringRes val errorNombre: Int? = null,
-    @StringRes val errorCorreo: Int? = null,
-    @StringRes val errorContrasena: Int? = null,
-    @StringRes val errorConfirmar: Int? = null,
-    val error: ErrorApp? = null,
-    val cargando: Boolean = false,
-    /** Distinto de null cuando Firebase envió el correo de verificación a esa dirección. */
-    val correoConfirmacion: String? = null,
-)
 
 /** Crear cuenta con nombre, correo y contraseña (el perfil se crea al entrar por primera vez). */
 class CrearCuentaViewModel(private val registrar: RegistrarUseCase) : ViewModel() {
@@ -36,13 +25,32 @@ class CrearCuentaViewModel(private val registrar: RegistrarUseCase) : ViewModel(
     private val _uiState = MutableStateFlow(CrearCuentaUiState())
     val uiState: StateFlow<CrearCuentaUiState> = _uiState.asStateFlow()
 
-    fun onNombreCambio(v: String) = _uiState.update { it.copy(nombre = v, errorNombre = null, error = null) }
-    fun onCorreoCambio(v: String) = _uiState.update { it.copy(correo = v, errorCorreo = null, error = null) }
-    fun onContrasenaCambio(v: String) = _uiState.update { it.copy(contrasena = v, errorContrasena = null, error = null) }
-    fun onConfirmarCambio(v: String) = _uiState.update { it.copy(confirmar = v, errorConfirmar = null, error = null) }
+    private val _effect = MutableSharedFlow<CrearCuentaEffect>()
+    val effect: SharedFlow<CrearCuentaEffect> = _effect.asSharedFlow()
 
-    fun crearCuenta() {
+    fun emitEvent(evento: CrearCuentaEvent) {
+        when (evento) {
+            is CrearCuentaEvent.CambiarNombre ->
+                _uiState.update { it.copy(nombre = evento.valor, errorNombre = null, error = null) }
+            is CrearCuentaEvent.CambiarCorreo ->
+                _uiState.update { it.copy(correo = evento.valor, errorCorreo = null, error = null) }
+            is CrearCuentaEvent.CambiarContrasena ->
+                _uiState.update { it.copy(contrasena = evento.valor, errorContrasena = null, error = null) }
+            is CrearCuentaEvent.CambiarConfirmar ->
+                _uiState.update { it.copy(confirmar = evento.valor, errorConfirmar = null, error = null) }
+            CrearCuentaEvent.Crear -> crearCuenta()
+            CrearCuentaEvent.IrALogin -> emitEffect(CrearCuentaEffect.NavegarALogin)
+            CrearCuentaEvent.Volver -> emitEffect(CrearCuentaEffect.NavegarAtras)
+        }
+    }
+
+    private fun emitEffect(efecto: CrearCuentaEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
+    private fun crearCuenta() {
         val s = _uiState.value
+        if (s.cargando) return
         val errores = s.copy(
             errorNombre = if (Validaciones.nombreValido(s.nombre)) null else R.string.validacion_nombre,
             errorCorreo = if (Validaciones.correoValido(s.correo)) null else R.string.validacion_correo,

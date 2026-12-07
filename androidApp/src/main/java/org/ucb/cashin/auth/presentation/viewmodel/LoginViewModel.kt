@@ -1,21 +1,23 @@
 package org.ucb.cashin.auth.presentation.viewmodel
 
-import org.ucb.cashin.auth.presentation.state.LoginEvent
-import org.ucb.cashin.auth.presentation.state.LoginUiState
-import org.ucb.cashin.auth.presentation.state.reducirLogin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.auth.domain.usecase.IngresarUseCase
-import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.auth.presentation.state.LoginEffect
+import org.ucb.cashin.auth.presentation.state.LoginEvent
+import org.ucb.cashin.auth.presentation.state.LoginUiState
+import org.ucb.cashin.auth.presentation.state.reducirLogin
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.core.util.Validaciones
-
 
 /** Ingresar con correo y contraseña. Al ingresar, CashinRaiz cambia sola a la app principal. */
 class LoginViewModel(private val ingresarUsuario: IngresarUseCase) : ViewModel() {
@@ -23,11 +25,20 @@ class LoginViewModel(private val ingresarUsuario: IngresarUseCase) : ViewModel()
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    internal fun emitEvent(intencion: LoginEvent) {
-        when (intencion) {
+    private val _effect = MutableSharedFlow<LoginEffect>()
+    val effect: SharedFlow<LoginEffect> = _effect.asSharedFlow()
+
+    fun emitEvent(evento: LoginEvent) {
+        when (evento) {
             LoginEvent.Ingresar -> ingresar()
-            else -> _uiState.update { reducirLogin(it, intencion) }
+            LoginEvent.IrACrearCuenta -> emitEffect(LoginEffect.NavegarACrearCuenta)
+            LoginEvent.Volver -> emitEffect(LoginEffect.NavegarAtras)
+            is LoginEvent.CambiarCorreo, is LoginEvent.CambiarContrasena -> _uiState.update { reducirLogin(it, evento) }
         }
+    }
+
+    private fun emitEffect(efecto: LoginEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
     }
 
     private fun ingresar() {
