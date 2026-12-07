@@ -1,7 +1,9 @@
 package org.ucb.cashin.registros.presentation.screen
 
 import org.ucb.cashin.registros.presentation.viewmodel.AnotarViewModel
-import org.ucb.cashin.registros.presentation.viewmodel.AnotarUiState
+import org.ucb.cashin.registros.presentation.state.AnotarEffect
+import org.ucb.cashin.registros.presentation.state.AnotarEvent
+import org.ucb.cashin.registros.presentation.state.AnotarUiState
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import androidx.annotation.StringRes
@@ -85,49 +87,42 @@ fun AnotarScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Cuando se guarda: limpia el formulario y avisa a quien abrió la pantalla.
-    LaunchedEffect(estado.guardado) {
-        if (estado.guardado) {
-            val recompensa = estado.recompensa
-            viewModel.limpiarFormulario()
-            onGuardado(recompensa)
+    // Al guardar, el ViewModel ya dejó el formulario vacío; aquí solo se avisa a quien abrió la pantalla.
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is AnotarEffect.Guardado -> onGuardado(efecto.recompensa)
+                AnotarEffect.Eliminado -> onEliminado()
+                AnotarEffect.NavegarAtras -> onAtras?.invoke()
+            }
         }
-    }
-
-    LaunchedEffect(estado.eliminado) {
-        if (estado.eliminado) onEliminado()
     }
 
     AnotarContenido(
         estado = estado,
-        onTipoCambio = viewModel::onTipoCambio,
-        onMontoCambio = viewModel::onMontoCambio,
-        onCategoriaElegida = viewModel::onCategoriaElegida,
-        onMedioPagoCambio = viewModel::onMedioPagoCambio,
-        onNotaCambio = viewModel::onNotaCambio,
-        onGuardar = viewModel::guardar,
-        onEliminar = viewModel::eliminar,
-        onReintentarCategorias = viewModel::cargarCategorias,
-        onReintentarRegistro = viewModel::cargarRegistro,
-        onAtras = onAtras,
+        onEvent = viewModel::emitEvent,
+        mostrarAtras = onAtras != null,
     )
 }
 
-/** Solo dibuja el formulario. Se puede previsualizar sin Firebase. */
+/** Solo dibuja el formulario. Se puede previsualizar sin Firebase. Toda acción sale como [AnotarEvent]. */
 @Composable
 fun AnotarContenido(
     estado: AnotarUiState,
-    onTipoCambio: (TipoRegistro) -> Unit,
-    onMontoCambio: (String) -> Unit,
-    onCategoriaElegida: (Categoria) -> Unit,
-    onMedioPagoCambio: (MedioPago) -> Unit,
-    onNotaCambio: (String) -> Unit,
-    onGuardar: () -> Unit,
-    onEliminar: () -> Unit,
-    onReintentarCategorias: () -> Unit,
-    onReintentarRegistro: () -> Unit,
-    onAtras: (() -> Unit)?,
+    onEvent: (AnotarEvent) -> Unit,
+    mostrarAtras: Boolean = false,
 ) {
+    val onTipoCambio = { tipo: TipoRegistro -> onEvent(AnotarEvent.CambiarTipo(tipo)) }
+    val onMontoCambio = { valor: String -> onEvent(AnotarEvent.CambiarMonto(valor)) }
+    val onCategoriaElegida = { categoria: Categoria -> onEvent(AnotarEvent.ElegirCategoria(categoria)) }
+    val onMedioPagoCambio = { medio: MedioPago -> onEvent(AnotarEvent.CambiarMedioPago(medio)) }
+    val onNotaCambio = { valor: String -> onEvent(AnotarEvent.CambiarNota(valor)) }
+    val onGuardar = { onEvent(AnotarEvent.Guardar) }
+    val onEliminar = { onEvent(AnotarEvent.Eliminar) }
+    val onReintentarCategorias = { onEvent(AnotarEvent.ReintentarCategorias) }
+    val onReintentarRegistro = { onEvent(AnotarEvent.ReintentarRegistro) }
+    val onAtras: (() -> Unit)? = if (mostrarAtras) { { onEvent(AnotarEvent.Volver) } } else null
+
     val foco = LocalFocusManager.current
     var confirmarEliminar by rememberSaveable { mutableStateOf(false) }
     val ocupado = estado.cargando || estado.eliminando
@@ -449,9 +444,7 @@ private fun AnotarConErroresPreview() = CashinTheme {
             errorCategoria = R.string.validacion_categoria,
             errorMedioPago = R.string.validacion_medio_pago,
         ),
-        onTipoCambio = {}, onMontoCambio = {}, onCategoriaElegida = {}, onMedioPagoCambio = {},
-        onNotaCambio = {}, onGuardar = {}, onEliminar = {}, onReintentarCategorias = {},
-        onReintentarRegistro = {}, onAtras = null,
+        onEvent = {},
     )
 }
 
@@ -468,8 +461,7 @@ private fun EditarPreview() = CashinTheme {
             nota = "Almuerzo",
             cargandoCategorias = false,
         ),
-        onTipoCambio = {}, onMontoCambio = {}, onCategoriaElegida = {}, onMedioPagoCambio = {},
-        onNotaCambio = {}, onGuardar = {}, onEliminar = {}, onReintentarCategorias = {},
-        onReintentarRegistro = {}, onAtras = {},
+        onEvent = {},
+        mostrarAtras = true,
     )
 }

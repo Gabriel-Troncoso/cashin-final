@@ -1,13 +1,15 @@
 package org.ucb.cashin.registros.presentation.screen
 
 import org.ucb.cashin.registros.presentation.viewmodel.HistorialViewModel
-import org.ucb.cashin.registros.presentation.viewmodel.HistorialUiState
-import org.ucb.cashin.registros.presentation.viewmodel.RangoFechas
-import org.ucb.cashin.registros.presentation.viewmodel.FiltroPeriodo
-import org.ucb.cashin.registros.presentation.viewmodel.FiltroTipo
-import org.ucb.cashin.registros.presentation.viewmodel.ResumenFiltro
-import org.ucb.cashin.registros.presentation.viewmodel.DiaHistorial
-import org.ucb.cashin.registros.presentation.viewmodel.RegistroConCategoria
+import org.ucb.cashin.registros.presentation.state.HistorialEffect
+import org.ucb.cashin.registros.presentation.state.HistorialEvent
+import org.ucb.cashin.registros.presentation.state.HistorialUiState
+import org.ucb.cashin.registros.presentation.state.RangoFechas
+import org.ucb.cashin.registros.presentation.state.FiltroPeriodo
+import org.ucb.cashin.registros.presentation.state.FiltroTipo
+import org.ucb.cashin.registros.presentation.state.ResumenFiltro
+import org.ucb.cashin.registros.presentation.state.DiaHistorial
+import org.ucb.cashin.registros.presentation.state.RegistroConCategoria
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -114,10 +116,22 @@ fun HistorialScreen(
     }
 
     // Se recarga cada vez que se entra a la pantalla (después de anotar, editar o eliminar).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(HistorialEvent.Cargar) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is HistorialEffect.NavegarARegistro -> onRegistroClick(efecto.registroId)
+                HistorialEffect.NavegarAAnotar -> onAnotar()
+                HistorialEffect.NavegarAtras -> onAtras?.invoke()
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        CashinTopBar(titulo = stringResource(R.string.nav_historial), onAtras = onAtras)
+        CashinTopBar(
+            titulo = stringResource(R.string.nav_historial),
+            onAtras = if (onAtras != null) { { viewModel.emitEvent(HistorialEvent.Volver) } } else null,
+        )
         PrimaryTabRow(
             selectedTabIndex = pestana,
             containerColor = MaterialTheme.colorScheme.background,
@@ -137,23 +151,16 @@ fun HistorialScreen(
         when (PestanaHistorial.entries[pestana]) {
             PestanaHistorial.MOVIMIENTOS -> HistorialContenido(
                 estado = estado,
-                onReintentar = viewModel::cargar,
-                onFiltroCambio = viewModel::onFiltroCambio,
-                onCategoriaCambio = viewModel::onCategoriaCambio,
-                onPeriodoCambio = viewModel::onPeriodoCambio,
-                onMesCambio = viewModel::onMesCambio,
-                onRangoCambio = viewModel::onRangoCambio,
-                onRegistroClick = onRegistroClick,
-                onAnotar = onAnotar,
+                onEvent = viewModel::emitEvent,
             )
 
             PestanaHistorial.REPORTES -> ReportesScreen(
                 onVerMovimientos = { tipo, mes, categoriaId ->
-                    viewModel.filtrarDesdeReporte(tipo, mes, categoriaId)
+                    viewModel.emitEvent(HistorialEvent.FiltrarDesdeReporte(tipo, mes, categoriaId))
                     pestana = PestanaHistorial.MOVIMIENTOS.ordinal
                 },
-                contarMovimientos = viewModel::cantidadDe,
-                onAnotar = onAnotar,
+                contarMovimientos = { tipo, mes, categoriaId -> estado.cantidadDe(tipo, mes, categoriaId) },
+                onAnotar = { viewModel.emitEvent(HistorialEvent.Anotar) },
             )
         }
     }
@@ -161,20 +168,22 @@ fun HistorialScreen(
 
 /**
  * Solo dibuja. Estados: cargando, error, sin anotaciones (todavía no anotó nada),
- * filtros sin resultados, o la lista.
+ * filtros sin resultados, o la lista. Toda acción sale como [HistorialEvent].
  */
 @Composable
 fun HistorialContenido(
     estado: HistorialUiState,
-    onReintentar: () -> Unit,
-    onFiltroCambio: (FiltroTipo) -> Unit,
-    onCategoriaCambio: (categoriaId: String?) -> Unit,
-    onPeriodoCambio: (FiltroPeriodo) -> Unit,
-    onMesCambio: (YearMonth) -> Unit,
-    onRangoCambio: (desde: LocalDate, hasta: LocalDate) -> Unit,
-    onRegistroClick: (registroId: String) -> Unit,
-    onAnotar: () -> Unit,
+    onEvent: (HistorialEvent) -> Unit,
 ) {
+    val onReintentar = { onEvent(HistorialEvent.Cargar) }
+    val onFiltroCambio = { filtro: FiltroTipo -> onEvent(HistorialEvent.CambiarFiltro(filtro)) }
+    val onCategoriaCambio = { categoriaId: String? -> onEvent(HistorialEvent.CambiarCategoria(categoriaId)) }
+    val onPeriodoCambio = { periodo: FiltroPeriodo -> onEvent(HistorialEvent.CambiarPeriodo(periodo)) }
+    val onMesCambio = { mes: YearMonth -> onEvent(HistorialEvent.CambiarMes(mes)) }
+    val onRangoCambio = { desde: LocalDate, hasta: LocalDate -> onEvent(HistorialEvent.CambiarRango(desde, hasta)) }
+    val onRegistroClick = { registroId: String -> onEvent(HistorialEvent.AbrirRegistro(registroId)) }
+    val onAnotar = { onEvent(HistorialEvent.Anotar) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         when {
             estado.cargando -> EstadoCargando()
@@ -673,13 +682,6 @@ private fun HistorialPreview() = CashinTheme {
             hayAnotaciones = true,
             cargando = false,
         ),
-        onReintentar = {},
-        onFiltroCambio = {},
-        onCategoriaCambio = {},
-        onPeriodoCambio = {},
-        onMesCambio = {},
-        onRangoCambio = { _, _ -> },
-        onRegistroClick = {},
-        onAnotar = {},
+        onEvent = {},
     )
 }

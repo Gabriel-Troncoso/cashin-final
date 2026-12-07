@@ -10,6 +10,9 @@ import org.ucb.cashin.categorias.domain.repository.CategoriaRepository
 import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
 import org.ucb.cashin.perfil.domain.usecase.PerfilUseCases
 import org.ucb.cashin.registros.domain.usecase.RegistroUseCases
+import kotlinx.coroutines.launch
+import org.ucb.cashin.registros.presentation.state.AnotarEffect
+import org.ucb.cashin.registros.presentation.state.AnotarEvent
 import org.ucb.cashin.registros.presentation.viewmodel.AnotarViewModel
 import java.math.BigDecimal
 import java.time.Instant
@@ -42,21 +45,23 @@ class AnotarEdicionTest {
                 override suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = error("No usado")
             }
             val vm = AnotarViewModel(RegistroUseCases(repo), CategoriaUseCases(categorias), PerfilUseCases(FakePerfil()), "r1")
+            val efectos = mutableListOf<AnotarEffect>()
+            // El colector corre sin esperar turno, así recibe cada efecto apenas se emite.
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.effect.collect { efectos += it } }
             advanceUntilIdle()
             assertEquals("20", vm.uiState.value.monto)
-            vm.onMontoCambio("35")
-            vm.guardar()
+            vm.emitEvent(AnotarEvent.CambiarMonto("35"))
+            vm.emitEvent(AnotarEvent.Guardar)
             advanceUntilIdle()
             val cambios = cambioGuardado
             assertEquals(original.fechaHora, cambios?.fechaHora)
             assertEquals("p1", cambios?.planificadoId)
             assertEquals(BigDecimal("35"), cambios?.monto)
-            assertTrue(vm.uiState.value.guardado)
-            assertNull(vm.uiState.value.recompensa)
-            vm.eliminar()
+            assertEquals(AnotarEffect.Guardado(recompensa = null), efectos.last())
+            vm.emitEvent(AnotarEvent.Eliminar)
             advanceUntilIdle()
             assertEquals("r1", eliminado)
-            assertTrue(vm.uiState.value.eliminado)
+            assertEquals(AnotarEffect.Eliminado, efectos.last())
         } finally { Dispatchers.resetMain() }
     }
     private var cambioGuardado: NuevoRegistro? = null

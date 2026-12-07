@@ -22,7 +22,7 @@ import org.ucb.cashin.metas.presentation.screen.MetasContenido
 import org.ucb.cashin.metas.presentation.viewmodel.MetasUiState
 import org.ucb.cashin.perfil.presentation.screen.RecordatorioContenido
 import org.ucb.cashin.registros.presentation.screen.AnotarContenido
-import org.ucb.cashin.registros.presentation.viewmodel.AnotarUiState
+import org.ucb.cashin.registros.presentation.state.AnotarUiState
 import org.ucb.cashin.designsystem.theme.CashinTheme
 import java.text.NumberFormat
 
@@ -78,7 +78,7 @@ class CashinPantallasTest {
         compose.setContent {
             CashinTheme {
                 AnotarContenido(AnotarUiState(errorMonto = R.string.validacion_monto, cargandoCategorias = false),
-                    {}, {}, {}, {}, {}, {}, {}, {}, {}, null)
+                    {})
             }
         }
         compose.onNodeWithText(contexto.getString(R.string.validacion_monto)).assertIsDisplayed()

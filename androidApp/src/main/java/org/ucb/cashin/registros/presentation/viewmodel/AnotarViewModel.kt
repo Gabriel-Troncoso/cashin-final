@@ -1,21 +1,21 @@
 package org.ucb.cashin.registros.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
-import org.ucb.cashin.perfil.domain.usecase.PerfilUseCases
-import org.ucb.cashin.registros.domain.usecase.RegistroUseCases
-import org.ucb.cashin.recordatorio.domain.usecase.ActividadRecordatorioUseCases
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.MedioPago
 import org.ucb.cashin.model.NuevoRegistro
 import org.ucb.cashin.model.Perfil
@@ -23,35 +23,13 @@ import org.ucb.cashin.model.RecompensaAnotar
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.model.calcularRecompensa
-import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.core.util.Formato
+import org.ucb.cashin.perfil.domain.usecase.PerfilUseCases
+import org.ucb.cashin.recordatorio.domain.usecase.ActividadRecordatorioUseCases
+import org.ucb.cashin.registros.domain.usecase.RegistroUseCases
+import org.ucb.cashin.registros.presentation.state.AnotarEffect
+import org.ucb.cashin.registros.presentation.state.AnotarEvent
+import org.ucb.cashin.registros.presentation.state.AnotarUiState
 import java.math.BigDecimal
-
-/** Todo lo que la pantalla Anotar (o Editar) necesita para dibujarse. */
-data class AnotarUiState(
-    val esEdicion: Boolean = false,
-    val tipo: TipoRegistro = TipoRegistro.GASTO,
-    val monto: String = "",
-    val categorias: List<Categoria> = emptyList(),
-    val categoriaId: String? = null,
-    /** Empieza vacío a propósito: el usuario tiene que elegir el medio de pago. */
-    val medioPago: MedioPago? = null,
-    val nota: String = "",
-    val cargandoRegistro: Boolean = false,
-    val errorRegistro: ErrorApp? = null,
-    val cargandoCategorias: Boolean = true,
-    val errorCategorias: ErrorApp? = null,
-    @StringRes val errorMonto: Int? = null,
-    @StringRes val errorCategoria: Int? = null,
-    @StringRes val errorMedioPago: Int? = null,
-    val error: ErrorApp? = null,
-    val cargando: Boolean = false,
-    val eliminando: Boolean = false,
-    val guardado: Boolean = false,
-    val eliminado: Boolean = false,
-    /** Lo ganado con una anotación nueva; null al corregir una que ya existía. */
-    val recompensa: RecompensaAnotar? = null,
-)
 
 /**
  * Anotar un gasto o un ingreso en pocos segundos.
@@ -71,6 +49,9 @@ class AnotarViewModel(
     )
     val uiState: StateFlow<AnotarUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<AnotarEffect>()
+    val effect: SharedFlow<AnotarEffect> = _effect.asSharedFlow()
+
     private var cargaDeCategorias: Job? = null
 
     /** En modo edición: la anotación tal como estaba antes de cambiarla. */
@@ -80,8 +61,27 @@ class AnotarViewModel(
         if (registroId != null) cargarRegistro() else cargarCategorias()
     }
 
+    fun emitEvent(evento: AnotarEvent) {
+        when (evento) {
+            is AnotarEvent.CambiarTipo -> onTipoCambio(evento.tipo)
+            is AnotarEvent.CambiarMonto -> onMontoCambio(evento.valor)
+            is AnotarEvent.ElegirCategoria -> onCategoriaElegida(evento.categoria)
+            is AnotarEvent.CambiarMedioPago -> onMedioPagoCambio(evento.medioPago)
+            is AnotarEvent.CambiarNota -> onNotaCambio(evento.valor)
+            AnotarEvent.Guardar -> guardar()
+            AnotarEvent.Eliminar -> eliminar()
+            AnotarEvent.ReintentarCategorias -> cargarCategorias()
+            AnotarEvent.ReintentarRegistro -> cargarRegistro()
+            AnotarEvent.Volver -> emitEffect(AnotarEffect.NavegarAtras)
+        }
+    }
+
+    private fun emitEffect(efecto: AnotarEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
     /** Modo edición: trae la anotación y llena el formulario con sus datos. */
-    fun cargarRegistro() {
+    private fun cargarRegistro() {
         val id = registroId ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(cargandoRegistro = true, errorRegistro = null) }
@@ -105,7 +105,7 @@ class AnotarViewModel(
     }
 
     /** Trae las categorías del tipo elegido. Si el usuario cambia de tipo, se olvida la carga anterior. */
-    fun cargarCategorias() {
+    private fun cargarCategorias() {
         val tipo = _uiState.value.tipo
         cargaDeCategorias?.cancel()
         cargaDeCategorias = viewModelScope.launch {
@@ -119,8 +119,8 @@ class AnotarViewModel(
     /**
      * Al pasar de Gasto a Ingreso (o al revés) el formulario vuelve a quedar vacío:
      * lo que se escribió para un gasto no tiene por qué servir para un ingreso.
- */
-    fun onTipoCambio(tipo: TipoRegistro) {
+     */
+    private fun onTipoCambio(tipo: TipoRegistro) {
         if (tipo == _uiState.value.tipo) return
         _uiState.update {
             it.copy(
@@ -139,25 +139,25 @@ class AnotarViewModel(
         cargarCategorias()
     }
 
-    fun onMontoCambio(valor: String) =
+    private fun onMontoCambio(valor: String) =
         _uiState.update { it.copy(monto = valor, errorMonto = null, error = null) }
 
-    fun onCategoriaElegida(categoria: Categoria) =
+    private fun onCategoriaElegida(categoria: Categoria) =
         _uiState.update { it.copy(categoriaId = categoria.id, errorCategoria = null, error = null) }
 
-    fun onMedioPagoCambio(medioPago: MedioPago) =
+    private fun onMedioPagoCambio(medioPago: MedioPago) =
         _uiState.update { it.copy(medioPago = medioPago, errorMedioPago = null, error = null) }
 
     /** La nota no puede pasar de 200 caracteres. */
-    fun onNotaCambio(valor: String) =
+    private fun onNotaCambio(valor: String) =
         _uiState.update { it.copy(nota = valor.take(MAX_NOTA)) }
 
     /**
      * Revisa el formulario y, si está bien, guarda la anotación nueva o los cambios.
      * Son obligatorios: monto mayor a 0, categoría y medio de pago. Si falta algo,
      * se marcan todos los campos que faltan a la vez (no uno por uno).
- */
-    fun guardar() {
+     */
+    private fun guardar() {
         val estado = _uiState.value
         if (estado.cargando || estado.eliminando) return
 
@@ -203,20 +203,24 @@ class AnotarViewModel(
                 .onSuccess { _ ->
                     val recompensa = if (anterior == null) recompensaDeEstaAnotacion(perfilAntes, estado.tipo) else null
                     if (anterior == null) recordatorio?.let { it.conocer(Formato.hoy(), recompensa?.racha ?: it.racha()) }
-                    _uiState.update { it.copy(cargando = false, guardado = true, recompensa = recompensa) }
+                    limpiarFormulario()
+                    _effect.emit(AnotarEffect.Guardado(recompensa))
                 }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }
         }
     }
 
     /** Modo edición: borra la anotación (la pantalla ya pidió confirmación). */
-    fun eliminar() {
+    private fun eliminar() {
         val id = registroId ?: return
         if (_uiState.value.eliminando || _uiState.value.cargando) return
         viewModelScope.launch {
             _uiState.update { it.copy(eliminando = true, error = null) }
             registroRepository.eliminar(id)
-                .onSuccess { _ -> _uiState.update { it.copy(eliminando = false, eliminado = true) } }
+                .onSuccess { _ ->
+                    _uiState.update { it.copy(eliminando = false) }
+                    _effect.emit(AnotarEffect.Eliminado)
+                }
                 .onFailure { e -> _uiState.update { it.copy(eliminando = false, error = e.comoErrorApp()) } }
         }
     }
@@ -224,8 +228,8 @@ class AnotarViewModel(
     /**
      * Deja el formulario vacío para la siguiente anotación, manteniendo el tipo y sus categorías.
      * El medio de pago también vuelve a vacío: en cada anotación se elige de nuevo.
- */
-    fun limpiarFormulario() =
+     */
+    private fun limpiarFormulario() =
         _uiState.update {
             AnotarUiState(
                 esEdicion = it.esEdicion,

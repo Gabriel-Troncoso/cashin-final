@@ -2,109 +2,34 @@ package org.ucb.cashin.registros.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
-import org.ucb.cashin.registros.domain.usecase.RegistroUseCases
-import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.model.Registro
-import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.core.util.Formato
+import org.ucb.cashin.model.Categoria
+import org.ucb.cashin.model.Registro
+import org.ucb.cashin.model.TipoRegistro
+import org.ucb.cashin.registros.domain.usecase.RegistroUseCases
+import org.ucb.cashin.registros.presentation.state.ClaveMovimientos
+import org.ucb.cashin.registros.presentation.state.DiaHistorial
+import org.ucb.cashin.registros.presentation.state.FiltroPeriodo
+import org.ucb.cashin.registros.presentation.state.FiltroTipo
+import org.ucb.cashin.registros.presentation.state.HistorialEffect
+import org.ucb.cashin.registros.presentation.state.HistorialEvent
+import org.ucb.cashin.registros.presentation.state.HistorialUiState
+import org.ucb.cashin.registros.presentation.state.RangoFechas
+import org.ucb.cashin.registros.presentation.state.RegistroConCategoria
+import org.ucb.cashin.registros.presentation.state.ResumenFiltro
 import java.math.BigDecimal
-import java.math.RoundingMode
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.temporal.TemporalAdjusters
-
-/** Una anotación junto con su categoría, lista para mostrarse. */
-data class RegistroConCategoria(
-    val registro: Registro,
-    val categoria: Categoria?,
-)
-
-/** Las anotaciones de un mismo día. */
-data class DiaHistorial(
-    val fecha: LocalDate,
-    val registros: List<RegistroConCategoria>,
-) {
-    /** Ingresos menos gastos de ese día, contando solo lo que se está mostrando. */
-    val total: BigDecimal
-        get() = registros.fold(BigDecimal.ZERO) { suma, anotacion ->
-            if (anotacion.registro.tipo == TipoRegistro.INGRESO) suma + anotacion.registro.monto
-            else suma - anotacion.registro.monto
-        }
-}
-
-/**
- * Resumen arriba de la lista cuando se filtra una categoría en un mes (por ejemplo, al llegar desde
- * Reportes): "Alimentación en noviembre · Bs 640,00 · 14 movimientos · ▲ 18 % vs. octubre".
- */
-data class ResumenFiltro(
-    val nombre: String,
-    val mes: YearMonth,
-    val total: BigDecimal,
-    val cantidad: Int,
-    /** Lo de la misma categoría el mes anterior (0 si no hubo). */
-    val anterior: BigDecimal,
-    /** En gastos, subir es malo; en ingresos, es bueno. */
-    val esGasto: Boolean,
-) {
-    /** % entero de cambio frente al mes anterior, sin signo. Null si el mes anterior no hubo nada. */
-    val cambioPorcentaje: Int?
-        get() = if (anterior.signum() == 0) null
-        else (total - anterior).abs().multiply(BigDecimal(100)).divide(anterior, 0, RoundingMode.HALF_UP).toInt()
-}
-
-/** Qué tipo de anotaciones muestra el historial. */
-enum class FiltroTipo { TODO, GASTOS, INGRESOS }
-
-/** Qué fechas muestra el historial. */
-enum class FiltroPeriodo { HOY, SEMANA, MES, PERSONALIZADO }
-
-/** Rango de fechas elegido en el calendario, con ambos extremos incluidos. */
-data class RangoFechas(
-    val desde: LocalDate,
-    val hasta: LocalDate,
-) {
-    fun contiene(fecha: LocalDate): Boolean = !fecha.isBefore(desde) && !fecha.isAfter(hasta)
-
-    companion object {
-        /** Semana de lunes a domingo que contiene a [fecha]. */
-        fun semanaDe(fecha: LocalDate): RangoFechas {
-            val lunes = fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            return RangoFechas(desde = lunes, hasta = lunes.plusDays(6))
-        }
-    }
-}
-
-/** Todo lo que la pantalla Historial necesita para dibujarse. */
-data class HistorialUiState(
-    val dias: List<DiaHistorial> = emptyList(),
-    val filtro: FiltroTipo = FiltroTipo.TODO,
-    val periodo: FiltroPeriodo = FiltroPeriodo.MES,
-    /** Mes que se está viendo cuando el periodo es MES. Null solo mientras no hay ninguna anotación. */
-    val mes: YearMonth? = null,
-    /** Meses que tienen al menos una anotación, del más reciente al más antiguo. */
-    val mesesDisponibles: List<YearMonth> = emptyList(),
-    /** Fechas elegidas en el calendario cuando el periodo es PERSONALIZADO. */
-    val rango: RangoFechas? = null,
-    /** Categoría elegida. Null = todas. */
-    val categoriaId: String? = null,
-    /** Categorías que tienen anotaciones del tipo elegido, ordenadas por nombre. */
-    val categoriasDisponibles: List<Categoria> = emptyList(),
-    /** Solo con una categoría y un mes elegidos; si no, null y arriba va Cashi. */
-    val resumenFiltro: ResumenFiltro? = null,
-    /** False si el usuario todavía no anotó nada (distinto de "el filtro no encontró nada"). */
-    val hayAnotaciones: Boolean = false,
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-)
 
 /** Junta cada anotación con su categoría. Si la categoría no aparece, queda vacía. */
 fun unirConCategorias(registros: List<Registro>, categorias: List<Categoria>): List<RegistroConCategoria> {
@@ -125,15 +50,37 @@ class HistorialViewModel(
     private val _uiState = MutableStateFlow(HistorialUiState())
     val uiState: StateFlow<HistorialUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<HistorialEffect>()
+    val effect: SharedFlow<HistorialEffect> = _effect.asSharedFlow()
+
     /** Todas las anotaciones del usuario, sin filtrar. */
     private var todas: List<RegistroConCategoria> = emptyList()
 
+    fun emitEvent(evento: HistorialEvent) {
+        when (evento) {
+            HistorialEvent.Cargar -> cargar()
+            is HistorialEvent.CambiarFiltro -> onFiltroCambio(evento.filtro)
+            is HistorialEvent.CambiarCategoria -> onCategoriaCambio(evento.categoriaId)
+            is HistorialEvent.CambiarPeriodo -> onPeriodoCambio(evento.periodo)
+            is HistorialEvent.CambiarMes -> onMesCambio(evento.mes)
+            is HistorialEvent.CambiarRango -> onRangoCambio(evento.desde, evento.hasta)
+            is HistorialEvent.FiltrarDesdeReporte -> filtrarDesdeReporte(evento.tipo, evento.mes, evento.categoriaId)
+            is HistorialEvent.AbrirRegistro -> emitEffect(HistorialEffect.NavegarARegistro(evento.registroId))
+            HistorialEvent.Anotar -> emitEffect(HistorialEffect.NavegarAAnotar)
+            HistorialEvent.Volver -> emitEffect(HistorialEffect.NavegarAtras)
+        }
+    }
+
+    private fun emitEffect(efecto: HistorialEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
     /**
-     * Carga el historial. Se llama cada vez que se abre la pantalla, así siempre
+     * Carga el historial. Se pide cada vez que se abre la pantalla, así siempre
      * muestra lo último. Si ya hay datos, se actualizan sin mostrar la carga otra vez.
      * Los filtros elegidos se mantienen.
      */
-    fun cargar() {
+    private fun cargar() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = !it.hayAnotaciones, error = null) }
 
@@ -155,6 +102,9 @@ class HistorialViewModel(
                     mesesDisponibles = meses,
                     // Se mantiene el mes elegido; si ya no tiene anotaciones, se muestra el más reciente.
                     mes = it.mes?.takeIf { mes -> mes in meses } ?: meses.firstOrNull(),
+                    movimientos = todas
+                        .groupingBy { a -> ClaveMovimientos(a.registro.tipo, mesDe(a), a.registro.categoriaId) }
+                        .eachCount(),
                     hayAnotaciones = todas.isNotEmpty(),
                     cargando = false,
                 )
@@ -163,24 +113,24 @@ class HistorialViewModel(
         }
     }
 
-    fun onFiltroCambio(filtro: FiltroTipo) {
+    private fun onFiltroCambio(filtro: FiltroTipo) {
         _uiState.update { it.copy(filtro = filtro) }
         aplicarFiltros()
     }
 
     /** Null = todas las categorías. */
-    fun onCategoriaCambio(categoriaId: String?) {
+    private fun onCategoriaCambio(categoriaId: String?) {
         _uiState.update { it.copy(categoriaId = categoriaId) }
         aplicarFiltros()
     }
 
     /** Hoy o esta semana. El mes y el rango personalizado tienen su propia función. */
-    fun onPeriodoCambio(periodo: FiltroPeriodo) {
+    private fun onPeriodoCambio(periodo: FiltroPeriodo) {
         _uiState.update { it.copy(periodo = periodo) }
         aplicarFiltros()
     }
 
-    fun onMesCambio(mes: YearMonth) {
+    private fun onMesCambio(mes: YearMonth) {
         _uiState.update { it.copy(periodo = FiltroPeriodo.MES, mes = mes) }
         aplicarFiltros()
     }
@@ -189,7 +139,7 @@ class HistorialViewModel(
      * Desde Reportes: "Ver movimientos" de una categoría en un mes. Deja puestos el tipo, el mes
      * y la categoría para que la lista muestre justo eso.
      */
-    fun filtrarDesdeReporte(tipo: TipoRegistro, mes: YearMonth, categoriaId: String) {
+    private fun filtrarDesdeReporte(tipo: TipoRegistro, mes: YearMonth, categoriaId: String) {
         _uiState.update {
             it.copy(
                 filtro = if (tipo == TipoRegistro.GASTO) FiltroTipo.GASTOS else FiltroTipo.INGRESOS,
@@ -201,14 +151,8 @@ class HistorialViewModel(
         aplicarFiltros()
     }
 
-    /** Cuántas anotaciones tiene una categoría en un mes (para "Ver 14 movimientos" en Reportes). */
-    fun cantidadDe(tipo: TipoRegistro, mes: YearMonth, categoriaId: String): Int =
-        todas.count {
-            it.registro.tipo == tipo && it.registro.categoriaId == categoriaId && mesDe(it) == mes
-        }
-
     /** Fechas elegidas en el calendario. Si vienen al revés, se ordenan. */
-    fun onRangoCambio(desde: LocalDate, hasta: LocalDate) {
+    private fun onRangoCambio(desde: LocalDate, hasta: LocalDate) {
         val rango = if (desde.isAfter(hasta)) RangoFechas(hasta, desde) else RangoFechas(desde, hasta)
         _uiState.update { it.copy(periodo = FiltroPeriodo.PERSONALIZADO, rango = rango) }
         aplicarFiltros()
