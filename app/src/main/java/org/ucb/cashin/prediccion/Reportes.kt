@@ -145,8 +145,8 @@ internal fun porcentajesEnteros(montos: List<BigDecimal>): List<Int> {
 }
 
 /**
- * Arma el reporte por categoría de [mes] a partir de las filas de `v_gasto_categoria_mes`
- * (o `v_ingreso_categoria_mes`, que tiene la misma forma).
+ * Arma el reporte por categoría de [mes] a partir del gasto (o ingreso)
+ * por categoría y mes.
  *
  * - Solo entran las categorías con algo en [mes], ordenadas de mayor a menor (empate: por nombre).
  * - Cada porción se compara con la misma categoría del mes anterior.
@@ -185,7 +185,7 @@ fun reportePorCategoria(filas: List<GastoCategoriaMes>, mes: YearMonth): Reporte
 
 /**
  * Ingresos y gastos de los [cantidad] meses que terminan en [hasta] (incluido), del más antiguo al más
- * reciente, a partir de `v_totales_mes`. Los meses sin anotaciones van en 0, pero se quitan los del
+ * reciente, a partir de los totales por mes. Los meses sin anotaciones van en 0, pero se quitan los del
  * principio que están antes del primer mes con datos. Si no hay nada, devuelve una lista vacía.
  */
 fun ultimosMeses(totales: List<TotalesMes>, hasta: YearMonth, cantidad: Int = MESES_REPORTE): List<MesResumen> {

@@ -17,7 +17,7 @@ import kotlin.random.Random
 /*
  * HU-22: los desafíos llegan solos. Cada lunes se sortean 3 semanales de un catálogo de 12 y cada
  * día 1 se sortea 1 mensual de un catálogo de 5. El sorteo usa una semilla propia de cada cuenta y
- * periodo, así cada persona tiene sus propios retos; el servidor los guarda una sola vez por periodo.
+ * periodo, así cada persona tiene sus propios retos; se guardan una sola vez por periodo.
  * Solo entran los retos que tienen sentido para esa persona (realistas) y que todavía se pueden ganar.
  */
 
@@ -30,7 +30,7 @@ fun limiteMinimo(periodo: PeriodoDesafio): BigDecimal =
 
 /**
  * Catálogo de retos (12 semanales y 5 mensuales). Para ampliarlo basta con agregar una entrada aquí,
- * su título y descripción en strings.xml y, si la regla es nueva, su medición en el servidor.
+ * su título y descripción en strings.xml y, si la regla es nueva, su medición.
  * - [puestoCategoria]: 1 = la categoría donde más gastas, 2 = la segunda…
  * - [recorte]: qué parte de lo de costumbre se permite gastar (0,85 = 15 % menos).
  * - [objetivo]: días, movimientos o ahorros que hay que lograr.
@@ -254,7 +254,7 @@ internal fun factorPeriodo(periodo: PeriodoDesafio): Double = when (periodo) {
 }
 
 /**
- * Primer día del periodo en curso, igual que el servidor (fn_rango_periodo):
+ * Primer día del periodo en curso, 
  * SEMANAL = el lunes de esta semana · MENSUAL = el día 1 del mes.
  */
 fun inicioDelPeriodo(periodo: PeriodoDesafio, hoy: LocalDate): LocalDate = when (periodo) {

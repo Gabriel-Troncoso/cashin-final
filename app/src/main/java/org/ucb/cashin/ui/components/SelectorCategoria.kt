@@ -51,7 +51,7 @@ import org.ucb.cashin.ui.theme.Espacio
 
 /**
  * Ícono para el texto guardado en `categoria.icono`. Para agregar íconos nuevos
- * (HU-11, categorías propias) se agrega una línea aquí y se usa el mismo texto en la BD.
+ * (HU-11, categorías propias) se agrega una línea aquí y se usa el mismo texto en el catálogo inicial.
  */
 fun iconoCategoria(nombre: String?): ImageVector = when (nombre) {
     "restaurant" -> Icons.Outlined.Restaurant
@@ -63,7 +63,7 @@ fun iconoCategoria(nombre: String?): ImageVector = when (nombre) {
     "work" -> Icons.Outlined.Work
     "store" -> Icons.Outlined.Storefront
     "gift" -> Icons.Outlined.CardGiftcard
-    // Sprint 5 (migración 008): categorías de ingreso nuevas
+    // Categorías de ingreso
     "laptop" -> Icons.Outlined.Laptop
     "star" -> Icons.Outlined.Star
     "family" -> Icons.Outlined.FamilyRestroom

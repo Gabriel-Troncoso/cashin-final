@@ -116,7 +116,7 @@ fun unirConCategorias(registros: List<Registro>, categorias: List<Categoria>): L
 /**
  * HU-09: anotaciones de la más reciente a la más antigua, agrupadas por día.
  * HU-10: filtros por tipo, categoría y fechas (hoy, esta semana, un mes o un rango personalizado).
- * Los filtros se aplican sobre lo que ya se cargó, sin volver a llamar a Supabase.
+ * Los filtros se aplican sobre lo que ya se cargó, sin volver a leer Firestore.
  */
 class HistorialViewModel(
     private val registroRepository: RegistroRepository,

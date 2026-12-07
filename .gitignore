@@ -25,5 +25,3 @@ firebase-debug.log
 local.properties
 *.keystore
 *.jks
-supabase/.temp/
-supabase/.branches/

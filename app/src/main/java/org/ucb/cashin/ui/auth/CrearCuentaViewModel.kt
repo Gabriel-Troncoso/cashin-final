@@ -27,11 +27,11 @@ data class CrearCuentaUiState(
     @StringRes val errorConfirmar: Int? = null,
     val error: ErrorApp? = null,
     val cargando: Boolean = false,
-    /** Distinto de null cuando Supabase envió el correo de confirmación a esa dirección. */
+    /** Distinto de null cuando Firebase envió el correo de verificación a esa dirección. */
     val correoConfirmacion: String? = null,
 )
 
-/** HU-01: crear cuenta con nombre, correo y contraseña (el perfil se crea con un trigger). */
+/** HU-01: crear cuenta con nombre, correo y contraseña (el perfil se crea al entrar por primera vez). */
 class CrearCuentaViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CrearCuentaUiState())

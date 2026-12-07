@@ -9,7 +9,7 @@ El proyecto de Firebase de la app móvil es [cashin-mobile](https://console.fire
 | dev | `org.ucb.cashin.dev` | `app/src/dev/google-services.json` |
 | prod | `org.ucb.cashin` | `app/src/prod/google-services.json` |
 
-Descarga el archivo desde **Configuración del proyecto → General → Tus apps**. El cliente dev ya está registrado. Para activar la variante prod, registra primero su paquete y usa el JSON de esa app. Sin el JSON de su variante, el binario usa la configuración de Supabase de `local.properties`.
+Descarga el archivo desde **Configuración del proyecto → General → Tus apps**. El cliente dev ya está registrado. Para activar la variante prod, registra primero su paquete y usa el JSON de esa app. Sin el JSON de su variante, esa variante no compila.
 
 Correo y contraseña están habilitados. Firebase envía un enlace de recuperación por correo. Para Google, habilita el proveedor en **Authentication → Método de acceso**, añade el SHA-1 del certificado de la variante y vuelve a descargar el JSON. Este debe contener el cliente web OAuth que genera `default_web_client_id`.
 

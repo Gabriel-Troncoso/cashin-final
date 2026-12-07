@@ -17,7 +17,7 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 
 /**
- * Montos: PostgreSQL NUMERIC(14,2) ⇄ BigDecimal sin pasar nunca por Double.
+ * Montos: texto ⇄ BigDecimal sin pasar nunca por Double.
  * Se lee el texto literal del JSON ("20.50") y se escribe como número sin comillas.
  */
 object BigDecimalSerializer : KSerializer<BigDecimal> {

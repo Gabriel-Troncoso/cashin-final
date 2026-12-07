@@ -4,7 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-/** XP que da cada una de las primeras anotaciones del día (lo decide la base de datos). */
+/** XP que da cada una de las primeras anotaciones del día . */
 const val XP_POR_REGISTRO = 10
 
 /** Lo que se ganó al guardar una anotación nueva. */

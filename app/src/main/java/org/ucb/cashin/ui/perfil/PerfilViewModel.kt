@@ -24,7 +24,7 @@ data class PerfilUiState(
     val correo: String = "",
     val perfil: Perfil? = null,
     val racha: Int = 0,
-    /** Null si todavía no se pudieron contar (por ejemplo, sin la migración 010): se muestra "—". */
+    /** Null si todavía no se pudieron contar : se muestra "—". */
     val estadisticas: EstadisticasPerfil? = null,
     val recordatorio: AjusteRecordatorio = AjusteRecordatorio(),
     val cargando: Boolean = true,

@@ -13,10 +13,9 @@ import java.time.Instant
 import java.time.LocalDate
 
 /*
- * Una data class por tabla de supabase/migrations/001_esquema.sql (para LEER).
- * Para INSERTAR se usan las clases Nuevo* (sin id, usuario_id ni fechas automáticas):
- * la base de datos completa esos valores con sus DEFAULT (usuario_id = auth.uid()).
- * Regla: si cambia una columna en SQL, se cambia aquí en el mismo PR.
+ * Una data class por colección de Firestore (para LEER).
+ * Para CREAR se usan las clases Nuevo* (sin id, usuario_id ni fechas automáticas):
+ * FirestoreDataSource completa esos valores al guardar.
  */
 
 /** Tabla `perfil`. El nivel se calcula: [nivel]. */
@@ -31,7 +30,7 @@ data class Perfil(
     @SerialName("racha_maxima") val rachaMaxima: Int = 0,
     @SerialName("ultimo_registro") val ultimoRegistro: LocalDate? = null,
     @SerialName("creado_en") val creadoEn: Instant? = null,
-    /** Migración 010: qué día del mes le pagan (1 a 31). Null si no lo dijo. */
+    /** Qué día del mes le pagan (1 a 31). Null si no lo dijo. */
     @SerialName("dia_cobro") val diaCobro: Int? = null,
 ) {
     /** Nivel = xp / 200 + 1 (Maestro §7.3). */
@@ -41,9 +40,9 @@ data class Perfil(
     val progresoNivel: Float get() = (xp % XP_POR_NIVEL) / XP_POR_NIVEL.toFloat()
 
     /**
-     * Racha que se muestra en pantalla. La base de datos solo la actualiza al anotar,
+     * Racha que se muestra en pantalla. Solo se actualiza al anotar,
      * así que si la última anotación fue antes de ayer, la racha ya se cortó.
-     */
+ */
     fun rachaVigente(hoy: LocalDate): Int =
         if (ultimoRegistro == hoy || ultimoRegistro == hoy.minusDays(1)) rachaActual else 0
 
@@ -55,7 +54,7 @@ data class Perfil(
     }
 }
 
-/** Campos del perfil que la app SÍ puede editar (los demás los cambia el servidor). */
+/** Campos del perfil que la app SÍ puede editar (los demás se calculan al anotar). */
 @Serializable
 data class PerfilEditable(
     val nombre: String,
@@ -63,7 +62,7 @@ data class PerfilEditable(
     val avatar: String,
 )
 
-/** Importancia con la que arranca una categoría propia (categoria.importancia en la BD). */
+/** Importancia con la que arranca una categoría propia . */
 const val IMPORTANCIA_POR_DEFECTO = 3
 
 /** Tabla `categoria`. `usuarioId == null` → categoría del sistema (no se edita). */
@@ -92,7 +91,7 @@ data class ImportanciaCategoria(
 
 @Serializable
 data class NuevaCategoria(
-    @SerialName("usuario_id") val usuarioId: String,   // obligatorio por RLS: el id del usuario actual
+    @SerialName("usuario_id") val usuarioId: String,   // el id del usuario actual
     val nombre: String,
     val tipo: TipoRegistro,
     val icono: String? = null,
@@ -226,7 +225,7 @@ data class AbonoDeuda(
     val monto: BigDecimal,
     val fecha: LocalDate,
     val nota: String? = null,
-    /** Migración 009: ordena dos movimientos del mismo día. */
+    /** Ordena dos movimientos del mismo día. */
     @SerialName("creado_en") val creadoEn: Instant? = null,
 )
 
@@ -238,7 +237,7 @@ data class NuevoAbonoDeuda(
     val nota: String? = null,
 )
 
-/** Tabla `aumento_deuda` (migración 009): "le prestaste más" o "te prestó más" en la misma deuda. */
+/** Tabla `aumento_deuda` : "le prestaste más" o "te prestó más" en la misma deuda. */
 @Serializable
 data class AumentoDeuda(
     val id: String,
@@ -258,8 +257,8 @@ data class NuevoAumentoDeuda(
 )
 
 /**
- * Lo que se puede editar de una deuda (migración 009: la app ya no escribe el total ni el estado).
- * [tipo] solo cambia si la deuda todavía no tiene movimientos; la base de datos lo revisa.
+ * Lo que se puede editar de una deuda (el total y el estado se calculan).
+ * [tipo] solo cambia si la deuda todavía no tiene movimientos; se revisa al guardar.
  */
 @Serializable
 data class CambiosDeuda(
@@ -271,7 +270,7 @@ data class CambiosDeuda(
     @SerialName("fecha_limite") val fechaLimite: LocalDate? = null,
 )
 
-/** Tabla `desafio`. La app solo LEE desafíos; se crean con funciones del servidor (Sprint 4). */
+/** Tabla `desafio`. Los desafíos se asignan y evalúan en la app. */
 @Serializable
 data class Desafio(
     val id: String,
@@ -288,13 +287,13 @@ data class Desafio(
     @SerialName("xp_recompensa") val xpRecompensa: Int = 50,
     val estado: EstadoDesafio = EstadoDesafio.ACTIVO,
     @SerialName("creado_en") val creadoEn: Instant? = null,
-    /** Lo asignó el sistema al empezar la semana o el mes (004_desafios_automaticos.sql). */
+    /** Lo asignó el sistema al empezar la semana o el mes . */
     val automatico: Boolean = false,
     /** Qué reto del catálogo es (PlantillaDesafio.name), si lo asignó el sistema. */
     val plantilla: String? = null,
     /**
      * Retos de límite: categorías que no cuentan (importancia 4 o 5 al asignarse) y tampoco cuentan
-     * los pagos planificados. Null = regla anterior, en la que cuenta todo (006_desafios_sin_fijos.sql).
-     */
+     * los pagos planificados. Null = cuenta todo.
+ */
     @SerialName("categorias_excluidas") val categoriasExcluidas: List<String>? = null,
 )

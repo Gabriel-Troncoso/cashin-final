@@ -120,7 +120,7 @@ class AnotarViewModel(
     /**
      * Al pasar de Gasto a Ingreso (o al revés) el formulario vuelve a quedar vacío:
      * lo que se escribió para un gasto no tiene por qué servir para un ingreso.
-     */
+ */
     fun onTipoCambio(tipo: TipoRegistro) {
         if (tipo == _uiState.value.tipo) return
         _uiState.update {
@@ -149,7 +149,7 @@ class AnotarViewModel(
     fun onMedioPagoCambio(medioPago: MedioPago) =
         _uiState.update { it.copy(medioPago = medioPago, errorMedioPago = null, error = null) }
 
-    /** La nota no puede pasar de 200 caracteres, igual que en la base de datos. */
+    /** La nota no puede pasar de 200 caracteres. */
     fun onNotaCambio(valor: String) =
         _uiState.update { it.copy(nota = valor.take(MAX_NOTA)) }
 
@@ -157,7 +157,7 @@ class AnotarViewModel(
      * Revisa el formulario y, si está bien, guarda la anotación nueva o los cambios.
      * Son obligatorios: monto mayor a 0, categoría y medio de pago. Si falta algo,
      * se marcan todos los campos que faltan a la vez (no uno por uno).
-     */
+ */
     fun guardar() {
         val estado = _uiState.value
         if (estado.cargando || estado.eliminando) return
@@ -225,7 +225,7 @@ class AnotarViewModel(
     /**
      * Deja el formulario vacío para la siguiente anotación, manteniendo el tipo y sus categorías.
      * El medio de pago también vuelve a vacío: en cada anotación se elige de nuevo.
-     */
+ */
     fun limpiarFormulario() =
         _uiState.update {
             AnotarUiState(
@@ -246,7 +246,7 @@ class AnotarViewModel(
             ganoXp = ganoXpConEsteRegistro(),
         )
 
-    /** La base de datos solo da XP a las 5 primeras anotaciones del día. */
+    /** Solo las 5 primeras anotaciones del día dan XP. */
     private suspend fun ganoXpConEsteRegistro(): Boolean =
         registroRepository.contarCreadosHoy()
             .map { cantidad -> cantidad <= MAX_REGISTROS_CON_XP }

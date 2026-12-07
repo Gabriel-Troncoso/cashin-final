@@ -247,7 +247,7 @@ fun CategoriasContenido(
 
 /**
  * Una categoría: ícono, nombre y etiqueta ("Del sistema" o "Archivada").
- * Las del sistema no tienen botón: no se pueden archivar (RLS solo deja cambiar las propias).
+ * Las del sistema no tienen botón: no se pueden archivar (solo se cambian las propias).
  */
 @Composable
 private fun FilaCategoria(

@@ -47,9 +47,3 @@ data class AvancePlanificado(
     @SerialName("proxima_fecha") val proximaFecha: LocalDate,
     val estado: EstadoPlanificado,
 )
-
-/** Para quitar un planificado sin borrar las anotaciones que ya generó. */
-@Serializable
-data class EstadoDePlanificado(
-    val estado: EstadoPlanificado,
-)

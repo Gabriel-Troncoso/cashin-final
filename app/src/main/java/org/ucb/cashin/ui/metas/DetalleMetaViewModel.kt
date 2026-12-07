@@ -40,7 +40,7 @@ data class DetalleMetaUiState(
     val errorEstado: ErrorApp? = null,
     /** Se acaba de completar en esta pantalla: celebra "+100 XP". */
     val recienCompletada: Boolean = false,
-    /** El servidor dijo que todavía no llega al objetivo. */
+    /** Todavía no llega al objetivo. */
     val avisoNoLlega: Boolean = false,
     /** La meta se canceló: la pantalla vuelve atrás. */
     val cancelada: Boolean = false,
@@ -107,8 +107,8 @@ class DetalleMetaViewModel(
 
     /**
      * Guarda el ahorro o retiro con fecha de hoy (hora de Bolivia).
-     * Un retiro mayor a lo ahorrado se frena aquí y, por si acaso, también en la base de datos.
-     */
+     * Un retiro mayor a lo ahorrado se frena aquí .
+ */
     fun guardarAporte() {
         val estado = _uiState.value
         val tipo = estado.dialogoTipo ?: return
@@ -141,22 +141,16 @@ class DetalleMetaViewModel(
                     recargar()
                 }
                 .onFailure { e ->
-                    _uiState.update {
-                        if (e.esRetiroMayor()) {
-                            it.copy(guardandoAporte = false, errorMontoAporte = R.string.metas_error_retiro)
-                        } else {
-                            it.copy(guardandoAporte = false, errorAporte = e.comoErrorApp())
-                        }
-                    }
+                    _uiState.update { it.copy(guardandoAporte = false, errorAporte = e.comoErrorApp()) }
                 }
         }
     }
 
     /**
      * "Marcar como completada": solo cuando ya llegó al objetivo.
-     * El servidor (completar_meta) la marca COMPLETADA y suma +100 XP una sola vez.
+     * La marca COMPLETADA y suma +100 XP una sola vez.
      * Si responde false, todavía no llega al objetivo (o ya no estaba activa): se avisa y se recarga.
-     */
+ */
     fun completarMeta() {
         val avance = _uiState.value.avance ?: return
         if (!avance.alcanzada || _uiState.value.cambiandoEstado) return
@@ -184,14 +178,8 @@ class DetalleMetaViewModel(
         }
     }
 
-    /** El trigger fn_validar_retiro responde "El retiro supera lo ahorrado en la meta". */
-    private fun Throwable.esRetiroMayor(): Boolean =
-        generateSequence(this) { it.cause }
-            .mapNotNull { it.message?.lowercase() }
-            .any { "supera lo ahorrado" in it }
-
     companion object {
-        /** Igual que varchar(200) de aporte_meta.nota. */
+        /** Largo máximo de la nota de un aporte. */
         const val MAX_NOTA = 200
 
         fun fabrica(metaId: String) = fabricaDe {

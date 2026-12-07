@@ -52,7 +52,7 @@ data class DesafiosUiState(
 }
 
 /**
- * HU-22: los desafíos llegan solos. Al abrir, el servidor evalúa los activos (HU-23: cumplido o
+ * HU-22: los desafíos llegan solos. Al abrir, se evalúan los activos (HU-23: cumplido o
  * fallido, con su XP) y el renovador asigna los de la semana o el mes si todavía no llegaron.
  */
 class DesafiosViewModel(
@@ -66,7 +66,7 @@ class DesafiosViewModel(
     /**
      * Primero evalúa (cierra lo de la semana o mes pasado y suma XP), luego asigna lo nuevo
      * y al final trae activos, progreso e historial.
-     */
+ */
     fun cargar() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = it.activos.isEmpty() && it.historial.isEmpty(), error = null) }

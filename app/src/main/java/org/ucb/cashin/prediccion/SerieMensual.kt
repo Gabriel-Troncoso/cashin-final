@@ -15,7 +15,7 @@ data class PuntoMensual(
 const val MAX_MESES_SERIE = 12
 
 /**
- * Convierte las filas de `v_totales_mes` en una serie de totales históricos.
+ * Convierte los totales por mes en una serie de totales históricos.
  *
  * - Usa solo **meses completos**: el mes actual queda fuera porque todavía no terminó.
  * - Rellena con 0 los meses sin anotaciones entre el primer mes con datos y el mes anterior al actual

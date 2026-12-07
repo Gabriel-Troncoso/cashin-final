@@ -3,7 +3,7 @@ package org.ucb.cashin.data.firestore
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.TipoRegistro
 
-// Migraciones 001 y 005. Una copia por cuenta permite personalizar la importancia.
+// Categorías iniciales. Cada cuenta recibe su propia copia para poder personalizar la importancia.
 internal val catalogoInicial = listOf(
     Categoria("gasto_restaurant", null, "Alimentación", TipoRegistro.GASTO, "restaurant", "#4CAF50", importancia = 3),
     Categoria("gasto_bus", null, "Transporte", TipoRegistro.GASTO, "bus", "#2E7D32", importancia = 3),

@@ -13,8 +13,8 @@ import java.time.temporal.ChronoUnit
 
 /*
  * Deudas (HU-25, HU-26): una deuda es una historia de movimientos con una persona.
- * Inicio + aumentos − abonos = lo que falta. Las mismas reglas las revisa la base de datos
- * (migración 009); aquí se calculan antes de guardar para mostrar un mensaje claro.
+ * Inicio + aumentos − abonos = lo que falta. Se calculan antes de guardar
+ * para mostrar un mensaje claro.
  * Kotlin puro y con BigDecimal: son sumas exactas.
  */
 
@@ -37,7 +37,7 @@ data class PasoDeuda(
     val saldo: BigDecimal,
 )
 
-/** Mismo orden que la base de datos: fecha, tipo, momento en que se anotó e id. */
+/** Orden de los movimientos: fecha, tipo, momento en que se anotó e id. */
 private val ORDEN_MOVIMIENTOS: Comparator<MovimientoDeuda> =
     compareBy<MovimientoDeuda> { it.fecha }
         .thenBy { it.tipo.ordinal }

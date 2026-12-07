@@ -2,7 +2,7 @@ package org.ucb.cashin.model
 
 import kotlinx.serialization.Serializable
 
-// Valores permitidos: deben coincidir EXACTAMENTE con los CHECK de supabase/migrations/001_esquema.sql.
+// Valores permitidos de cada campo. Se guardan en Firestore con su nombre (name).
 
 @Serializable
 enum class TipoRegistro { GASTO, INGRESO }
@@ -32,7 +32,7 @@ enum class EstadoDeuda { PENDIENTE, PAGADA }
 enum class PeriodoDesafio { SEMANAL, MENSUAL }
 
 /**
- * Qué mide un desafío. Las tres últimas (004_desafios_automaticos.sql) no necesitan historia:
+ * Qué mide un desafío. Las tres últimas no necesitan historia:
  * cuántos movimientos anotar, cuántos días sin gastar y cuántos ahorros anotar en metas.
  * En todas las que cuentan algo, el objetivo va en `dias_objetivo`.
  */

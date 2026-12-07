@@ -12,7 +12,7 @@ import java.time.LocalDate
 
 /* Una data class por vista. Los totales SIEMPRE se leen de estas vistas (no se guardan saldos). */
 
-/** Vista `v_totales_mes`. `mes` es el primer día del mes (hora Bolivia). */
+/** Totales de un mes. `mes` es el primer día del mes (hora Bolivia). */
 @Serializable
 data class TotalesMes(
     @SerialName("usuario_id") val usuarioId: String,
@@ -25,7 +25,7 @@ data class TotalesMes(
     val diferencia: BigDecimal get() = totalIngresos - totalGastos
 }
 
-/** Vista `v_gasto_categoria_mes`. */
+/** Gasto de una categoría en un mes. */
 @Serializable
 data class GastoCategoriaMes(
     @SerialName("usuario_id") val usuarioId: String,
@@ -37,7 +37,7 @@ data class GastoCategoriaMes(
     val total: BigDecimal,
 )
 
-/** Vista `v_avance_meta`. */
+/** Una meta con su total ahorrado. */
 @Serializable
 data class AvanceMeta(
     @SerialName("meta_id") val metaId: String,
@@ -54,7 +54,7 @@ data class AvanceMeta(
         else (totalAhorrado.toFloat() / montoObjetivo.toFloat()).coerceIn(0f, 1f)
 }
 
-/** Vista `v_deuda`. */
+/** Una deuda con su total, lo abonado y lo pendiente. */
 @Serializable
 data class ResumenDeuda(
     @SerialName("deuda_id") val deudaId: String,
@@ -65,7 +65,6 @@ data class ResumenDeuda(
     @SerialName("fecha_limite") val fechaLimite: LocalDate? = null,
     val estado: EstadoDeuda,
     val pendiente: BigDecimal,
-    // Migración 009 (columnas agregadas al final de la vista).
     val abonado: BigDecimal = BigDecimal.ZERO,
     val descripcion: String? = null,
     @SerialName("fecha_inicio") val fechaInicio: LocalDate? = null,
@@ -77,12 +76,12 @@ data class ResumenDeuda(
 )
 
 /**
- * Vista `v_ingreso_categoria_mes` (migración 008). Tiene las mismas columnas que
- * `v_gasto_categoria_mes`, así que se lee con la misma clase.
+ * Ingreso de una categoría en un mes. Tiene los mismos campos que
+ * el gasto por categoría, así que se usa la misma clase.
  */
 typealias IngresoCategoriaMes = GastoCategoriaMes
 
-/** Función `estadisticas_perfil()` (migración 010): los números del perfil, contados en el servidor. */
+/** Los números del perfil. */
 @Serializable
 data class EstadisticasPerfil(
     @SerialName("dias_usando") val diasUsando: Int = 0,

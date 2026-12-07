@@ -156,7 +156,7 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaRepository) : V
             resultado
                 .onSuccess { id -> _uiState.update { it.copy(guardando = false, guardadaId = id) } }
                 .onFailure { e ->
-                    _uiState.update { it.copy(guardando = false, errorGuardar = mensajeErrorDeuda(e) ?: e.comoErrorApp().mensajeRes()) }
+                    _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) }
                 }
         }
     }

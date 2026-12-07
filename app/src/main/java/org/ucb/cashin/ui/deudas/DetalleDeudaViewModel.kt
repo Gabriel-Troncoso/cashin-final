@@ -53,7 +53,7 @@ data class DetalleDeudaUiState(
     val cambiarLimite: Boolean = false,
     val nuevaFechaLimite: LocalDate? = null,
     val guardando: Boolean = false,
-    /** Error de la base de datos o de conexión al guardar o borrar. */
+    /** Error de Firebase o de conexión al guardar o borrar. */
     @StringRes val errorGuardar: Int? = null,
 
     val confirmarBorrar: MovimientoDeuda? = null,
@@ -83,7 +83,7 @@ data class DetalleDeudaUiState(
 
 /**
  * HU-26: detalle de una deuda con su línea de tiempo. Se puede anotar un abono, sumar un préstamo
- * a la misma deuda y borrar solo el último movimiento. La base de datos recalcula el total y el estado.
+ * a la misma deuda y borrar solo el último movimiento. El total y el estado se recalculan.
  */
 class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : ViewModel() {
 
@@ -163,7 +163,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : View
                 HojaDeuda.NINGUNA -> Result.success(Unit)
             }
             resultado.onFailure { e ->
-                _uiState.update { it.copy(guardando = false, errorGuardar = mensajeErrorDeuda(e) ?: e.comoErrorApp().mensajeRes()) }
+                _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) }
                 return@launch
             }
             // La fecha límite es aparte: si falla, el préstamo ya quedó guardado.
@@ -186,7 +186,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : View
 
     fun cancelarBorrar() = _uiState.update { it.copy(confirmarBorrar = null) }
 
-    /** Solo el último movimiento se puede borrar; la base de datos también lo revisa. */
+    /** Solo el último movimiento se puede borrar. */
     fun confirmarBorrar() {
         val movimiento = _uiState.value.confirmarBorrar ?: return
         val id = movimiento.id ?: return
@@ -194,7 +194,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : View
             _uiState.update { it.copy(confirmarBorrar = null, guardando = true) }
             val resultado = if (movimiento.tipo == TipoMovimiento.ABONO) deudaRepository.borrarAbono(id) else deudaRepository.borrarAumento(id)
             resultado.onFailure { e ->
-                _uiState.update { it.copy(guardando = false, errorGuardar = mensajeErrorDeuda(e) ?: e.comoErrorApp().mensajeRes()) }
+                _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) }
                 return@launch
             }
             recargar()

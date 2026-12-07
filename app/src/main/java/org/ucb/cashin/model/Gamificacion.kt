@@ -8,9 +8,9 @@ import kotlinx.serialization.UseSerializers
 import org.ucb.cashin.util.BigDecimalSerializer
 import java.math.BigDecimal
 
-/* Datos de las funciones de gamificación (003_gamificacion.sql y 004_desafios_automaticos.sql). */
+/* Datos de la gamificación: progreso y asignación de desafíos. */
 
-/** Una fila de `progreso_desafios()`: cuánto va de un desafío ACTIVO (para su barra). */
+/** Cuánto va de un desafío ACTIVO (para su barra). */
 @Serializable
 data class ProgresoDesafio(
     @SerialName("desafio_id") val desafioId: String,
@@ -24,7 +24,7 @@ data class ProgresoDesafio(
 )
 
 /**
- * Un desafío que la app manda a `asignar_desafios()` (004_desafios_automaticos.sql).
+ * Un desafío sorteado que la app guarda al asignar los del periodo.
  * [objetivo]: días, movimientos o ahorros (reglas que cuentan algo); [plantilla]: PlantillaDesafio.name.
  */
 @Serializable
@@ -38,9 +38,3 @@ data class DesafioAsignado(
     val plantilla: String? = null,
 )
 
-/** Parámetros de la rpc `asignar_desafios(p_periodo, p_desafios)`. */
-@Serializable
-data class ParametrosAsignarDesafios(
-    @SerialName("p_periodo") val periodo: PeriodoDesafio,
-    @SerialName("p_desafios") val desafios: List<DesafioAsignado>,
-)

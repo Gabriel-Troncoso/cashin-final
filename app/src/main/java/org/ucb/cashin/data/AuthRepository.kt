@@ -4,194 +4,102 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.tasks.await
 import org.ucb.cashin.data.firestore.FirestoreDataSource
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.ErrorAppException
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.auth.OtpType
-import io.github.jan.supabase.auth.auth
-import io.github.jan.supabase.auth.providers.builtin.Email
-import io.github.jan.supabase.auth.status.SessionStatus
-import io.github.jan.supabase.compose.auth.ComposeAuth
-import io.github.jan.supabase.compose.auth.composeAuth
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
-import org.ucb.cashin.di.AppContainer
 
 /** Estado de la sesión, simplificado para la UI. */
 enum class EstadoSesion { CARGANDO, CON_SESION, SIN_SESION }
 
 /** Resultado de crear una cuenta. */
 enum class ResultadoRegistro {
-    /** La cuenta quedó activa y con sesión iniciada (confirmación de correo desactivada). */
+    /** La cuenta quedó activa y con sesión iniciada. */
     LISTO,
-    /** Supabase envió un correo de confirmación; el usuario debe confirmarlo y luego ingresar. */
+    /** Firebase envió un correo de verificación; el usuario debe confirmarlo y luego ingresar. */
     CONFIRMAR_CORREO,
 }
 
-/**
- * Módulo M1 · Cuenta (HU-01, HU-03, HU-04). Dueño: Sprint 1.
- * El login con Google (HU-02) se agrega aquí en el Sprint 2.
- */
-class AuthRepository private constructor(
-    private val cliente: SupabaseClient?,
-    private val firestore: FirestoreDataSource?,
-) {
-    constructor(supabase: SupabaseClient) : this(supabase, null)
-    constructor(firestore: FirestoreDataSource) : this(null, firestore)
+/** Cuenta del usuario con Firebase Authentication: registro, ingreso, contraseña y sesión. */
+class AuthRepository(private val firestore: FirestoreDataSource) {
 
-    private val supabase get() = checkNotNull(cliente)
+    private val firebase: FirebaseAuth get() = firestore.auth
+
+    /** La recuperación de contraseña de Firebase envía un enlace por correo. */
+    val recuperaPorEnlace: Boolean get() = true
 
     /** Emite el estado de sesión. La navegación raíz (CashinRaiz) reacciona a este Flow. */
-    private val firebase get() = firestore?.auth
-    val recuperaPorEnlace: Boolean get() = firestore != null
-
-    val estadoSesion: Flow<EstadoSesion> = firestore?.auth?.let { servicio ->
-        callbackFlow {
-            val listener = FirebaseAuth.AuthStateListener {
-                val usuario = it.currentUser
-                trySend(if (usuario != null && usuario.isEmailVerified) EstadoSesion.CON_SESION
-                        else EstadoSesion.SIN_SESION)
-            }
-            servicio.addAuthStateListener(listener)
-            awaitClose { servicio.removeAuthStateListener(listener) }
-        }.distinctUntilChanged()
-    } ?: supabase.auth.sessionStatus
-        .map { estado ->
-            when (estado) {
-                is SessionStatus.Authenticated -> EstadoSesion.CON_SESION
-                is SessionStatus.Initializing -> EstadoSesion.CARGANDO
-                else -> EstadoSesion.SIN_SESION // NotAuthenticated o RefreshFailure
-            }
+    val estadoSesion: Flow<EstadoSesion> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener {
+            val usuario = it.currentUser
+            trySend(
+                if (usuario != null && usuario.isEmailVerified) EstadoSesion.CON_SESION
+                else EstadoSesion.SIN_SESION,
+            )
         }
-        .distinctUntilChanged()
+        firebase.addAuthStateListener(listener)
+        awaitClose { firebase.removeAuthStateListener(listener) }
+    }.distinctUntilChanged()
 
-    /** Id del usuario actual (para columnas usuario_id que no tienen DEFAULT, como en categoria). */
-    fun usuarioIdActual(): String? = if (firestore != null) firebase?.uid else supabase.auth.currentUserOrNull()?.id
+    /** Id del usuario actual. */
+    fun usuarioIdActual(): String? = firebase.uid
 
-    fun correoActual(): String? = if (firestore != null) firebase?.currentUser?.email else supabase.auth.currentUserOrNull()?.email
+    fun correoActual(): String? = firebase.currentUser?.email
 
-    /** HU-01. El nombre viaja como metadato y el trigger fn_crear_perfil lo copia a `perfil`. */
+    /** Crea la cuenta, guarda el nombre y envía el correo de verificación. */
     suspend fun registrar(nombre: String, correo: String, contrasena: String): Result<ResultadoRegistro> =
         llamada {
-            firebase?.let { auth ->
-                val usuario = checkNotNull(auth.createUserWithEmailAndPassword(correo.trim(), contrasena).await().user)
-                try {
-                    usuario.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(nombre.trim()).build()).await()
-                    usuario.sendEmailVerification().await()
-                } finally {
-                    auth.signOut()
-                }
-                return@llamada ResultadoRegistro.CONFIRMAR_CORREO
+            val usuario = checkNotNull(firebase.createUserWithEmailAndPassword(correo.trim(), contrasena).await().user)
+            try {
+                usuario.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(nombre.trim()).build()).await()
+                usuario.sendEmailVerification().await()
+            } finally {
+                firebase.signOut()
             }
-            supabase.auth.signUpWith(Email) {
-                email = correo.trim()
-                password = contrasena
-                data = buildJsonObject { put("nombre", nombre.trim()) }
-            }
-            if (supabase.auth.currentSessionOrNull() != null) ResultadoRegistro.LISTO
-            else ResultadoRegistro.CONFIRMAR_CORREO
+            ResultadoRegistro.CONFIRMAR_CORREO
         }
 
     suspend fun ingresar(correo: String, contrasena: String): Result<Unit> = llamada {
-        firebase?.let { auth ->
-            val usuario = checkNotNull(auth.signInWithEmailAndPassword(correo.trim(), contrasena).await().user)
-            if (!usuario.isEmailVerified) {
-                auth.signOut()
-                throw ErrorAppException(ErrorApp.CORREO_NO_CONFIRMADO)
-            }
-            return@llamada Unit
+        val usuario = checkNotNull(firebase.signInWithEmailAndPassword(correo.trim(), contrasena).await().user)
+        if (!usuario.isEmailVerified) {
+            firebase.signOut()
+            throw ErrorAppException(ErrorApp.CORREO_NO_CONFIRMADO)
         }
-        supabase.auth.signInWith(Email) {
-            email = correo.trim()
-            password = contrasena
-        }
-        Unit
     }
 
-    /**
-     * HU-03 paso 1: envía al correo un código de 6 dígitos.
-     * Requiere que la plantilla "Reset Password" de Supabase muestre {{ .Token }} (ver README).
-     */
+    /** Envía al correo el enlace de Firebase para elegir una contraseña nueva. */
     suspend fun enviarCodigoRecuperacion(correo: String): Result<Unit> = llamada {
-        firebase?.let {
-            it.sendPasswordResetEmail(correo.trim()).await()
-            return@llamada Unit
-        }
-        supabase.auth.resetPasswordForEmail(correo.trim())
-        Unit
+        firebase.sendPasswordResetEmail(correo.trim()).await()
     }
 
-    /**
-     * HU-03 paso 2: valida el código y guarda la nueva contraseña.
-     * Al validar el código Supabase inicia sesión; por eso ambos pasos corren en
-     * NonCancellable: la pantalla cambia a Inicio, pero la contraseña igual se guarda.
-     */
+    /** Firebase no usa código de recuperación: la contraseña se cambia desde el enlace del correo. */
     suspend fun cambiarContrasenaConCodigo(correo: String, codigo: String, nueva: String): Result<Unit> =
-        llamada {
-            if (firestore != null) throw ErrorAppException(ErrorApp.CODIGO_INVALIDO)
-            withContext(NonCancellable) {
-                supabase.auth.verifyEmailOtp(type = OtpType.Email.RECOVERY, email = correo.trim(), token = codigo.trim())
-                supabase.auth.updateUser { password = nueva }
-            }
-            Unit
-        }
+        llamada { throw ErrorAppException(ErrorApp.CODIGO_INVALIDO) }
 
-    /**
-     * Si la cuenta entró con correo y contraseña (true) o con Google (false). Solo las de correo
-     * pueden cambiar su contraseña desde la app. Si no se sabe, se asume correo.
-     */
-    fun esCuentaConCorreo(): Boolean {
-        firebase?.let { return it.currentUser?.providerData?.any { p -> p.providerId == "password" } == true }
-        val proveedor = supabase.auth.currentUserOrNull()?.appMetadata?.get("provider")?.jsonPrimitive?.content
-        return proveedor == null || proveedor == "email"
-    }
+    /** Si la cuenta entró con correo y contraseña. Solo esas pueden cambiar su contraseña desde la app. */
+    fun esCuentaConCorreo(): Boolean =
+        firebase.currentUser?.providerData?.any { it.providerId == "password" } == true
 
-    /** HU-02: la cuenta entró con Google (para la bienvenida de la primera vez). */
+    /** La cuenta entró con Google (para la bienvenida de la primera vez). */
     fun esCuentaDeGoogle(): Boolean =
-        if (firestore != null) firebase?.currentUser?.providerData?.any { it.providerId == "google.com" } == true
-        else supabase.auth.currentUserOrNull()?.appMetadata?.get("provider")?.jsonPrimitive?.content == "google"
-
-    /**
-     * HU-02: el plugin que abre la hoja de cuentas de Google. Null si falta GOOGLE_WEB_CLIENT_ID.
-     * La pantalla lo usa con rememberSignInWithGoogle (la API de compose-auth es un Composable);
-     * al volver, Supabase guarda la sesión y CashinRaiz cambia sola a la app.
-     */
-    fun googleNativo(): ComposeAuth? =
-        if (firestore == null && AppContainer.googleConfigurado) supabase.composeAuth else null
+        firebase.currentUser?.providerData?.any { it.providerId == "google.com" } == true
 
     suspend fun ingresarConGoogle(token: String): Result<Unit> = llamada {
-        checkNotNull(firebase).signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-        Unit
+        firebase.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
     }
 
     /** Perfil → Cambiar contraseña: con la sesión iniciada no hace falta la contraseña anterior. */
     suspend fun cambiarContrasena(nueva: String): Result<Unit> = llamada {
-        firebase?.let {
-            checkNotNull(it.currentUser).updatePassword(nueva).await()
-            return@llamada Unit
-        }
-        supabase.auth.updateUser { password = nueva }
-        Unit
+        checkNotNull(firebase.currentUser).updatePassword(nueva).await()
     }
 
-    /** HU-04. Cierra la sesión y borra el token guardado en el celular. */
+    /** Cierra la sesión y borra los datos guardados en memoria. */
     suspend fun cerrarSesion(): Result<Unit> = llamada {
-        firestore?.let {
-            it.auth.signOut()
-            it.mutex.withLock { it.limpiar() }
-            return@llamada Unit
-        }
-        supabase.auth.signOut()
-        Unit
+        firebase.signOut()
+        firestore.mutex.withLock { firestore.limpiar() }
     }
 }

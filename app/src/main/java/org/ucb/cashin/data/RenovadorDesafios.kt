@@ -27,11 +27,11 @@ import java.math.BigDecimal
 /**
  * HU-22: los desafíos llegan solos. Al abrir la app revisa si ya llegaron los de esta semana
  * (3 semanales) y los de este mes (1 mensual); si no, los sortea con el motor
- * (prediccion/GeneradorDesafios.kt) y los guarda con `asignar_desafios`, que solo los acepta
+ * (prediccion/GeneradorDesafios.kt) y los guarda en Firestore, que solo los acepta
  * una vez por periodo. Así cada cuenta tiene los suyos y no cambian al salir y volver a entrar.
  *
  * Usa [recursos] solo para escribir el título y la descripción con las plantillas de strings.xml
- * (quedan guardados en el servidor). Lo usan InicioViewModel y DesafiosViewModel.
+ * (quedan guardados en Firestore). Lo usan InicioViewModel y DesafiosViewModel.
  */
 class RenovadorDesafios(
     private val authRepository: AuthRepository,
@@ -48,7 +48,7 @@ class RenovadorDesafios(
      * Asigna lo que falte del periodo en curso: primero el mensual y después los semanales
      * (que no repiten el reto del mensual). Devuelve los desafíos nuevos; vacío si ya estaban
      * o si algo falló (se reintenta en la próxima carga, sin romper la pantalla).
-     */
+ */
     suspend fun renovar(): List<Desafio> {
         val usuarioId = authRepository.usuarioIdActual() ?: return emptyList()
         val hoy = Formato.hoy()
@@ -62,19 +62,12 @@ class RenovadorDesafios(
 
         val gastoPorCategoria = resumenRepository.gastoPorCategoria().getOrDefault(emptyList())
 
-        // Con la migración 006, los límites no consideran pagos fijos ni categorías de importancia alta.
+        // Los límites no consideran pagos fijos ni categorías de importancia alta.
         // Si algo de esto falla no se asigna con otra regla: se reintenta en la próxima carga.
-        val sinFijos = desafioRepository.midenSinFijos().getOrElse { return emptyList() }
-        val importancias = if (sinFijos) {
-            categoriaRepository.listarConArchivadas(TipoRegistro.GASTO).getOrElse { return emptyList() }
-                .associate { it.id to it.importancia }
-        } else {
-            null
-        }
-        val desglose = importancias?.let {
-            desglosarGastos(planificadoRepository.listar().getOrElse { return emptyList() }, gastoPorCategoria, it, hoy)
-        }
-        val excluidas = importancias?.filterValues { it >= IMPORTANCIA_SIN_RETOS }?.keys
+        val importancias = categoriaRepository.listarConArchivadas(TipoRegistro.GASTO).getOrElse { return emptyList() }
+            .associate { it.id to it.importancia }
+        val desglose = desglosarGastos(planificadoRepository.listar().getOrElse { return emptyList() }, gastoPorCategoria, importancias, hoy)
+        val excluidas = importancias.filterValues { it >= IMPORTANCIA_SIN_RETOS }.keys
 
         val historia = HistoriaDesafios(
             gastoPorCategoria = gastoPorCategoria,
@@ -106,7 +99,7 @@ class RenovadorDesafios(
         return nuevos
     }
 
-    /** Lo que ya se hizo en el periodo en curso: igual que lo mide el servidor (fn_medir_desafio). */
+    /** Lo que ya se hizo en el periodo en curso. */
     private fun medir(
         periodo: PeriodoDesafio,
         registros: List<Registro>,

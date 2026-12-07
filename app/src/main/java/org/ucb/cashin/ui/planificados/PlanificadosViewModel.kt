@@ -33,12 +33,12 @@ data class PlanificadosUiState(
     val error: ErrorApp? = null,
     /** Error de "Ya lo pagué" o "Quitar" (la lista sigue visible). */
     val errorAccion: ErrorApp? = null,
-    /** Aviso que no es un error del servidor, por ejemplo "ese periodo ya estaba anotado". */
+    /** Aviso que no es un error de Firebase, por ejemplo "ese periodo ya estaba anotado". */
     @StringRes val avisoAccion: Int? = null,
     /**
      * Id del planificado que se está procesando. Sigue puesto hasta que la lista
      * se vuelve a cargar, así nadie puede tocar dos veces sobre datos viejos.
-     */
+ */
     val procesandoId: String? = null,
     /** Aviso de un pago recién anotado; la pantalla lo muestra una vez y lo limpia. */
     val pagoAnotado: TipoRegistro? = null,
@@ -64,7 +64,7 @@ class PlanificadosViewModel(
     /**
      * HU-16: un toque crea la anotación y deja el planificado listo para el siguiente periodo.
      * No hace nada si todavía no toca o si ya hay otro en proceso.
-     */
+ */
     fun registrarPago(planificado: RegistroPlanificado) {
         val estado = _uiState.value
         if (estado.procesandoId != null) return

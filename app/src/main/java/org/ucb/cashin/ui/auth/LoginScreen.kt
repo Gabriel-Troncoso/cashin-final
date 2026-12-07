@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CredentialManager
@@ -32,7 +31,6 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
-import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -72,13 +70,6 @@ fun LoginScreen(
         if (recurso == 0) null else contexto.getString(recurso)
     }
 
-    // HU-02: la hoja de cuentas de Google (Credential Manager). Null si falta GOOGLE_WEB_CLIENT_ID.
-    val google = viewModel.googleNativo?.rememberSignInWithGoogle(
-        onResult = { resultado -> viewModel.procesar(LoginIntent.GoogleResultado(traducir(resultado))) },
-        // Sin Google Play o sin cuentas en el teléfono: se avisa (no se abre el navegador).
-        fallback = { viewModel.procesar(LoginIntent.GoogleResultado(ResultadoGoogle.SIN_CUENTA_GOOGLE)) },
-    )
-
     // Avisos cortos de Google (sin internet, sin configurar...): se muestran una vez y se limpian.
     val aviso = estado.avisoGoogle?.let { stringResource(it) }
     LaunchedEffect(aviso) {
@@ -95,7 +86,7 @@ fun LoginScreen(
         onContrasenaCambio = { viewModel.procesar(LoginIntent.CambiarContrasena(it)) },
         onIngresar = { viewModel.procesar(LoginIntent.Ingresar) },
         onGoogle = {
-            if (viewModel.usaFirebase && !clienteGoogle.isNullOrBlank()) {
+            if (!clienteGoogle.isNullOrBlank()) {
                 viewModel.procesar(LoginIntent.GoogleInicio)
                 alcance.launch {
                     val resultado = try {
@@ -119,11 +110,8 @@ fun LoginScreen(
                     }
                     viewModel.procesar(LoginIntent.GoogleResultado(resultado))
                 }
-            } else if (google == null) {
-                viewModel.procesar(LoginIntent.GoogleSinConfigurar)
             } else {
-                viewModel.procesar(LoginIntent.GoogleInicio)
-                google.startFlow()
+                viewModel.procesar(LoginIntent.GoogleSinConfigurar)
             }
         },
         onCrearCuenta = onCrearCuenta,
@@ -144,16 +132,7 @@ fun LoginScreen(
     }
 }
 
-/** Traduce el resultado de compose-auth a lo que entiende el ViewModel. */
-private fun traducir(resultado: NativeSignInResult): ResultadoGoogle = when (resultado) {
-    is NativeSignInResult.Success -> ResultadoGoogle.LISTO
-    is NativeSignInResult.ClosedByUser -> ResultadoGoogle.CANCELADO
-    is NativeSignInResult.NetworkError -> ResultadoGoogle.SIN_CONEXION
-    is NativeSignInResult.Error ->
-        if (LoginViewModel.esCorreoConCuenta(resultado.message)) ResultadoGoogle.CUENTA_CON_CORREO else ResultadoGoogle.ERROR
-}
-
-/** Pantalla sin estado: solo dibuja. Así se puede previsualizar sin Supabase. */
+/** Pantalla sin estado: solo dibuja. Así se puede previsualizar sin Firebase. */
 @Composable
 fun LoginContenido(
     estado: LoginUiState,

@@ -125,8 +125,7 @@ class CategoriasViewModel(
             return
         }
 
-        // La BD solo impide repetir un nombre entre las categorías del mismo usuario.
-        // Aquí también se evita repetir una del sistema ("Alimentación") o con otras mayúsculas.
+        // No se repite un nombre, ni de las categorías del sistema ("Alimentación") ni con otras mayúsculas.
         if (estado.categorias.any { mismoNombre(it.nombre, nombre) }) {
             _uiState.update { it.copy(errorNombre = R.string.categorias_error_repetida) }
             return
@@ -153,13 +152,7 @@ class CategoriasViewModel(
                     cargar()
                 }
                 .onFailure { e ->
-                    _uiState.update {
-                        if (e.esNombreRepetido()) {
-                            it.copy(guardando = false, errorNombre = R.string.categorias_error_repetida)
-                        } else {
-                            it.copy(guardando = false, errorGuardar = e.comoErrorApp())
-                        }
-                    }
+                    _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp()) }
                 }
         }
     }
@@ -225,12 +218,6 @@ class CategoriasViewModel(
     /** Activas primero (del sistema y luego propias); las archivadas van al final. */
     private fun ordenar(lista: List<Categoria>): List<Categoria> =
         lista.sortedWith(compareBy({ it.archivada }, { !it.esDelSistema }, { it.nombre.lowercase() }))
-
-    /** Postgres avisa la unicidad con "duplicate key value violates unique constraint" (código 23505). */
-    private fun Throwable.esNombreRepetido(): Boolean =
-        generateSequence(this) { it.cause }
-            .mapNotNull { it.message?.lowercase() }
-            .any { "duplicate key" in it || "23505" in it || "unique constraint" in it }
 
     companion object {
         val Factory = fabricaDe { CategoriasViewModel(it.categoriaRepository, it.authRepository) }

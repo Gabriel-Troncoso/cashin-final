@@ -1,6 +1,6 @@
 package org.ucb.cashin.util
 
-/** Reglas de validación compartidas por todos los formularios (mismas reglas que la base de datos). */
+/** Reglas de validación compartidas por todos los formularios . */
 object Validaciones {
 
     const val MIN_CONTRASENA = 8

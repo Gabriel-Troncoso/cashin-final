@@ -110,7 +110,7 @@ fun AnotarScreen(
     )
 }
 
-/** Solo dibuja el formulario. Se puede previsualizar sin Supabase. */
+/** Solo dibuja el formulario. Se puede previsualizar sin Firebase. */
 @Composable
 fun AnotarContenido(
     estado: AnotarUiState,

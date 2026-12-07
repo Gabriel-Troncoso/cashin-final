@@ -100,6 +100,6 @@ fun desglosarGastos(
     return DesgloseGastos(categorias)
 }
 
-/** Si una anotación cuenta para un reto de límite: igual que lo mide el servidor (fn_medir_desafio). */
+/** Si una anotación cuenta para un reto de límite. */
 fun cuentaParaLimites(planificadoId: String?, categoriaId: String, excluidas: Set<String>): Boolean =
     planificadoId == null && categoriaId !in excluidas

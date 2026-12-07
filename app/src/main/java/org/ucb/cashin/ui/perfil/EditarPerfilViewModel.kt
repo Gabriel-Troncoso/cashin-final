@@ -69,7 +69,7 @@ class EditarPerfilViewModel(
 
     fun onAvatar(avatar: AvatarCashi) = _uiState.update { it.copy(avatar = avatar) }
 
-    /** El nombre no puede pasar de 80 caracteres, igual que en la base de datos. */
+    /** El nombre no puede pasar de 80 caracteres. */
     fun onNombre(valor: String) = _uiState.update { it.copy(nombre = valor.take(Validaciones.MAX_NOMBRE), errorNombre = null) }
 
     fun onMoneda(moneda: Moneda) = _uiState.update { it.copy(moneda = moneda) }

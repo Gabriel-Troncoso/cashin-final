@@ -32,7 +32,7 @@ import org.ucb.cashin.ui.theme.Espacio
 /**
  * Primera pantalla cuando no hay sesión: logo de Cashin, un mensaje corto y dos caminos,
  * "Crear cuenta" (HU-01) o "Iniciar sesión".
- * No tiene ViewModel porque no guarda estado ni llama a Supabase: solo avisa qué botón se tocó.
+ * No tiene ViewModel porque no guarda estado ni llama a Firebase: solo avisa qué botón se tocó.
  */
 @Composable
 fun BienvenidaScreen(

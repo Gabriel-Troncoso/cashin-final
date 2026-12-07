@@ -36,7 +36,7 @@ data class RecuperarUiState(
 
 /**
  * HU-03 en dos pasos y sin enlaces: (1) se envía un código al correo, (2) se escribe el
- * código y la nueva contraseña. Al terminar, Supabase deja la sesión iniciada y la app pasa a Inicio.
+ * código y la nueva contraseña. Al terminar, Firebase deja la sesión iniciada y la app pasa a Inicio.
  */
 class RecuperarViewModel(private val auth: AuthRepository) : ViewModel() {
 

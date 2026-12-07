@@ -55,7 +55,7 @@ object Formato {
     /**
      * Convierte lo que el usuario escribe ("20", "20,5", "1.250,50", "20.5") a BigDecimal.
      * Devuelve null si no es un número válido. Nunca usa Double.
-     */
+ */
     fun parsearMonto(texto: String): BigDecimal? {
         val limpio = texto.trim().replace(" ", "")
         if (limpio.isEmpty()) return null
@@ -66,7 +66,7 @@ object Formato {
             limpio.count { it == '.' } > 1 -> limpio.replace(".", "")
             else -> limpio
         }
-        // Máximo 2 decimales, como NUMERIC(14,2) en la base de datos.
+        // Máximo 2 decimales.
         return normalizado.toBigDecimalOrNull()?.takeIf { it.stripTrailingZeros().scale() <= 2 }
     }
 

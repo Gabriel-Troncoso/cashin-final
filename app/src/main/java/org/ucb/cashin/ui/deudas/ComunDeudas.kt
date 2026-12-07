@@ -52,22 +52,6 @@ fun TipoDeuda.color(): Color = if (this == TipoDeuda.DEBO) CashinColores.gasto e
 fun ResumenDeuda.avance(): Float =
     if (montoTotal.signum() <= 0) 0f else (abonado.toFloat() / montoTotal.toFloat()).coerceIn(0f, 1f)
 
-/**
- * Los errores de la base de datos (migración 009) llegan con un código en el mensaje.
- * Aquí se convierten en un texto amable; null si no es uno de esos.
- */
-@StringRes
-fun mensajeErrorDeuda(e: Throwable): Int? {
-    val texto = generateSequence(e) { it.cause }.mapNotNull { it.message }.joinToString(" ")
-    return when {
-        "DEUDA_SALDO_NEGATIVO" in texto || "superan el monto" in texto -> R.string.deuda_error_bd_saldo
-        "DEUDA_FECHA_INVALIDA" in texto -> R.string.deuda_error_bd_fecha
-        "DEUDA_TIPO_CON_MOVIMIENTOS" in texto -> R.string.deuda_error_bd_tipo
-        "DEUDA_SOLO_ULTIMO" in texto -> R.string.deuda_error_bd_ultimo
-        else -> null
-    }
-}
-
 /** "Vence en 3 días", "Venció el 5 nov.", "Pagada el 20 nov."... con color de fondo según la urgencia. */
 @Composable
 fun ChipAviso(deuda: ResumenDeuda, hoy: LocalDate, modifier: Modifier = Modifier) {
