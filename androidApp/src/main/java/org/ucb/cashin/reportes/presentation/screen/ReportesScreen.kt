@@ -1,8 +1,10 @@
 package org.ucb.cashin.reportes.presentation.screen
 
 import org.ucb.cashin.reportes.presentation.viewmodel.ReportesViewModel
-import org.ucb.cashin.reportes.presentation.viewmodel.ReportesUiState
-import org.ucb.cashin.reportes.presentation.viewmodel.VistaReporte
+import org.ucb.cashin.reportes.presentation.state.ReportesEffect
+import org.ucb.cashin.reportes.presentation.state.ReportesEvent
+import org.ucb.cashin.reportes.presentation.state.ReportesUiState
+import org.ucb.cashin.reportes.presentation.state.VistaReporte
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -108,34 +110,43 @@ fun ReportesScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra a la pestaña (después de anotar, editar o eliminar).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(ReportesEvent.Cargar) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is ReportesEffect.MostrarMovimientos -> onVerMovimientos(efecto.tipo, efecto.mes, efecto.categoriaId)
+                ReportesEffect.NavegarAAnotar -> onAnotar()
+            }
+        }
+    }
 
     ReportesContenido(
         estado = estado,
-        onReintentar = viewModel::cargar,
-        onVistaCambio = viewModel::onVistaCambio,
-        onMesAnterior = viewModel::onMesAnterior,
-        onMesSiguiente = viewModel::onMesSiguiente,
-        onCategoriaTocada = viewModel::onCategoriaTocada,
-        onVerMovimientos = onVerMovimientos,
+        onEvent = viewModel::emitEvent,
         contarMovimientos = contarMovimientos,
-        onAnotar = onAnotar,
     )
 }
 
-/** Solo dibuja. Estados: cargando (esqueleto), error, mes vacío y datos. */
+/**
+ * Solo dibuja. Estados: cargando (esqueleto), error, mes vacío y datos. Toda acción sale como [ReportesEvent].
+ * [contarMovimientos] solo lee: cuántas anotaciones hay de una categoría en un mes (lo calcula Historial).
+ */
 @Composable
 fun ReportesContenido(
     estado: ReportesUiState,
-    onReintentar: () -> Unit,
-    onVistaCambio: (VistaReporte) -> Unit,
-    onMesAnterior: () -> Unit,
-    onMesSiguiente: () -> Unit,
-    onCategoriaTocada: (categoriaId: String) -> Unit,
-    onVerMovimientos: (tipo: TipoRegistro, mes: YearMonth, categoriaId: String) -> Unit,
+    onEvent: (ReportesEvent) -> Unit,
     contarMovimientos: (tipo: TipoRegistro, mes: YearMonth, categoriaId: String) -> Int,
-    onAnotar: () -> Unit,
 ) {
+    val onReintentar = { onEvent(ReportesEvent.Cargar) }
+    val onVistaCambio = { vista: VistaReporte -> onEvent(ReportesEvent.CambiarVista(vista)) }
+    val onMesAnterior = { onEvent(ReportesEvent.MesAnterior) }
+    val onMesSiguiente = { onEvent(ReportesEvent.MesSiguiente) }
+    val onCategoriaTocada = { categoriaId: String -> onEvent(ReportesEvent.TocarCategoria(categoriaId)) }
+    val onVerMovimientos = { tipo: TipoRegistro, mes: YearMonth, categoriaId: String ->
+        onEvent(ReportesEvent.VerMovimientos(tipo, mes, categoriaId))
+    }
+    val onAnotar = { onEvent(ReportesEvent.Anotar) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         SelectorVista(
             vista = estado.vista,
@@ -856,7 +867,7 @@ private fun ReportesPreview() = CashinTheme {
             fraseMeses = fraseMeses(emptyList()),
             cargando = false,
         ),
-        onReintentar = {}, onVistaCambio = {}, onMesAnterior = {}, onMesSiguiente = {}, onCategoriaTocada = {},
-        onVerMovimientos = { _, _, _ -> }, contarMovimientos = { _, _, _ -> 14 }, onAnotar = {},
+        onEvent = {},
+        contarMovimientos = { _, _, _ -> 14 },
     )
 }
