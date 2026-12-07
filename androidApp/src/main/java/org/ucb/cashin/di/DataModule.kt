@@ -32,9 +32,6 @@ import org.ucb.cashin.categorias.domain.repository.CategoriasRepository
 import org.ucb.cashin.configuracion.domain.repository.ConfiguracionRepository
 import org.ucb.cashin.configuracion.data.datasource.ConfiguracionRemoteConfigDataSource
 import org.ucb.cashin.configuracion.data.repository.ConfiguracionRepositoryImpl
-import org.ucb.cashin.desafios.domain.repository.DesafioRepository
-import org.ucb.cashin.desafios.data.datasource.DesafioFirestoreDataSource
-import org.ucb.cashin.desafios.data.repository.DesafioRepositoryImpl
 import org.ucb.cashin.deudas.domain.repository.DeudaRepository
 import org.ucb.cashin.deudas.data.datasource.DeudaFirestoreDataSource
 import org.ucb.cashin.deudas.data.repository.DeudaRepositoryImpl
@@ -51,8 +48,6 @@ import org.ucb.cashin.planificados.data.repository.PlanificadoRepositoryImpl
 import org.ucb.cashin.registros.domain.repository.RegistroRepository
 import org.ucb.cashin.registros.data.datasource.RegistroFirestoreDataSource
 import org.ucb.cashin.registros.data.repository.RegistroRepositoryImpl
-import org.ucb.cashin.desafios.data.repository.RenovadorDesafiosImpl
-import org.ucb.cashin.desafios.domain.repository.RenovacionDesafiosRepository
 import org.ucb.cashin.reportes.domain.repository.ReporteRepository
 import org.ucb.cashin.reportes.data.datasource.ReporteFirestoreDataSource
 import org.ucb.cashin.reportes.data.repository.ReporteRepositoryImpl
@@ -85,8 +80,6 @@ val dataModule = module {
     single<PerfilRepository> { PerfilRepositoryImpl(get()) }
     single { DeudaFirestoreDataSource(get()) }
     single<DeudaRepository> { DeudaRepositoryImpl(get()) }
-    single { DesafioFirestoreDataSource(get()) }
-    single<DesafioRepository> { DesafioRepositoryImpl(get()) }
     single { PlanificadoFirestoreDataSource(get()) }
     single<PlanificadoRepository> { PlanificadoRepositoryImpl(get()) }
     single { ResumenFirestoreDataSource(get()) }
@@ -95,11 +88,6 @@ val dataModule = module {
     single<ReporteRepository> { ReporteRepositoryImpl(get()) }
     single { ConfiguracionRemoteConfigDataSource(get()) }
     single<ConfiguracionRepository> { ConfiguracionRepositoryImpl(get()) }
-
-    // Asigna solos los desafíos de la semana y del mes. Usa los textos de strings.xml.
-    single<RenovacionDesafiosRepository> {
-        RenovadorDesafiosImpl(get(), get(), get(), get(), get(), get(), get(), androidContext().resources)
-    }
 
     single { RecordatorioLocal(androidContext(), get()) }
 

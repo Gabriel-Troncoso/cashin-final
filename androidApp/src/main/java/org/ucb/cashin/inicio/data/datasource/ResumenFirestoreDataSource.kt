@@ -21,7 +21,7 @@ class ResumenFirestoreDataSource(private val firestore: FirestoreDataSource) {
 
     /**
      * Todos los meses con anotaciones, del más antiguo al más reciente.
-     * Los desafíos de gasto toman estos totales como referencia histórica.
+     * Los usan los reportes para comparar meses.
  */
     suspend fun historialMensual(): Result<List<TotalesMes>> = llamada {
         firestore.operar(registros) { totales() }
@@ -29,7 +29,7 @@ class ResumenFirestoreDataSource(private val firestore: FirestoreDataSource) {
 
     /**
      * Gasto por categoría de todos los meses, del mes más antiguo
-     * al más reciente. Lo usa el generador de desafíos.
+     * al más reciente. Lo usan los reportes.
  */
     suspend fun gastoPorCategoria(): Result<List<GastoCategoriaMes>> = llamada {
         firestore.operar(registros, categorias) {

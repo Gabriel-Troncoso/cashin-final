@@ -83,7 +83,8 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaUseCases) : Vie
                 it.copy(
                     tipo = deuda.tipo,
                     contraparte = deuda.contraparte,
-                    montoTexto = inicial.toPlainString().replace('.', ','),
+                    montoTexto = Formato.montoParaCampo(inicial),
+                    montoOriginal = inicial,
                     descripcion = deuda.descripcion.orEmpty(),
                     fechaInicio = inicio,
                     fechaLimite = deuda.fechaLimite,

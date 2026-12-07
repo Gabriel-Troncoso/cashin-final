@@ -37,7 +37,6 @@ enum class RecursoCashi(val archivoAnimado: String, @DrawableRes val imagenFija:
     INICIO_SESION("cashi_inicio_sesion", R.drawable.pose_medalla),
     CREAR_CUENTA("cashi_crear_cuenta", R.drawable.pose_mochila),
 
-    DESAFIO_CUMPLIDO("cashi_desafio_cumplido", R.drawable.pose_trofeo),
     META_COMPLETADA("cashi_meta_completada", R.drawable.pose_cofre),
     SUBIDA_NIVEL("cashi_subida_nivel", R.drawable.pose_medalla),
 

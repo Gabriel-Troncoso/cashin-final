@@ -19,6 +19,8 @@ data class FormularioDeudaUiState(
     val tipo: TipoDeuda = TipoDeuda.DEBO,
     val contraparte: String = "",
     val montoTexto: String = "",
+    /** Al editar, el monto guardado (en Bs): si el campo no se toca, se guarda igual. */
+    val montoOriginal: BigDecimal? = null,
     val descripcion: String = "",
     val fechaInicio: LocalDate = Formato.hoy(),
     val fechaLimite: LocalDate? = null,
@@ -38,7 +40,7 @@ data class FormularioDeudaUiState(
     @StringRes val errorGuardar: Int? = null,
 ) {
     val editando: Boolean get() = editandoId != null
-    val monto: BigDecimal? get() = Formato.parsearMonto(montoTexto)
+    val monto: BigDecimal? get() = Formato.parsearMonto(montoTexto, montoOriginal)
 
     /** Deuda abierta con la misma persona y del mismo tipo (solo al crear). */
     val sugerencia: ResumenDeuda?

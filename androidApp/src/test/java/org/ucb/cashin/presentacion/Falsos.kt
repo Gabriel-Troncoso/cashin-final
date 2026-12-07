@@ -17,7 +17,6 @@ import org.ucb.cashin.auth.domain.model.ResultadoRegistro
 import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.categorias.domain.repository.CategoriaRepository
 import org.ucb.cashin.configuracion.domain.repository.ConfiguracionRepository
-import org.ucb.cashin.desafios.domain.repository.DesafioRepository
 import org.ucb.cashin.deudas.domain.model.MovimientosGuardados
 import org.ucb.cashin.deudas.domain.repository.DeudaRepository
 import org.ucb.cashin.inicio.domain.repository.ResumenRepository
@@ -28,8 +27,6 @@ import org.ucb.cashin.model.AumentoDeuda
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.CambiosDeuda
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.model.DesafioAsignado
 import org.ucb.cashin.model.Deuda
 import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.EstadoMeta
@@ -45,10 +42,8 @@ import org.ucb.cashin.model.NuevoAporteMeta
 import org.ucb.cashin.model.NuevoAumentoDeuda
 import org.ucb.cashin.model.NuevoPlanificado
 import org.ucb.cashin.model.NuevoRegistro
-import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.Perfil
 import org.ucb.cashin.model.PerfilEditable
-import org.ucb.cashin.model.ProgresoDesafio
 import org.ucb.cashin.model.Registro
 import org.ucb.cashin.model.RegistroPlanificado
 import org.ucb.cashin.model.TipoRegistro
@@ -150,7 +145,6 @@ class RegistroFalso(
 ) : RegistroRepository {
     override suspend fun crear(nuevo: NuevoRegistro): Result<Registro> = error("No usado")
     override suspend fun listar(limite: Long?) = lista
-    override suspend fun listarDesde(desde: LocalDate) = lista
     override suspend fun obtener(id: String): Result<Registro> = error("No usado")
     override suspend fun contarCreadosHoy(): Result<Int> = Result.success(0)
     override suspend fun actualizar(id: String, cambios: NuevoRegistro): Result<Registro> = error("No usado")
@@ -165,7 +159,6 @@ class CategoriaFalsa(
     override suspend fun listarConArchivadas(tipo: TipoRegistro) = categorias.map { l -> l.filter { it.tipo == tipo } }
     override suspend fun crear(categoria: NuevaCategoria): Result<Unit> = error("No usado")
     override suspend fun archivar(id: String, archivada: Boolean): Result<Unit> = error("No usado")
-    override suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = error("No usado")
 }
 
 class ResumenFalso(
@@ -221,7 +214,6 @@ open class MetaFalsa : MetaRepository {
     override suspend fun listarAvances() = avances
     override suspend fun obtenerAvance(metaId: String) = avance ?: error("Sin avance de prueba")
     override suspend fun listarAportes(metaId: String) = aportes
-    override suspend fun listarAhorrosDesde(desde: LocalDate): Result<List<AporteMeta>> = Result.success(emptyList())
     override suspend fun obtener(metaId: String): Result<Meta> = error("No usado")
     override suspend fun actualizar(metaId: String, cambios: NuevaMeta): Result<Meta> = error("No usado")
     override suspend fun crear(nueva: NuevaMeta): Result<Meta> = error("No usado")
@@ -234,26 +226,6 @@ open class MetaFalsa : MetaRepository {
         return Result.success(Unit)
     }
     override suspend fun completar(metaId: String) = completada
-}
-
-class DesafioFalso : DesafioRepository {
-    var activos: Result<List<Desafio>> = Result.success(emptyList())
-    var historial: Result<List<Desafio>> = Result.success(emptyList())
-    var progresos: Result<List<ProgresoDesafio>> = Result.success(emptyList())
-    var evaluados: Result<List<Desafio>> = Result.success(emptyList())
-    var descarte: Result<Boolean> = Result.success(true)
-    var descartado: String? = null
-
-    override suspend fun listarActivos() = activos
-    override suspend fun listarHistorial() = historial
-    override suspend fun progreso() = progresos
-    override suspend fun asignar(periodo: PeriodoDesafio, desafios: List<DesafioAsignado>): Result<List<Desafio>> = error("No usado")
-    override suspend fun listarAutomaticosDesde(desde: LocalDate): Result<List<Desafio>> = error("No usado")
-    override suspend fun descartar(id: String): Result<Boolean> {
-        descartado = id
-        return descarte
-    }
-    override suspend fun evaluar() = evaluados
 }
 
 class DeudaFalsa : DeudaRepository {

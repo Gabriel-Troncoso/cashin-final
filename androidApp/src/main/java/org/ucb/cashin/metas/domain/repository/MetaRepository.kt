@@ -13,7 +13,6 @@ interface MetaRepository : MetasConsultaRepository {
     override suspend fun listarAvances(): Result<List<AvanceMeta>>
     suspend fun obtenerAvance(metaId: String): Result<AvanceMeta>
     suspend fun listarAportes(metaId: String): Result<List<AporteMeta>>
-    suspend fun listarAhorrosDesde(desde: LocalDate): Result<List<AporteMeta>>
     suspend fun obtener(metaId: String): Result<Meta>
     suspend fun actualizar(metaId: String, cambios: NuevaMeta): Result<Meta>
     suspend fun crear(nueva: NuevaMeta): Result<Meta>

@@ -13,9 +13,5 @@ sealed interface CategoriasEvent {
     data class CambiarColor(val color: String) : CategoriasEvent
     data object Crear : CategoriasEvent
     data class Archivar(val categoria: Categoria, val archivada: Boolean) : CategoriasEvent
-    data class AbrirImportancia(val categoria: Categoria) : CategoriasEvent
-    data class CambiarImportancia(val importancia: Int) : CategoriasEvent
-    data object GuardarImportancia : CategoriasEvent
-    data object CerrarImportancia : CategoriasEvent
     data object Volver : CategoriasEvent
 }

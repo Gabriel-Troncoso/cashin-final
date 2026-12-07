@@ -66,7 +66,7 @@ import org.ucb.cashin.metas.presentation.state.MetasEffect
 fun MetasScreen(
     onNueva: () -> Unit,
     onMetaClick: (metaId: String) -> Unit,
-    /** false cuando va dentro de la pestaña "Metas | Desafíos", que ya tiene su propio título. */
+    /** false cuando la pantalla que la contiene ya muestra su propio título. */
     mostrarTitulo: Boolean = true,
     viewModel: MetasViewModel = koinViewModel(),
 ) {

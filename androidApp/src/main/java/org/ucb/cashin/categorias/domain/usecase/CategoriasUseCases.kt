@@ -16,8 +16,3 @@ class CrearCategoriaUseCase(private val repository: CategoriasRepository) {
 class ArchivarCategoriaUseCase(private val repository: CategoriasRepository) {
     suspend operator fun invoke(categoria: Categoria, archivada: Boolean) = repository.archivar(categoria.id, archivada)
 }
-
-class FijarImportanciaCategoriaUseCase(private val repository: CategoriasRepository) {
-    suspend operator fun invoke(usuarioId: String, categoriaId: String, importancia: Int) =
-        repository.fijarImportancia(usuarioId, categoriaId, importancia)
-}

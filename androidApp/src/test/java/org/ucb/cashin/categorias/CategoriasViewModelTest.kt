@@ -19,7 +19,6 @@ import org.ucb.cashin.categorias.domain.repository.CategoriasRepository
 import org.ucb.cashin.auth.domain.usecase.ObtenerUsuarioActualUseCase
 import org.ucb.cashin.categorias.domain.usecase.ArchivarCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.CrearCategoriaUseCase
-import org.ucb.cashin.categorias.domain.usecase.FijarImportanciaCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.ListarCategoriasUseCase
 import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
 import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
@@ -41,7 +40,6 @@ class CategoriasViewModelTest {
         val lecturas = mutableListOf<TipoRegistro>()
         var nueva: NuevaCategoria? = null
         var accion: Pair<String, Boolean>? = null
-        var importancia: Triple<String, String, Int>? = null
         var fallarLectura = false
         var fallarGuardado = false
 
@@ -63,11 +61,6 @@ class CategoriasViewModelTest {
             categorias.replaceAll { if (it.id == id) it.copy(archivada = archivada) else it }
             return Result.success(Unit)
         }
-        override suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> {
-            if (fallarGuardado) return Result.failure(IllegalStateException())
-            this.importancia = Triple(usuarioId, categoriaId, importancia)
-            return Result.success(Unit)
-        }
     }
 
     private class FakeAuth(private val uid: String? = "u1") : AuthRepository {
@@ -82,7 +75,7 @@ class CategoriasViewModelTest {
 
     private fun modelo(repo: FakeCategorias, uid: String? = "u1") = CategoriasViewModel(
         ListarCategoriasUseCase(repo), CrearCategoriaUseCase(repo), ArchivarCategoriaUseCase(repo),
-        FijarImportanciaCategoriaUseCase(repo), ObtenerUsuarioActualUseCase(FakeAuth(uid)),
+        ObtenerUsuarioActualUseCase(FakeAuth(uid)),
     )
 
     @Test fun ordenaYFiltraPorPestanaIncluyendoArchivadas() = runTest {
@@ -122,7 +115,7 @@ class CategoriasViewModelTest {
         } finally { Dispatchers.resetMain() }
     }
 
-    @Test fun archivaYDesarchivaSinBorrarYActualizaImportancia() = runTest {
+    @Test fun archivaYDesarchivaSinBorrar() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val repo = FakeCategorias().apply { categorias += propia }
@@ -135,13 +128,6 @@ class CategoriasViewModelTest {
             vm.emitEvent(CategoriasEvent.Archivar(propia, false))
             advanceUntilIdle()
             assertFalse(vm.uiState.value.categorias.single().archivada)
-            vm.emitEvent(CategoriasEvent.AbrirImportancia(propia))
-            vm.emitEvent(CategoriasEvent.CambiarImportancia(5))
-            vm.emitEvent(CategoriasEvent.GuardarImportancia)
-            advanceUntilIdle()
-            assertEquals(Triple("u1", "propia", 5), repo.importancia)
-            assertEquals(5, vm.uiState.value.categorias.single().importancia)
-            assertEquals(null, vm.uiState.value.categoriaEditando)
         } finally { Dispatchers.resetMain() }
     }
 

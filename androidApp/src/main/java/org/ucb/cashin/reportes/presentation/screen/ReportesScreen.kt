@@ -699,13 +699,12 @@ private fun FilaSobrante(mes: MesResumen, maximo: BigDecimal) {
     }
 }
 
-/** Una barra partida en fijos, variables y recortable, y debajo cuánto es cada parte. */
+/** Una barra partida en fijos y variables, y debajo cuánto es cada parte. */
 @Composable
 private fun TarjetaDivision(division: DivisionGastoMes, mes: YearMonth) {
     val partes = listOf(
         Triple(stringResource(R.string.reportes_fijos), division.fijo, MaterialTheme.colorScheme.secondary),
         Triple(stringResource(R.string.reportes_variables), division.variable, MaterialTheme.colorScheme.primary),
-        Triple(stringResource(R.string.reportes_recortable), division.recortable, MaterialTheme.colorScheme.tertiary),
     )
     TarjetaJuego {
         TituloTarjeta(stringResource(R.string.reportes_division_titulo, mesEnMinuscula(mes)), null)
@@ -725,11 +724,7 @@ private fun TarjetaDivision(division: DivisionGastoMes, mes: YearMonth) {
             partes.forEachIndexed { i, (texto, monto, color) ->
                 Column(
                     modifier = Modifier.weight(1f),
-                    horizontalAlignment = when (i) {
-                        0 -> Alignment.Start
-                        1 -> Alignment.CenterHorizontally
-                        else -> Alignment.End
-                    },
+                    horizontalAlignment = if (i == 0) Alignment.Start else Alignment.End,
                 ) {
                     MarcaLeyenda(color, texto)
                     Text(

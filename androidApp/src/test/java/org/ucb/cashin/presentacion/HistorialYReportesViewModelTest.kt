@@ -163,7 +163,6 @@ class HistorialYReportesViewModelTest {
         ResumenUseCases(resumen),
         ReporteUseCases(reporte),
         PlanificadoUseCases(PlanificadoFalso()),
-        CategoriaUseCases(CategoriaFalsa(Result.success(listOf(comida, pasajes)))),
     )
 
     @Test fun reportesArmaLasPorcionesDelMes() = runTest {

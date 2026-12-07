@@ -23,11 +23,17 @@ object Formato {
         decimalSeparator = ','
     }
 
-    /** 1250.5 → "Bs 1.250,50" ; moneda "USD" → "$us 1.250,50". */
-    fun monto(valor: BigDecimal, moneda: String = "BOB"): String {
+    /*
+     * Los montos llegan siempre en bolivianos. Si la persona eligió dólares ([MonedaActual]),
+     * se convierten con el tipo de cambio y se muestran con "$us".
+     */
+    private fun enPantalla(bolivianos: BigDecimal): BigDecimal = MonedaActual.conversion.aMostrar(bolivianos)
+
+    /** 1250.5 → "Bs 1.250,50" ; en dólares (tasa 6,96) → "$us 179,67". */
+    fun monto(valor: BigDecimal): String {
         val patron = DecimalFormat("#,##0.00", simbolos)
-        val texto = patron.format(valor.setScale(2, RoundingMode.HALF_UP))
-        return "${simboloMoneda(moneda)} $texto"
+        val texto = patron.format(enPantalla(valor).setScale(2, RoundingMode.HALF_UP))
+        return "${simboloMoneda()} $texto"
     }
 
     /** Lleva una estimación a múltiplos de 10: 3465,48 → 3470. Un monto futuro no tiene centavos. */
@@ -35,28 +41,44 @@ object Formato {
         valor.divide(BigDecimal.TEN, 0, RoundingMode.HALF_UP).multiply(BigDecimal.TEN)
 
     /** Para estimaciones: 3465.48 → "Bs 3.470". */
-    fun montoAproximado(valor: BigDecimal, moneda: String = "BOB"): String =
-        "${simboloMoneda(moneda)} ${DecimalFormat("#,##0", simbolos).format(aproximado(valor))}"
+    fun montoAproximado(valor: BigDecimal): String =
+        "${simboloMoneda()} ${DecimalFormat("#,##0", simbolos).format(aproximado(enPantalla(valor)))}"
 
     /** Sin centavos y hacia abajo, para no prometer de más: 18.33 → "Bs 18". */
-    fun montoEntero(valor: BigDecimal, moneda: String = "BOB"): String =
-        "${simboloMoneda(moneda)} ${DecimalFormat("#,##0", simbolos).format(valor.setScale(0, RoundingMode.DOWN))}"
+    fun montoEntero(valor: BigDecimal): String =
+        "${simboloMoneda()} ${DecimalFormat("#,##0", simbolos).format(enPantalla(valor).setScale(0, RoundingMode.DOWN))}"
 
     /** Redondeado y sin centavos, para reportes y frases: 639.6 → "Bs 640". */
-    fun montoRedondo(valor: BigDecimal, moneda: String = "BOB"): String =
-        "${simboloMoneda(moneda)} ${DecimalFormat("#,##0", simbolos).format(valor.setScale(0, RoundingMode.HALF_UP))}"
+    fun montoRedondo(valor: BigDecimal): String =
+        "${simboloMoneda()} ${DecimalFormat("#,##0", simbolos).format(enPantalla(valor).setScale(0, RoundingMode.HALF_UP))}"
 
     /** Monto con signo para el historial: gasto "- Bs 20,00", ingreso "+ Bs 20,00". */
-    fun montoConSigno(valor: BigDecimal, esGasto: Boolean, moneda: String = "BOB"): String =
-        (if (esGasto) "- " else "+ ") + monto(valor, moneda)
+    fun montoConSigno(valor: BigDecimal, esGasto: Boolean): String =
+        (if (esGasto) "- " else "+ ") + monto(valor)
 
-    fun simboloMoneda(moneda: String): String = if (moneda == "USD") "\$us" else "Bs"
+    /** "Bs" o "$us", según la moneda que se está mostrando. */
+    fun simboloMoneda(): String = if (MonedaActual.conversion.enDolares) "\$us" else "Bs"
 
     /**
-     * Convierte lo que el usuario escribe ("20", "20,5", "1.250,50", "20.5") a BigDecimal.
+     * Un monto guardado (en Bs) como texto para un campo, en la moneda que se muestra:
+     * 20.50 → "20,5". Así, al editar, el campo muestra lo mismo que el resto de la app.
+     */
+    fun montoParaCampo(bolivianos: BigDecimal): String =
+        enPantalla(bolivianos).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().replace('.', ',')
+
+    /**
+     * Convierte lo que el usuario escribe ("20", "20,5", "1.250,50", "20.5") a bolivianos.
+     * Si se muestra en dólares, lo escrito está en dólares y se convierte con el tipo de cambio.
+     * Si el texto es el mismo que [montoParaCampo] dio para [original], devuelve [original]
+     * sin convertir (así un monto que no se tocó no cambia por redondeo).
      * Devuelve null si no es un número válido. Nunca usa Double.
- */
-    fun parsearMonto(texto: String): BigDecimal? {
+     */
+    fun parsearMonto(texto: String, original: BigDecimal? = null): BigDecimal? {
+        if (original != null && texto.trim() == montoParaCampo(original)) return original
+        return leerNumero(texto)?.let { MonedaActual.conversion.aBolivianos(it) }
+    }
+
+    private fun leerNumero(texto: String): BigDecimal? {
         val limpio = texto.trim().replace(" ", "")
         if (limpio.isEmpty()) return null
         val normalizado = when {

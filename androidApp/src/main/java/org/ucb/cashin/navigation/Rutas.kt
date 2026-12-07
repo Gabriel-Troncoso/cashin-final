@@ -42,8 +42,6 @@ object Rutas {
     @Serializable data object Planificados
     /** Formulario de un pago o ingreso esperado (se abre desde Planificados). */
     @Serializable data object NuevoPlanificado
-    /** Desafíos semanales y mensuales. */
-    @Serializable data object Desafios
     /** Deudas: "Debo" y "Me deben". */
     @Serializable data object Deudas
     /**

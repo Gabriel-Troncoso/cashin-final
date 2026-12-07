@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PieChart
@@ -74,7 +73,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /** Opciones del menú del Perfil. Cada una abre la pantalla de su módulo. */
-enum class OpcionPerfil { MIS_CATEGORIAS, PLANIFICADOS, DEUDAS, DESAFIOS, REPORTES, RECORDATORIO, TIPO_CAMBIO }
+enum class OpcionPerfil { MIS_CATEGORIAS, PLANIFICADOS, DEUDAS, REPORTES, RECORDATORIO, TIPO_CAMBIO }
 
 /**
  * Perfil con avatar, nombre, correo, nivel, racha y "Tus números". El lápiz abre
@@ -299,7 +298,6 @@ private fun TusNumeros(estadisticas: EstadisticasPerfil?, rachaMaxima: Int) {
             estadisticas?.diasUsando to R.string.perfil_stat_dias,
             estadisticas?.anotaciones to R.string.perfil_stat_anotaciones,
             (estadisticas?.mejorRacha ?: rachaMaxima) to R.string.perfil_stat_mejor_racha,
-            estadisticas?.desafiosCumplidos to R.string.perfil_stat_desafios,
             estadisticas?.metasLogradas to R.string.perfil_stat_metas,
             estadisticas?.deudasSaldadas to R.string.perfil_stat_deudas,
         )
@@ -421,7 +419,6 @@ private fun OpcionPerfil.etiqueta(): Int = when (this) {
     OpcionPerfil.MIS_CATEGORIAS -> R.string.perfil_mis_categorias
     OpcionPerfil.PLANIFICADOS -> R.string.perfil_planificados
     OpcionPerfil.DEUDAS -> R.string.perfil_deudas
-    OpcionPerfil.DESAFIOS -> R.string.perfil_desafios
     OpcionPerfil.REPORTES -> R.string.perfil_reportes
     OpcionPerfil.RECORDATORIO -> R.string.perfil_recordatorio
     OpcionPerfil.TIPO_CAMBIO -> R.string.tipo_cambio
@@ -431,7 +428,6 @@ private fun OpcionPerfil.icono(): ImageVector = when (this) {
     OpcionPerfil.MIS_CATEGORIAS -> Icons.Outlined.GridView
     OpcionPerfil.PLANIFICADOS -> Icons.Outlined.CalendarMonth
     OpcionPerfil.DEUDAS -> Icons.Outlined.SwapHoriz
-    OpcionPerfil.DESAFIOS -> Icons.Outlined.EmojiEvents
     OpcionPerfil.REPORTES -> Icons.Outlined.PieChart
     OpcionPerfil.RECORDATORIO -> Icons.Outlined.NotificationsNone
     OpcionPerfil.TIPO_CAMBIO -> Icons.Outlined.NotificationsNone
@@ -445,7 +441,7 @@ private fun PerfilPreview() = CashinTheme {
             correo = "andres@correo.com",
             perfil = Perfil(id = "u", nombre = "Andres", avatar = "cool", xp = 480, rachaActual = 4, rachaMaxima = 12, ultimoRegistro = LocalDate.now()),
             racha = 4,
-            estadisticas = EstadisticasPerfil(72, 186, 12, 5, 1, 2, BigDecimal("2480")),
+            estadisticas = EstadisticasPerfil(72, 186, 12, 1, 2, BigDecimal("2480")),
             recordatorio = AjusteRecordatorio(activo = true),
             cargando = false,
         ),

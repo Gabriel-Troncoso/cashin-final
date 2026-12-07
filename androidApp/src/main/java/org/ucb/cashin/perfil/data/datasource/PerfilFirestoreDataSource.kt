@@ -28,7 +28,7 @@ class PerfilFirestoreDataSource(private val firestore: FirestoreDataSource) {
 
     /** Los números del perfil. */
     suspend fun estadisticas(): Result<EstadisticasPerfil> = llamada {
-        firestore.operar(registros, metas, aportes, deudas, retos) {
+        firestore.operar(registros, metas, aportes, deudas) {
             estadisticasCuenta()
         }
     }

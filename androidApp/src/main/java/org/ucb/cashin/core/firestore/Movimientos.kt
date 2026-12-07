@@ -91,7 +91,6 @@ internal fun Datos.completarMeta(id: String): Boolean {
 internal fun Datos.estadisticasCuenta() = EstadisticasPerfil(
     ChronoUnit.DAYS.between(perfil.creadoEn?.dia() ?: hoy, hoy).toInt() + 1,
     lista(registros).size, perfil.rachaMaxima,
-    lista(retos).count { it.estado == EstadoDesafio.CUMPLIDO },
     lista(metas).count { it.estado == EstadoMeta.COMPLETADA },
     lista(deudas).count { it.estado == EstadoDeuda.PAGADA },
     lista(metas).filter { it.estado != EstadoMeta.CANCELADA }.sumOf { avance(it).totalAhorrado },

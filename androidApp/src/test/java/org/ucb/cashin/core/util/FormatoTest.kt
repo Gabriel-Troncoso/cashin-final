@@ -2,7 +2,10 @@ package org.ucb.cashin.core.util
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.After
 import org.junit.Test
+import org.ucb.cashin.model.Moneda
+import org.ucb.cashin.moneda.domain.model.ConversionMoneda
 import java.math.BigDecimal
 
 class FormatoTest {
@@ -13,8 +16,27 @@ class FormatoTest {
         assertEquals("Bs 0,99", Formato.monto(BigDecimal("0.99")))
     }
 
-    @Test fun `formatea dolares y signo`() {
-        assertEquals("\$us 10,00", Formato.monto(BigDecimal("10"), "USD"))
+    @After fun volverABolivianos() = MonedaActual.reiniciar()
+
+    @Test fun `en dolares convierte con el tipo de cambio`() {
+        MonedaActual.aplicar(ConversionMoneda(Moneda.USD, BigDecimal("6.96")))
+        assertEquals("\$us 10,00", Formato.monto(BigDecimal("69.60")))
+        assertEquals("\$us", Formato.simboloMoneda())
+        assertEquals("10", Formato.montoParaCampo(BigDecimal("69.60")))
+        // Lo que se escribe en dólares se guarda en bolivianos.
+        assertEquals(BigDecimal("69.60"), Formato.parsearMonto("10"))
+    }
+
+    @Test fun `un monto que no se toca no cambia por redondeo`() {
+        MonedaActual.aplicar(ConversionMoneda(Moneda.USD, BigDecimal("6.96")))
+        val guardado = BigDecimal("70")
+        val texto = Formato.montoParaCampo(guardado)
+        assertEquals("10,06", texto)
+        assertEquals(guardado, Formato.parsearMonto(texto, original = guardado))
+        assertEquals(BigDecimal("70.02"), Formato.parsearMonto(texto))
+    }
+
+    @Test fun `formatea el signo`() {
         assertEquals("- Bs 20,00", Formato.montoConSigno(BigDecimal("20"), esGasto = true))
         assertEquals("+ Bs 20,00", Formato.montoConSigno(BigDecimal("20"), esGasto = false))
     }

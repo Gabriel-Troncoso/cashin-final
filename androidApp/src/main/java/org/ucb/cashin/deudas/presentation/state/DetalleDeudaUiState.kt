@@ -47,7 +47,7 @@ data class DetalleDeudaUiState(
     val pagada: Boolean get() = deuda?.estado == EstadoDeuda.PAGADA
     val borrable: MovimientoDeuda? get() = ultimoBorrable(linea)
     val movimientos: List<MovimientoDeuda> get() = linea.map { it.movimiento }
-    val montoIngresado: BigDecimal? get() = Formato.parsearMonto(montoTexto)
+    val montoIngresado: BigDecimal? get() = Formato.parsearMonto(montoTexto, original = deuda?.pendiente)
 
     /** Revisión en vivo de lo que se está escribiendo en la hoja (null si todavía no escribió nada). */
     val validacion: ValidacionMovimiento?

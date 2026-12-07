@@ -104,10 +104,6 @@ fun CategoriasContenido(
     val onColorCambio = { valor: String -> onEvent(CategoriasEvent.CambiarColor(valor)) }
     val onCrear = { onEvent(CategoriasEvent.Crear) }
     val onCerrarDialogo = { onEvent(CategoriasEvent.CerrarDialogo) }
-    val onAbrirImportancia = { categoria: Categoria -> onEvent(CategoriasEvent.AbrirImportancia(categoria)) }
-    val onImportanciaCambio = { valor: Int -> onEvent(CategoriasEvent.CambiarImportancia(valor)) }
-    val onGuardarImportancia = { onEvent(CategoriasEvent.GuardarImportancia) }
-    val onCerrarImportancia = { onEvent(CategoriasEvent.CerrarImportancia) }
 
     var porArchivar by remember { mutableStateOf<Categoria?>(null) }
 
@@ -158,30 +154,12 @@ fun CategoriasContenido(
                         contentPadding = PaddingValues(horizontal = Espacio.pantalla, vertical = Espacio.s),
                         verticalArrangement = Arrangement.spacedBy(Espacio.s),
                     ) {
-                        if (estado.tipo == TipoRegistro.GASTO) {
-                            item(key = "aviso-importancia") {
-                                AvatarBurbuja(
-                                    mensaje = stringResource(R.string.categorias_importancia_aviso),
-                                    emocion = Emocion.FELIZ,
-                                    tamanoAvatar = 64.dp,
-                                )
-                            }
-                        }
                         items(estado.categorias, key = { it.id }) { categoria ->
-                            if (categoria.tipo == TipoRegistro.GASTO) {
-                                FilaGasto(
-                                    categoria = categoria,
-                                    onTocar = { onAbrirImportancia(categoria) },
-                                    onArchivar = { porArchivar = categoria },
-                                    onDesarchivar = { onArchivar(categoria, false) },
-                                )
-                            } else {
-                                FilaCategoria(
-                                    categoria = categoria,
-                                    onArchivar = { porArchivar = categoria },
-                                    onDesarchivar = { onArchivar(categoria, false) },
-                                )
-                            }
+                            FilaCategoria(
+                                categoria = categoria,
+                                onArchivar = { porArchivar = categoria },
+                                onDesarchivar = { onArchivar(categoria, false) },
+                            )
                         }
                     }
                 }
@@ -218,18 +196,6 @@ fun CategoriasContenido(
                 }
             },
             containerColor = MaterialTheme.colorScheme.background,
-        )
-    }
-
-    estado.categoriaEditando?.let { categoria ->
-        HojaImportancia(
-            categoria = categoria,
-            elegida = estado.importanciaElegida,
-            guardando = estado.guardandoImportancia,
-            error = estado.errorImportancia,
-            onElegir = onImportanciaCambio,
-            onGuardar = onGuardarImportancia,
-            onCerrar = onCerrarImportancia,
         )
     }
 

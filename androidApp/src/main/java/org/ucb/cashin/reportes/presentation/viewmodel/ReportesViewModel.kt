@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
 import org.ucb.cashin.planificados.domain.usecase.PlanificadoUseCases
 import org.ucb.cashin.reportes.domain.usecase.ReporteUseCases
 import org.ucb.cashin.inicio.domain.usecase.ResumenUseCases
@@ -43,7 +42,6 @@ class ReportesViewModel(
     private val resumenRepository: ResumenUseCases,
     private val reporteRepository: ReporteUseCases,
     private val planificadoRepository: PlanificadoUseCases,
-    private val categoriaRepository: CategoriaUseCases,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReportesUiState())
@@ -56,7 +54,6 @@ class ReportesViewModel(
     private var ingresoPorCategoria: List<IngresoCategoriaMes> = emptyList()
     private var historial: List<TotalesMes> = emptyList()
     private var desglose: DesgloseGastos? = null
-    private var importancias: Map<String, Int> = emptyMap()
 
     fun emitEvent(evento: ReportesEvent) {
         when (evento) {
@@ -85,16 +82,14 @@ class ReportesViewModel(
             val ingresos = async { reporteRepository.ingresoPorCategoria() }
             val meses = async { resumenRepository.historialMensual() }
             val planificados = async { planificadoRepository.listar() }
-            val categorias = async { categoriaRepository.listarConArchivadas(TipoRegistro.GASTO) }
 
             gastoPorCategoria = gastos.await().getOrElse { return@launch mostrarError(it) }
             ingresoPorCategoria = ingresos.await().getOrElse { return@launch mostrarError(it) }
             historial = meses.await().getOrElse { return@launch mostrarError(it) }
 
             // Lo de pagos fijos es un extra: si falla, se muestra todo lo demás.
-            importancias = categorias.await().getOrNull()?.associate { it.id to it.importancia }.orEmpty()
             desglose = planificados.await().getOrNull()?.let { lista ->
-                desglosarGastos(lista, gastoPorCategoria, importancias, Formato.hoy())
+                desglosarGastos(lista, gastoPorCategoria, Formato.hoy())
             }
 
             val hoy = YearMonth.from(Formato.hoy())
@@ -139,7 +134,7 @@ class ReportesViewModel(
                 gastos = gastos,
                 ingresos = ingresos,
                 meses = serie,
-                division = desglose?.let { dividirGastoDelMes(gastos, it, importancias) }
+                division = desglose?.let { dividirGastoDelMes(gastos, it) }
                     ?.takeIf { gastos.total.signum() > 0 },
                 fraseGastos = fraseGastos(gastos),
                 fraseIngresos = fraseIngresos(ingresos, sobrante),

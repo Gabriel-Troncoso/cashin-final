@@ -24,6 +24,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -47,16 +50,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.categorias.presentation.screen.CategoriasScreen
-import org.ucb.cashin.desafios.presentation.screen.DesafiosScreen
 import org.ucb.cashin.deudas.presentation.screen.DetalleDeudaScreen
 import org.ucb.cashin.deudas.presentation.screen.DeudasScreen
 import org.ucb.cashin.deudas.presentation.screen.FormularioDeudaScreen
 import org.ucb.cashin.inicio.presentation.screen.InicioScreen
 import org.ucb.cashin.metas.presentation.screen.DetalleMetaScreen
-import org.ucb.cashin.metas.presentation.screen.MetasYDesafiosScreen
+import org.ucb.cashin.metas.presentation.screen.MetasScreen
 import org.ucb.cashin.metas.presentation.screen.NuevaMetaScreen
+import org.ucb.cashin.core.util.MonedaActual
+import org.ucb.cashin.moneda.presentation.state.MonedaEvent
+import org.ucb.cashin.moneda.presentation.viewmodel.MonedaViewModel
 import org.ucb.cashin.perfil.presentation.screen.CambiarContrasenaScreen
 import org.ucb.cashin.perfil.presentation.screen.EditarPerfilScreen
 import org.ucb.cashin.perfil.presentation.screen.OpcionPerfil
@@ -91,11 +97,17 @@ private enum class Pestana(
 
 /**
  * App con sesión iniciada. Las pantallas internas de cada módulo (detalle de meta,
- * mis categorías, desafíos...) se registran en este mismo NavHost.
+ * mis categorías, deudas...) se registran en este mismo NavHost.
  */
 @Composable
-fun PrincipalNavHost() {
+fun PrincipalNavHost(monedaViewModel: MonedaViewModel = koinViewModel()) {
     val nav = rememberNavController()
+
+    // Moneda del perfil (Bs o $us) y tipo de cambio: todos los montos de la app se muestran con esto.
+    val moneda by monedaViewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { monedaViewModel.emitEvent(MonedaEvent.Cargar) }
+    LaunchedEffect(moneda.conversion) { MonedaActual.aplicar(moneda.conversion) }
+    DisposableEffect(Unit) { onDispose { MonedaActual.reiniciar() } }
     val entrada by nav.currentBackStackEntryAsState()
     val destino = entrada?.destination
 
@@ -175,7 +187,6 @@ fun PrincipalNavHost() {
             ) {
                 composable<Rutas.Inicio> {
                     InicioScreen(
-                        onAbrirDesafios = { nav.navigate(Rutas.Desafios) },
                         onMetaClick = { metaId -> nav.navigate(Rutas.DetalleMeta(metaId)) },
                         onNuevaMeta = { nav.navigate(Rutas.NuevaMeta) },
                         onAbrirRacha = { nav.navigate(Rutas.Racha) },
@@ -215,7 +226,7 @@ fun PrincipalNavHost() {
                 }
 
                 composable<Rutas.Metas> {
-                    MetasYDesafiosScreen(
+                    MetasScreen(
                         onNueva = { nav.navigate(Rutas.NuevaMeta) },
                         onMetaClick = { metaId -> nav.navigate(Rutas.DetalleMeta(metaId)) },
                     )
@@ -272,6 +283,8 @@ fun PrincipalNavHost() {
                         onGuardado = {
                             nav.popBackStack()
                             mostrarMensaje(textoPerfilGuardado)
+                            // Puede haber cambiado la moneda.
+                            monedaViewModel.emitEvent(MonedaEvent.Cargar)
                         },
                         onCambiarContrasena = { nav.navigate(Rutas.CambiarContrasena) },
                     )
@@ -369,7 +382,6 @@ fun PrincipalNavHost() {
                         },
                     )
                 }
-                composable<Rutas.Desafios> { DesafiosScreen(onAtras = { nav.popBackStack() }) }
                 composable<Rutas.Racha> {
                     RachaScreen(onAtras = { nav.popBackStack() }, onAnotar = { irAPestana(Rutas.Anotar) })
                 }
@@ -402,7 +414,6 @@ private fun rutaDe(opcion: OpcionPerfil): Any = when (opcion) {
     OpcionPerfil.MIS_CATEGORIAS -> Rutas.MisCategorias
     OpcionPerfil.PLANIFICADOS -> Rutas.Planificados
     OpcionPerfil.DEUDAS -> Rutas.Deudas
-    OpcionPerfil.DESAFIOS -> Rutas.Desafios
     OpcionPerfil.REPORTES -> Rutas.Reportes
     OpcionPerfil.RECORDATORIO -> Rutas.Recordatorio
     OpcionPerfil.TIPO_CAMBIO -> Rutas.TipoCambio

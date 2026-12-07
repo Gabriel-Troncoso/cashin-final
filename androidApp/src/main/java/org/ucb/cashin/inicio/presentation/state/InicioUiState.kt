@@ -2,8 +2,6 @@ package org.ucb.cashin.inicio.presentation.state
 
 import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.model.ProgresoDesafio
 import java.math.BigDecimal
 
 /** Todo lo que la pantalla de Inicio necesita para dibujarse. */
@@ -22,13 +20,6 @@ data class InicioUiState(
     val metasDisponibles: Boolean = false,
     /** Ya completó alguna: entonces no es su "primera meta". */
     val tieneMetasCompletadas: Boolean = false,
-    /** El reto que se muestra: el que va más cerca de pasarse o, si ninguno tiene límite, el primero. */
-    val retoPrincipal: Desafio? = null,
-    val progresoDesafios: Map<String, ProgresoDesafio> = emptyMap(),
-    /** Desafíos que la evaluación cerró (cumplidos o fallidos) y todavía no se mostraron (animación). */
-    val resultadosDesafios: List<Desafio> = emptyList(),
-    /** Acaban de llegar los desafíos de la semana o del mes. */
-    val hayDesafiosNuevos: Boolean = false,
     /** Nivel al que se acaba de subir (celebración); null si no subió. */
     val subioANivel: Int? = null,
     /** XP ganados desde la última vez que se vio Inicio, para la celebración. */

@@ -40,13 +40,6 @@ class MetaFirestoreDataSource(private val firestore: FirestoreDataSource) {
         }
     }
 
-    /** Ahorros (no retiros) anotados en cualquier meta desde [desde]. Los usan los desafíos de ahorro. */
-    suspend fun listarAhorrosDesde(desde: LocalDate): Result<List<AporteMeta>> = llamada {
-        firestore.operar(aportes) {
-            lista(aportes).filter { it.tipo == TipoAporte.AHORRO && it.fecha >= desde }
-        }
-    }
-
     /** Una meta por su id, para poder editarla. */
     suspend fun obtener(metaId: String): Result<Meta> = llamada {
         firestore.operar(metas) { fila(metas, metaId) }

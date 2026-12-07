@@ -53,11 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.Desafio
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.model.PeriodoDesafio
-import org.ucb.cashin.model.ProgresoDesafio
-import org.ucb.cashin.model.ReglaDesafio
 import org.ucb.cashin.designsystem.components.AvatarImagen
 import org.ucb.cashin.designsystem.components.BarraEstadisticas
 import org.ucb.cashin.designsystem.components.BarraProgreso
@@ -70,8 +66,6 @@ import org.ucb.cashin.designsystem.components.EstadoError
 import org.ucb.cashin.designsystem.components.RecursoCashi
 import org.ucb.cashin.designsystem.components.TarjetaJuego
 import org.ucb.cashin.designsystem.components.mensaje
-import org.ucb.cashin.desafios.presentation.screen.ProgresoDeDesafio
-import org.ucb.cashin.desafios.presentation.screen.ResultadoDesafioDialogo
 import org.ucb.cashin.metas.presentation.state.alcanzada
 import org.ucb.cashin.metas.presentation.state.faltante
 import org.ucb.cashin.metas.presentation.state.porcentaje
@@ -88,11 +82,10 @@ private val TAMANO_CASHI = 210.dp
 private val FOCO_CONFETI = 300.dp
 
 /**
- * Inicio muestra el saludo, la racha, la meta principal, los totales del mes y un desafío.
+ * Inicio muestra el saludo, la racha, la meta principal y los totales del mes.
  */
 @Composable
 fun InicioScreen(
-    onAbrirDesafios: () -> Unit,
     onMetaClick: (metaId: String) -> Unit,
     onNuevaMeta: () -> Unit,
     onAbrirRacha: () -> Unit = {},
@@ -108,22 +101,12 @@ fun InicioScreen(
             when (efecto) {
                 is InicioEffect.NavegarAMeta -> onMetaClick(efecto.metaId)
                 InicioEffect.NavegarANuevaMeta -> onNuevaMeta()
-                InicioEffect.NavegarADesafios -> onAbrirDesafios()
                 InicioEffect.NavegarARacha -> onAbrirRacha()
             }
         }
     }
 
     InicioContenido(estado = estado, onEvent = viewModel::emitEvent)
-
-    // Si al abrir Inicio se cerró un desafío, se muestra la animación (cumplido o fallido).
-    estado.resultadosDesafios.firstOrNull()?.let { desafio ->
-        ResultadoDesafioDialogo(
-            desafio = desafio,
-            onCerrar = { viewModel.emitEvent(InicioEvent.ResultadoVisto) },
-            onOtroReto = { viewModel.emitEvent(InicioEvent.OtroReto) },
-        )
-    }
 }
 
 /** Solo dibuja. Muestra la carga, el error con "Reintentar" o el resumen. */
@@ -135,7 +118,6 @@ fun InicioContenido(
     val onReintentar = { onEvent(InicioEvent.Cargar) }
     val onMetaClick = { metaId: String -> onEvent(InicioEvent.AbrirMeta(metaId)) }
     val onNuevaMeta = { onEvent(InicioEvent.NuevaMeta) }
-    val onAbrirDesafios = { onEvent(InicioEvent.AbrirDesafios) }
     val onAbrirRacha = { onEvent(InicioEvent.AbrirRacha) }
 
     when {
@@ -155,7 +137,6 @@ fun InicioContenido(
                 verticalArrangement = Arrangement.spacedBy(SEPARACION_BLOQUES),
             ) {
                 Encabezado(estado, onAbrirRacha)
-                if (estado.hayDesafiosNuevos) AvisoDesafiosNuevos(onAbrirDesafios)
                 MensajeDeCashi(estado)
                 if (estado.metasDisponibles) {
                     val meta = estado.metaPrincipal
@@ -166,7 +147,6 @@ fun InicioContenido(
                     }
                 }
                 TarjetaEsteMes(estado)
-                TarjetaTuReto(estado.retoPrincipal, estado.progresoDesafios, onAbrirDesafios)
             }
 
             estado.subioANivel?.let { nivel -> key(nivel) { ConfetiDeNivel() } }
@@ -206,40 +186,6 @@ private fun Encabezado(estado: InicioUiState, onAbrirRacha: () -> Unit) {
             estado.xpGanado?.let { xp ->
                 key(xp) { ChipSube(stringResource(R.string.inicio_xp_ganado, xp), Naranja) }
             }
-        }
-    }
-}
-
-/** Una sola línea, solo cuando llegan retos. */
-@Composable
-private fun AvisoDesafiosNuevos(onVer: () -> Unit) {
-    Surface(
-        onClick = onVer,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.desafios_nuevos_titulo),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.inicio_ver),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
         }
     }
 }
@@ -444,52 +390,6 @@ private fun TotalDelMes(etiqueta: String, monto: BigDecimal, modifier: Modifier)
     }
 }
 
-/** Un solo reto; los demás están en "Ver todos". Si todavía no llegaron, avisa que llegan cada lunes. */
-@Composable
-private fun TarjetaTuReto(reto: Desafio?, progreso: Map<String, ProgresoDesafio>, onClick: () -> Unit) {
-    TarjetaJuego(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Outlined.EmojiEvents,
-                contentDescription = null,
-                tint = CashinColores.xp,
-                modifier = Modifier
-                    .padding(end = Espacio.s)
-                    .size(22.dp),
-            )
-            Text(
-                text = stringResource(R.string.inicio_tu_reto),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.inicio_ver_desafios),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        if (reto == null) {
-            Text(
-                text = stringResource(R.string.inicio_sin_desafios),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = Espacio.s),
-            )
-        } else {
-            Text(
-                text = reto.titulo,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = Espacio.s, bottom = Espacio.xs),
-            )
-            ProgresoDeDesafio(desafio = reto, progreso = progreso[reto.id])
-        }
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFFCF7EA, heightDp = 800)
 @Composable
 private fun InicioPreview() = CashinTheme {
@@ -507,14 +407,6 @@ private fun InicioPreview() = CashinTheme {
                 montoObjetivo = BigDecimal("2500.00"), estado = EstadoMeta.ACTIVA, totalAhorrado = BigDecimal("1051.00"),
             ),
             metasDisponibles = true,
-            retoPrincipal = Desafio(
-                id = "d1", usuarioId = "u", titulo = "Alimentación bajo control",
-                periodo = PeriodoDesafio.SEMANAL, regla = ReglaDesafio.LIMITE_CATEGORIA,
-                categoriaId = "c1", montoLimite = BigDecimal("175.00"),
-                fechaInicio = Formato.hoy().minusDays(2), fechaFin = Formato.hoy().plusDays(4),
-            ),
-            progresoDesafios = mapOf("d1" to ProgresoDesafio("d1", BigDecimal("90.00"), 3)),
-            hayDesafiosNuevos = true,
             cargando = false,
         ),
         onEvent = {},

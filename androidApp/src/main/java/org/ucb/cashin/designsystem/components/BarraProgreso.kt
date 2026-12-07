@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import org.ucb.cashin.designsystem.theme.CashinColores
 
 /**
- * Barra de avance (metas, desafíos, XP del nivel). [progreso] va de 0 a 1.
+ * Barra de avance (metas, XP del nivel). [progreso] va de 0 a 1.
  * [color] permite marcar un avance en riesgo (por ejemplo CashinColores.gasto).
  */
 @Composable

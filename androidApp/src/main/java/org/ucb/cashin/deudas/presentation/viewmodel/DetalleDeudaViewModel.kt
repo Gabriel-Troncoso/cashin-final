@@ -53,7 +53,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
             is DetalleDeudaEvent.CambiarFecha -> _uiState.update { it.copy(fecha = evento.fecha, errorGuardar = null) }
             is DetalleDeudaEvent.CambiarNota -> _uiState.update { it.copy(nota = evento.texto.take(200)) }
             DetalleDeudaEvent.Todo -> _uiState.update {
-                it.copy(montoTexto = it.deuda?.pendiente?.toPlainString().orEmpty().replace('.', ','), errorGuardar = null)
+                it.copy(montoTexto = it.deuda?.pendiente?.let(Formato::montoParaCampo).orEmpty(), errorGuardar = null)
             }
             is DetalleDeudaEvent.CambiarLimite -> _uiState.update { it.copy(cambiarLimite = evento.activo) }
             is DetalleDeudaEvent.CambiarNuevaFechaLimite -> _uiState.update { it.copy(nuevaFechaLimite = evento.fecha) }

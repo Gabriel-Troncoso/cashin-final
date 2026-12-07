@@ -14,10 +14,6 @@ class OperacionListarConArchivadasCategoriaUseCase(private val repository: Categ
     suspend operator fun invoke(tipo: TipoRegistro): Result<List<Categoria>> = repository.listarConArchivadas(tipo)
 }
 
-class OperacionFijarImportanciaCategoriaUseCase(private val repository: CategoriaRepository) {
-    suspend operator fun invoke(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = repository.fijarImportancia(usuarioId, categoriaId, importancia)
-}
-
 class OperacionCrearCategoriaUseCase(private val repository: CategoriaRepository) {
     suspend operator fun invoke(categoria: NuevaCategoria): Result<Unit> = repository.crear(categoria)
 }
@@ -33,7 +29,6 @@ class OperacionListarTodasCategoriaUseCase(private val repository: CategoriaRepo
 class CategoriaUseCases(repository: CategoriaRepository) {
     val listar = OperacionListarCategoriaUseCase(repository)
     val listarConArchivadas = OperacionListarConArchivadasCategoriaUseCase(repository)
-    val fijarImportancia = OperacionFijarImportanciaCategoriaUseCase(repository)
     val crear = OperacionCrearCategoriaUseCase(repository)
     val archivar = OperacionArchivarCategoriaUseCase(repository)
     val listarTodas = OperacionListarTodasCategoriaUseCase(repository)

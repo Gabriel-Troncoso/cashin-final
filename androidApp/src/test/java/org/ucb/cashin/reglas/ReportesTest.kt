@@ -146,30 +146,27 @@ class ReportesTest {
         assertTrue(ultimosMeses(emptyList(), nov).isEmpty())
     }
 
-    // ---------- fijos, variables y recortable ----------
+    // ---------- fijos y variables ----------
 
     @Test
     fun `la division del mes suma el total`() {
         val reporte = reportePorCategoria(ejemplo, nov)
         val desglose = DesgloseGastos(
-            listOf(DesgloseCategoria("vivienda", bd("1250.00"), bd("0"), 4, bd("0"))),
+            listOf(DesgloseCategoria("vivienda", bd("1250.00"), bd("0"))),
         )
-        val importancias = mapOf("vivienda" to 4, "comida" to 3, "salidas" to 1)
-        val d = dividirGastoDelMes(reporte, desglose, importancias)
+        val d = dividirGastoDelMes(reporte, desglose)
         assertEquals(reporte.total, d.total)
         // el fijo no pasa de lo que se gastó en la categoría
         assertEquals(bd("900.00"), d.fijo)
-        // salidas (importancia 1): 50 % de 250 = 125 recortable
-        assertTrue(d.recortable >= bd("125.00"))
+        assertEquals(reporte.total - bd("900.00"), d.variable)
     }
 
     @Test
-    fun `sin desglose todo es variable o recortable`() {
+    fun `sin desglose todo es variable`() {
         val reporte = reportePorCategoria(listOf(fila(nov, "salidas", "100")), nov)
-        val d = dividirGastoDelMes(reporte, null, mapOf("salidas" to 5))
+        val d = dividirGastoDelMes(reporte, null)
         assertEquals(bd("0.00"), d.fijo)
         assertEquals(bd("100.00"), d.variable)
-        assertEquals(bd("0.00"), d.recortable)
     }
 
     // ---------- frases de Cashi ----------

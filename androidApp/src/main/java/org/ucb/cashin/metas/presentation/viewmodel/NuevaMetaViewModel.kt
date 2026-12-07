@@ -41,6 +41,7 @@ class NuevaMetaViewModel(
 
     /** En edición: la fecha límite que ya tenía (se puede mantener aunque ya haya pasado). */
     private var fechaOriginal: LocalDate? = null
+    private var montoOriginal: BigDecimal? = null
 
     init {
         if (metaId != null) cargarMeta()
@@ -70,11 +71,12 @@ class NuevaMetaViewModel(
             metaRepository.obtener(id)
                 .onSuccess { meta ->
                     fechaOriginal = meta.fechaLimite
+                    montoOriginal = meta.montoObjetivo
                     _uiState.update {
                         it.copy(
                             cargandoMeta = false,
                             nombre = meta.nombre,
-                            montoObjetivo = montoParaEditar(meta.montoObjetivo),
+                            montoObjetivo = Formato.montoParaCampo(meta.montoObjetivo),
                             fechaLimite = meta.fechaLimite,
                             descripcion = meta.descripcion.orEmpty(),
                         )
@@ -93,7 +95,7 @@ class NuevaMetaViewModel(
         if (estado.guardando || estado.cargandoMeta) return
 
         val nombre = estado.nombre.trim()
-        val monto = Formato.parsearMonto(estado.montoObjetivo)?.takeIf { it.signum() > 0 }
+        val monto = Formato.parsearMonto(estado.montoObjetivo, montoOriginal)?.takeIf { it.signum() > 0 }
         val descripcion = estado.descripcion.trim()
         val fecha = estado.fechaLimite
         val fechaInvalida = fecha != null && fecha != fechaOriginal && !fecha.isAfter(Formato.hoy())
@@ -128,10 +130,6 @@ class NuevaMetaViewModel(
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, error = e.comoErrorApp()) } }
         }
     }
-
-    /** 2500.00 → "2500": el monto como se escribe en el campo, con coma como en el resto de la app. */
-    private fun montoParaEditar(monto: BigDecimal): String =
-        monto.stripTrailingZeros().toPlainString().replace('.', ',')
 
     companion object {
         /** Largo máximo del nombre y de la descripción de una meta. */

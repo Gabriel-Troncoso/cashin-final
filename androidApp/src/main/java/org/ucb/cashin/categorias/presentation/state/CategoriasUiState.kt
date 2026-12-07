@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.designsystem.theme.ColoresCategoria
 import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
 import org.ucb.cashin.model.TipoRegistro
 
 /** Todo lo que la pantalla Mis categorías necesita para dibujarse. */
@@ -23,11 +22,6 @@ data class CategoriasUiState(
     @StringRes val errorNombre: Int? = null,
     val errorGuardar: ErrorApp? = null,
     val guardando: Boolean = false,
-    /** Categoría cuya importancia se está cambiando; null si la hoja está cerrada. */
-    val categoriaEditando: Categoria? = null,
-    val importanciaElegida: Int = IMPORTANCIA_POR_DEFECTO,
-    val guardandoImportancia: Boolean = false,
-    val errorImportancia: ErrorApp? = null,
 )
 
 /** Nombres de ícono que entiende `iconoCategoria()`. */

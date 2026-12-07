@@ -7,7 +7,6 @@ import org.ucb.cashin.auth.presentation.viewmodel.CrearCuentaViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.LoginViewModel
 import org.ucb.cashin.auth.presentation.viewmodel.SesionViewModel
 import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
-import org.ucb.cashin.desafios.presentation.viewmodel.DesafiosViewModel
 import org.ucb.cashin.deudas.presentation.viewmodel.DetalleDeudaViewModel
 import org.ucb.cashin.deudas.presentation.viewmodel.DeudasViewModel
 import org.ucb.cashin.deudas.presentation.viewmodel.FormularioDeudaViewModel
@@ -15,6 +14,7 @@ import org.ucb.cashin.inicio.presentation.viewmodel.InicioViewModel
 import org.ucb.cashin.metas.presentation.viewmodel.DetalleMetaViewModel
 import org.ucb.cashin.metas.presentation.viewmodel.MetasViewModel
 import org.ucb.cashin.metas.presentation.viewmodel.NuevaMetaViewModel
+import org.ucb.cashin.moneda.presentation.viewmodel.MonedaViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.CambiarContrasenaViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.EditarPerfilViewModel
 import org.ucb.cashin.perfil.presentation.viewmodel.PerfilViewModel
@@ -36,7 +36,7 @@ val presentationModule = module {
 
     // Inicio, anotar e historial
     viewModel {
-        InicioViewModel(get(), get(), get(), get(), get(), get(), get(), get())
+        InicioViewModel(get(), get(), get(), get(), get(), get())
     }
     // registroId: null para anotar algo nuevo, o el id de la anotación que se edita.
     viewModel { (registroId: String?) -> AnotarViewModel(get(), get(), get(), registroId, get()) }
@@ -53,7 +53,6 @@ val presentationModule = module {
     viewModelOf(::CategoriasViewModel)
     viewModelOf(::PlanificadosViewModel)
     viewModelOf(::NuevoPlanificadoViewModel)
-    viewModelOf(::DesafiosViewModel)
     viewModelOf(::DeudasViewModel)
     viewModelOf(::DetalleDeudaViewModel)
     viewModelOf(::FormularioDeudaViewModel)
@@ -64,4 +63,5 @@ val presentationModule = module {
     viewModelOf(::RecordatorioViewModel)
     viewModelOf(::TipoCambioViewModel)
     viewModelOf(::RachaViewModel)
+    viewModelOf(::MonedaViewModel)
 }

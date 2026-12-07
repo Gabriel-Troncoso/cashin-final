@@ -25,16 +25,6 @@ class RegistroFirestoreDataSource(private val firestore: FirestoreDataSource) {
         }
     }
 
-    /**
-     * Gastos e ingresos del día [desde] en adelante (hora de Bolivia), por fecha del movimiento
-     * o por cuándo se anotó. Los usan los desafíos para medir lo que ya se hizo en la semana o el mes.
-     */
-    suspend fun listarDesde(desde: LocalDate): Result<List<Registro>> = llamada {
-        firestore.operar(registros) {
-            lista(registros).filter { it.fechaHora.dia() >= desde || (it.creadoEn ?: it.fechaHora).dia() >= desde }
-        }
-    }
-
     /** Una anotación por su id, para poder editarla. */
     suspend fun obtener(id: String): Result<Registro> = llamada {
         firestore.operar(registros) { fila(registros, id) }

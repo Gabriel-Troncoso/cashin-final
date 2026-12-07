@@ -92,7 +92,7 @@ class AnotarViewModel(
                         it.copy(
                             cargandoRegistro = false,
                             tipo = registro.tipo,
-                            monto = montoParaEditar(registro.monto),
+                            monto = Formato.montoParaCampo(registro.monto),
                             categoriaId = registro.categoriaId,
                             medioPago = registro.medioPago,
                             nota = registro.nota.orEmpty(),
@@ -161,7 +161,7 @@ class AnotarViewModel(
         val estado = _uiState.value
         if (estado.cargando || estado.eliminando) return
 
-        val monto = Formato.parsearMonto(estado.monto)?.takeIf { it.signum() > 0 }
+        val monto = Formato.parsearMonto(estado.monto, original?.monto)?.takeIf { it.signum() > 0 }
         val categoriaId = estado.categoriaId
         val medioPago = estado.medioPago
         if (monto == null || categoriaId == null || medioPago == null) {
@@ -254,10 +254,6 @@ class AnotarViewModel(
         registroRepository.contarCreadosHoy()
             .map { cantidad -> cantidad <= MAX_REGISTROS_CON_XP }
             .getOrDefault(false)
-
-    /** 20.50 → "20,5": el monto como se escribe en el campo, con coma como en el resto de la app. */
-    private fun montoParaEditar(monto: BigDecimal): String =
-        monto.stripTrailingZeros().toPlainString().replace('.', ',')
 
     companion object {
         const val MAX_NOTA = 200

@@ -25,16 +25,6 @@ class CategoriaFirestoreDataSource(private val firestore: FirestoreDataSource) {
         }
     }
 
-    /** Guarda la importancia que la persona eligió; las categorías del sistema no se modifican. */
-    suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = llamada {
-        firestore.operar(categorias) {
-            propietario(usuarioId)
-            validar(importancia in 1..5)
-            guardar(categorias, fila(categorias, categoriaId).copy(importancia = importancia))
-            Unit
-        }
-    }
-
     /** Crea una categoría propia. El nombre no se repite para el mismo tipo. */
     suspend fun crear(categoria: NuevaCategoria): Result<Unit> = llamada {
         firestore.operar { crearCategoria(categoria) }

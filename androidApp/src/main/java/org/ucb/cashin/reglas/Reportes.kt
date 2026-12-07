@@ -1,7 +1,6 @@
 package org.ucb.cashin.reglas
 
 import org.ucb.cashin.model.GastoCategoriaMes
-import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
 import org.ucb.cashin.model.TotalesMes
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -62,14 +61,12 @@ data class MesResumen(
     val sobrante: BigDecimal get() = ingresos - gastos
 }
 
-/** El gasto del mes separado en fijo, variable y recortable. Las tres partes suman el total del mes. */
+/** El gasto del mes separado en fijo y variable. Las dos partes suman el total del mes. */
 data class DivisionGastoMes(
     val fijo: BigDecimal,
-    /** Lo variable que no se considera recortable. */
     val variable: BigDecimal,
-    val recortable: BigDecimal,
 ) {
-    val total: BigDecimal get() = fijo + variable + recortable
+    val total: BigDecimal get() = fijo + variable
 }
 
 /** Qué frase de Cashi corresponde al reporte. Cada valor tiene su texto en strings.xml. */
@@ -204,31 +201,24 @@ fun ultimosMeses(totales: List<TotalesMes>, hasta: YearMonth, cantidad: Int = ME
 }
 
 /**
- * Separa el gasto de cada categoría del mes en fijo, variable y recortable:
+ * Separa el gasto de cada categoría del mes en fijo y variable:
  * - fijo: hasta lo comprometido en pagos planificados de esa categoría ([desglose]);
- * - recortable: la parte de lo variable que su importancia permite recortar ([porcentajeRecortable]);
  * - variable: el resto.
- * Las tres partes suman exactamente el total del reporte.
+ * Las dos partes suman exactamente el total del reporte.
  */
 fun dividirGastoDelMes(
     reporte: ReporteCategorias,
     desglose: DesgloseGastos?,
-    importancias: Map<String, Int>,
 ): DivisionGastoMes {
     val fijos: Map<String, BigDecimal> = desglose?.porCategoria?.associate { it.categoriaId to it.fijo }.orEmpty()
     var fijo = CERO
     var variable = CERO
-    var recortable = CERO
     reporte.porciones.forEach { p ->
         val f = p.total.min(fijos[p.categoriaId] ?: CERO)
-        val resto = p.total - f
-        val importancia = importancias[p.categoriaId] ?: IMPORTANCIA_POR_DEFECTO
-        val r = (resto * porcentajeRecortable(importancia)).divide(CIEN, 2, RoundingMode.HALF_UP)
         fijo += f
-        recortable += r
-        variable += resto - r
+        variable += p.total - f
     }
-    return DivisionGastoMes(fijo.dos(), variable.dos(), recortable.dos())
+    return DivisionGastoMes(fijo.dos(), variable.dos())
 }
 
 /**

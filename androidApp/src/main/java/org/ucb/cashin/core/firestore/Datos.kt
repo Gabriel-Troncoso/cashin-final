@@ -40,7 +40,6 @@ internal val aportes = Tabla("aporte_meta", AporteMeta.serializer(), AporteMeta:
 internal val deudas = Tabla("deuda", Deuda.serializer(), Deuda::id)
 internal val abonos = Tabla("abono_deuda", AbonoDeuda.serializer(), AbonoDeuda::id)
 internal val aumentos = Tabla("aumento_deuda", AumentoDeuda.serializer(), AumentoDeuda::id)
-internal val retos = Tabla("desafio", Desafio.serializer(), Desafio::id)
 
 internal fun nuevoId() = UUID.randomUUID().toString()
 internal fun Instant.dia() = atZone(ZONA_BOLIVIA).toLocalDate()

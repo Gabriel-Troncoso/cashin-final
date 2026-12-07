@@ -62,9 +62,6 @@ data class PerfilEditable(
     val avatar: String,
 )
 
-/** Importancia con la que arranca una categoría propia. */
-const val IMPORTANCIA_POR_DEFECTO = 3
-
 /** Tabla `categoria`. `usuarioId == null` → categoría del sistema (no se edita). */
 @Serializable
 data class Categoria(
@@ -75,19 +72,9 @@ data class Categoria(
     val icono: String? = null,
     val color: String? = null,
     val archivada: Boolean = false,
-    /** Del 1 al 5: el valor inicial o, si la persona lo cambió, el suyo. Solo aplica a gastos. */
-    val importancia: Int = IMPORTANCIA_POR_DEFECTO,
 ) {
     val esDelSistema: Boolean get() = usuarioId == null
 }
-
-/** Tabla `categoria_importancia`: la importancia que una persona eligió para una categoría. */
-@Serializable
-data class ImportanciaCategoria(
-    @SerialName("usuario_id") val usuarioId: String,
-    @SerialName("categoria_id") val categoriaId: String,
-    val importancia: Int,
-)
 
 @Serializable
 data class NuevaCategoria(
@@ -270,30 +257,3 @@ data class CambiosDeuda(
     @SerialName("fecha_limite") val fechaLimite: LocalDate? = null,
 )
 
-/** Tabla `desafio`. Los desafíos se asignan y evalúan en la app. */
-@Serializable
-data class Desafio(
-    val id: String,
-    @SerialName("usuario_id") val usuarioId: String,
-    val titulo: String,
-    val descripcion: String? = null,
-    val periodo: PeriodoDesafio,
-    val regla: ReglaDesafio,
-    @SerialName("categoria_id") val categoriaId: String? = null,
-    @SerialName("monto_limite") val montoLimite: BigDecimal? = null,
-    @SerialName("dias_objetivo") val diasObjetivo: Int? = null,
-    @SerialName("fecha_inicio") val fechaInicio: LocalDate,
-    @SerialName("fecha_fin") val fechaFin: LocalDate,
-    @SerialName("xp_recompensa") val xpRecompensa: Int = 50,
-    val estado: EstadoDesafio = EstadoDesafio.ACTIVO,
-    @SerialName("creado_en") val creadoEn: Instant? = null,
-    /** Lo asignó el sistema al empezar la semana o el mes. */
-    val automatico: Boolean = false,
-    /** Qué reto del catálogo es (PlantillaDesafio.name), si lo asignó el sistema. */
-    val plantilla: String? = null,
-    /**
-     * Retos de límite: categorías que no cuentan (importancia 4 o 5 al asignarse) y tampoco cuentan
-     * los pagos planificados. Null = cuenta todo.
- */
-    @SerialName("categorias_excluidas") val categoriasExcluidas: List<String>? = null,
-)

@@ -45,7 +45,6 @@ class GastosFijosTest {
         )
     }
 
-    private val importancias = mapOf("vivienda" to 4, "comida" to 3, "salidas" to 1)
     private val planAlquilerYWifi = listOf(planificado("vivienda", "900"), planificado("vivienda", "350"))
     private val historiaEjemplo = historia("vivienda", "1250") + historia("comida", "800") + historia("salidas", "300")
 
@@ -65,42 +64,25 @@ class GastosFijosTest {
     }
 
     @Test
-    fun `el porcentaje recortable baja a medida que sube la importancia`() {
-        assertEquals(
-            listOf(50, 30, 15, 5, 0),
-            (1..5).map { porcentajeRecortable(it).toInt() },
-        )
-    }
-
-    @Test
-    fun `ejemplo aprobado separa fijo, variable y recorte posible`() {
-        val d = desglosarGastos(planAlquilerYWifi, historiaEjemplo, importancias, hoy)
+    fun `ejemplo aprobado separa fijo y variable`() {
+        val d = desglosarGastos(planAlquilerYWifi, historiaEjemplo, hoy)
 
         assertEquals(bd("1250.00"), d.fijoMensual)
         assertEquals(bd("1100.00"), d.variableMensual)
-        assertEquals(bd("270.00"), d.margenRecortable) // 800 × 15 % + 300 × 50 %
     }
 
     @Test
     fun `un alquiler anotado a mano y luego planificado no se cuenta dos veces`() {
-        val d = desglosarGastos(listOf(planificado("vivienda", "900")), historia("vivienda", "900"), importancias, hoy)
+        val d = desglosarGastos(listOf(planificado("vivienda", "900")), historia("vivienda", "900"), hoy)
 
         assertEquals(bd("900.00"), d.fijoMensual)
         assertEquals(bd("0.00"), d.variableMensual)
-        assertEquals(bd("0.00"), d.margenRecortable)
     }
 
     @Test
     fun `lo que excede al fijo en la misma categoria sigue siendo variable`() {
-        val d = desglosarGastos(listOf(planificado("comida", "200")), historia("comida", "1000"), importancias, hoy)
+        val d = desglosarGastos(listOf(planificado("comida", "200")), historia("comida", "1000"), hoy)
 
         assertEquals(bd("800.00"), d.variableMensual)
-    }
-
-    @Test
-    fun `una categoria sin importancia conocida usa el valor por defecto`() {
-        val d = desglosarGastos(emptyList(), historia("nueva", "100"), emptyMap(), hoy)
-
-        assertEquals(bd("15.00"), d.margenRecortable)
     }
 }

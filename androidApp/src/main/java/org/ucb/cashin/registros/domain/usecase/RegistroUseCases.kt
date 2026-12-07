@@ -13,10 +13,6 @@ class OperacionListarRegistroUseCase(private val repository: RegistroRepository)
     suspend operator fun invoke(limite: Long? = null): Result<List<Registro>> = repository.listar(limite)
 }
 
-class OperacionListarDesdeRegistroUseCase(private val repository: RegistroRepository) {
-    suspend operator fun invoke(desde: LocalDate): Result<List<Registro>> = repository.listarDesde(desde)
-}
-
 class OperacionObtenerRegistroUseCase(private val repository: RegistroRepository) {
     suspend operator fun invoke(id: String): Result<Registro> = repository.obtener(id)
 }
@@ -36,7 +32,6 @@ class OperacionEliminarRegistroUseCase(private val repository: RegistroRepositor
 class RegistroUseCases(repository: RegistroRepository) {
     val crear = OperacionCrearRegistroUseCase(repository)
     val listar = OperacionListarRegistroUseCase(repository)
-    val listarDesde = OperacionListarDesdeRegistroUseCase(repository)
     val obtener = OperacionObtenerRegistroUseCase(repository)
     val contarCreadosHoy = OperacionContarCreadosHoyRegistroUseCase(repository)
     val actualizar = OperacionActualizarRegistroUseCase(repository)

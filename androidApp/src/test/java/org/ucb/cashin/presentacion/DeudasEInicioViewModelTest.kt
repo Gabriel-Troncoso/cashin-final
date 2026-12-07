@@ -12,11 +12,6 @@ import org.junit.Test
 import org.ucb.cashin.configuracion.domain.usecase.ConfiguracionUseCases
 import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.core.util.Formato
-import org.ucb.cashin.desafios.domain.usecase.DesafioUseCases
-import org.ucb.cashin.desafios.domain.usecase.RenovadorDesafios
-import org.ucb.cashin.desafios.presentation.state.DesafiosEffect
-import org.ucb.cashin.desafios.presentation.state.DesafiosEvent
-import org.ucb.cashin.desafios.presentation.viewmodel.DesafiosViewModel
 import org.ucb.cashin.deudas.domain.usecase.DeudaUseCases
 import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEffect
 import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEvent
@@ -35,14 +30,9 @@ import org.ucb.cashin.inicio.presentation.state.NivelesVistos
 import org.ucb.cashin.inicio.presentation.viewmodel.InicioViewModel
 import org.ucb.cashin.metas.domain.usecase.MetaUseCases
 import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.model.Desafio
-import org.ucb.cashin.model.EstadoDesafio
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.EstadoMeta
-import org.ucb.cashin.model.PeriodoDesafio
 import org.ucb.cashin.model.Perfil
-import org.ucb.cashin.model.ProgresoDesafio
-import org.ucb.cashin.model.ReglaDesafio
 import org.ucb.cashin.model.ResumenDeuda
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.model.TotalesMes
@@ -51,88 +41,10 @@ import org.ucb.cashin.recordatorio.domain.usecase.ActividadRecordatorioUseCases
 import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DesafiosDeudasEInicioViewModelTest {
+class DeudasEInicioViewModelTest {
     @get:Rule val main = ReglaMain()
 
     private val hoy = Formato.hoy()
-
-    private fun desafio(
-        id: String,
-        periodo: PeriodoDesafio = PeriodoDesafio.SEMANAL,
-        estado: EstadoDesafio = EstadoDesafio.ACTIVO,
-        limite: String? = "100",
-    ) = Desafio(
-        id = id, usuarioId = "u1", titulo = "Reto $id", periodo = periodo, regla = ReglaDesafio.LIMITE_CATEGORIA,
-        categoriaId = "c1", montoLimite = limite?.let { BigDecimal(it) }, fechaInicio = hoy.minusDays(2),
-        fechaFin = hoy.plusDays(4), estado = estado,
-    )
-
-    // ---------- Desafíos
-
-    private fun desafiosVm(repo: DesafioFalso, llegaron: List<Desafio> = emptyList()) =
-        DesafiosViewModel(DesafioUseCases(repo), RenovadorDesafios { llegaron })
-
-    @Test fun desafiosCargaActivosNuevosYResultados() = runTest {
-        val repo = DesafioFalso().apply {
-            activos = Result.success(listOf(desafio("mes", PeriodoDesafio.MENSUAL), desafio("semana")))
-            progresos = Result.success(listOf(ProgresoDesafio("semana", BigDecimal("40"), 2)))
-            historial = Result.success(listOf(desafio("h1", estado = EstadoDesafio.CUMPLIDO), desafio("h2", estado = EstadoDesafio.FALLIDO)))
-            evaluados = Result.success(listOf(desafio("h1", estado = EstadoDesafio.CUMPLIDO), desafio("x", estado = EstadoDesafio.DESCARTADO)))
-        }
-        val vm = desafiosVm(repo, llegaron = listOf(desafio("semana")))
-
-        vm.emitEvent(DesafiosEvent.Cargar)
-        advanceUntilIdle()
-
-        val estado = vm.uiState.value
-        assertEquals(listOf("semana", "mes"), estado.activos.map { it.id })
-        assertEquals(listOf("semana"), estado.semanales.map { it.id })
-        assertEquals(setOf("semana"), estado.nuevos)
-        assertEquals(listOf("h1"), estado.resultadosPorMostrar.map { it.id })
-        assertEquals(1, estado.cumplidos)
-        assertEquals(1, estado.cumplidosSeguidos)
-        assertFalse(estado.cargando)
-    }
-
-    @Test fun desafiosPasaAlSiguienteResultadoYCierraElAviso() = runTest {
-        val repo = DesafioFalso().apply {
-            evaluados = Result.success(listOf(desafio("a", estado = EstadoDesafio.CUMPLIDO), desafio("b", estado = EstadoDesafio.FALLIDO)))
-        }
-        val vm = desafiosVm(repo, llegaron = listOf(desafio("n")))
-        vm.emitEvent(DesafiosEvent.Cargar)
-        advanceUntilIdle()
-
-        vm.emitEvent(DesafiosEvent.ResultadoVisto)
-        vm.emitEvent(DesafiosEvent.NuevosVistos)
-
-        assertEquals(listOf("b"), vm.uiState.value.resultadosPorMostrar.map { it.id })
-        assertTrue(vm.uiState.value.nuevos.isEmpty())
-    }
-
-    @Test fun desafiosDescartaYMuestraErrorSiFalla() = runTest {
-        val repo = DesafioFalso().apply { descarte = falla }
-        val vm = desafiosVm(repo)
-
-        vm.emitEvent(DesafiosEvent.Descartar("semana"))
-        advanceUntilIdle()
-
-        assertEquals("semana", repo.descartado)
-        assertEquals(ErrorApp.DESCONOCIDO, vm.uiState.value.errorAccion)
-        assertNull(vm.uiState.value.descartando)
-    }
-
-    @Test fun desafiosMuestraErrorSiNoSeLeenYVuelveAtras() = runTest {
-        val repo = DesafioFalso().apply { activos = falla }
-        val vm = desafiosVm(repo)
-        val efectos = efectosDe(vm.effect)
-
-        vm.emitEvent(DesafiosEvent.Cargar)
-        vm.emitEvent(DesafiosEvent.Volver)
-        advanceUntilIdle()
-
-        assertEquals(ErrorApp.DESCONOCIDO, vm.uiState.value.error)
-        assertEquals(listOf<DesafiosEffect>(DesafiosEffect.NavegarAtras), efectos)
-    }
 
     // ---------- Deudas
 
@@ -334,7 +246,6 @@ class DesafiosDeudasEInicioViewModelTest {
 
     private fun inicioVm(
         perfil: PerfilFalso = PerfilFalso(),
-        desafios: DesafioFalso = DesafioFalso(),
         metas: MetaFalsa = MetaFalsa(),
         vistos: NivelesVistos = NivelesVistos(),
         resumen: ResumenFalso = ResumenFalso(),
@@ -342,8 +253,6 @@ class DesafiosDeudasEInicioViewModelTest {
     ) = InicioViewModel(
         PerfilUseCases(perfil),
         ResumenUseCases(resumen),
-        DesafioUseCases(desafios),
-        RenovadorDesafios { emptyList() },
         MetaUseCases(metas),
         vistos,
         ActividadRecordatorioUseCases(recordatorio),
@@ -405,24 +314,6 @@ class DesafiosDeudasEInicioViewModelTest {
         assertEquals(35, vm.uiState.value.xpGanado)
     }
 
-    @Test fun inicioEligeElRetoMasCercaDelLimite() = runTest {
-        val desafios = DesafioFalso().apply {
-            activos = Result.success(listOf(desafio("tranquilo"), desafio("apretado")))
-            progresos = Result.success(
-                listOf(
-                    ProgresoDesafio("tranquilo", BigDecimal("10"), 1),
-                    ProgresoDesafio("apretado", BigDecimal("90"), 3),
-                ),
-            )
-        }
-        val vm = inicioVm(desafios = desafios)
-
-        vm.emitEvent(InicioEvent.Cargar)
-        advanceUntilIdle()
-
-        assertEquals("apretado", vm.uiState.value.retoPrincipal?.id)
-    }
-
     @Test fun inicioMuestraErrorSiNoSeLeeElPerfil() = runTest {
         val vm = inicioVm(perfil = PerfilFalso(falla))
 
@@ -433,34 +324,17 @@ class DesafiosDeudasEInicioViewModelTest {
         assertFalse(vm.uiState.value.cargando)
     }
 
-    @Test fun inicioNavegaYDaPorVistosLosAvisos() = runTest {
-        val desafios = DesafioFalso().apply {
-            evaluados = Result.success(listOf(desafio("a", estado = EstadoDesafio.CUMPLIDO), desafio("b", estado = EstadoDesafio.FALLIDO)))
-        }
-        val vm = inicioVm(desafios = desafios)
+    @Test fun inicioNavegaALaMetaALaNuevaMetaYALaRacha() = runTest {
+        val vm = inicioVm()
         val efectos = efectosDe(vm.effect)
-        vm.emitEvent(InicioEvent.Cargar)
-        advanceUntilIdle()
-        assertEquals(2, vm.uiState.value.resultadosDesafios.size)
 
-        vm.emitEvent(InicioEvent.ResultadoVisto)
-        vm.emitEvent(InicioEvent.OtroReto)
         vm.emitEvent(InicioEvent.AbrirMeta("m1"))
         vm.emitEvent(InicioEvent.NuevaMeta)
         vm.emitEvent(InicioEvent.AbrirRacha)
-        vm.emitEvent(InicioEvent.AbrirDesafios)
         advanceUntilIdle()
 
-        assertTrue(vm.uiState.value.resultadosDesafios.isEmpty())
-        assertFalse(vm.uiState.value.hayDesafiosNuevos)
         assertEquals(
-            listOf(
-                InicioEffect.NavegarADesafios,
-                InicioEffect.NavegarAMeta("m1"),
-                InicioEffect.NavegarANuevaMeta,
-                InicioEffect.NavegarARacha,
-                InicioEffect.NavegarADesafios,
-            ),
+            listOf(InicioEffect.NavegarAMeta("m1"), InicioEffect.NavegarANuevaMeta, InicioEffect.NavegarARacha),
             efectos,
         )
     }

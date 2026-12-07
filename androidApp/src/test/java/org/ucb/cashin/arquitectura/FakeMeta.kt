@@ -12,7 +12,6 @@ open class FakeMeta : MetaRepository {
     override suspend fun listarAvances(): Result<List<AvanceMeta>> = error("Operación inesperada: listarAvances")
     override suspend fun obtenerAvance(metaId: String): Result<AvanceMeta> = error("Operación inesperada: obtenerAvance")
     override suspend fun listarAportes(metaId: String): Result<List<AporteMeta>> = error("Operación inesperada: listarAportes")
-    override suspend fun listarAhorrosDesde(desde: LocalDate): Result<List<AporteMeta>> = error("Operación inesperada: listarAhorrosDesde")
     override suspend fun obtener(metaId: String): Result<Meta> = error("Operación inesperada: obtener")
     override suspend fun actualizar(metaId: String, cambios: NuevaMeta): Result<Meta> = error("Operación inesperada: actualizar")
     override suspend fun crear(nueva: NuevaMeta): Result<Meta> = error("Operación inesperada: crear")

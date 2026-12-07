@@ -6,7 +6,6 @@ import org.ucb.cashin.registros.domain.repository.RegistroRepository
 open class FakeRegistro : RegistroRepository {
     override suspend fun crear(nuevo: NuevoRegistro): Result<Registro> = error("Operación inesperada: crear")
     override suspend fun listar(limite: Long?): Result<List<Registro>> = error("Operación inesperada: listar")
-    override suspend fun listarDesde(desde: LocalDate): Result<List<Registro>> = error("Operación inesperada: listarDesde")
     override suspend fun obtener(id: String): Result<Registro> = error("Operación inesperada: obtener")
     override suspend fun contarCreadosHoy(): Result<Int> = error("Operación inesperada: contarCreadosHoy")
     override suspend fun actualizar(id: String, cambios: NuevoRegistro): Result<Registro> = error("Operación inesperada: actualizar")

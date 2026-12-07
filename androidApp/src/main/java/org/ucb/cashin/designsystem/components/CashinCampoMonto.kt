@@ -36,7 +36,6 @@ fun CashinCampoMonto(
     onValorCambio: (String) -> Unit,
     modifier: Modifier = Modifier,
     etiqueta: String? = null,
-    moneda: String = "BOB",
     error: String? = null,
     colorMonto: Color = MaterialTheme.colorScheme.onBackground,
     habilitado: Boolean = true,
@@ -68,7 +67,7 @@ fun CashinCampoMonto(
                 modifier = Modifier.padding(horizontal = 18.dp),
             ) {
                 Text(
-                    text = Formato.simboloMoneda(moneda),
+                    text = Formato.simboloMoneda(),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

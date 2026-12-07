@@ -42,7 +42,6 @@ class AnotarEdicionTest {
                 override suspend fun listarConArchivadas(tipo: TipoRegistro) = listar(tipo)
                 override suspend fun crear(categoria: NuevaCategoria): Result<Unit> = error("No usado")
                 override suspend fun archivar(id: String, archivada: Boolean): Result<Unit> = error("No usado")
-                override suspend fun fijarImportancia(usuarioId: String, categoriaId: String, importancia: Int): Result<Unit> = error("No usado")
             }
             val vm = AnotarViewModel(RegistroUseCases(repo), CategoriaUseCases(categorias), PerfilUseCases(FakePerfil()), "r1")
             val efectos = mutableListOf<AnotarEffect>()

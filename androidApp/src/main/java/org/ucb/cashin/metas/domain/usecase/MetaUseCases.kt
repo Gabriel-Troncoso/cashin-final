@@ -22,10 +22,6 @@ class OperacionListarAportesMetaUseCase(private val repository: MetaRepository) 
     suspend operator fun invoke(metaId: String): Result<List<AporteMeta>> = repository.listarAportes(metaId)
 }
 
-class OperacionListarAhorrosDesdeMetaUseCase(private val repository: MetaRepository) {
-    suspend operator fun invoke(desde: LocalDate): Result<List<AporteMeta>> = repository.listarAhorrosDesde(desde)
-}
-
 class OperacionObtenerMetaUseCase(private val repository: MetaRepository) {
     suspend operator fun invoke(metaId: String): Result<Meta> = repository.obtener(metaId)
 }
@@ -54,7 +50,6 @@ class MetaUseCases(repository: MetaRepository) {
     val listarAvances = OperacionListarAvancesMetaUseCase(repository)
     val obtenerAvance = OperacionObtenerAvanceMetaUseCase(repository)
     val listarAportes = OperacionListarAportesMetaUseCase(repository)
-    val listarAhorrosDesde = OperacionListarAhorrosDesdeMetaUseCase(repository)
     val obtener = OperacionObtenerMetaUseCase(repository)
     val actualizar = OperacionActualizarMetaUseCase(repository)
     val crear = OperacionCrearMetaUseCase(repository)

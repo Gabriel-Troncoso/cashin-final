@@ -15,7 +15,6 @@ class MetaRepositoryImpl(private val source: MetaFirestoreDataSource) : MetaRepo
     override suspend fun listarAvances(): Result<List<AvanceMeta>> = source.listarAvances()
     override suspend fun obtenerAvance(metaId: String): Result<AvanceMeta> = source.obtenerAvance(metaId)
     override suspend fun listarAportes(metaId: String): Result<List<AporteMeta>> = source.listarAportes(metaId)
-    override suspend fun listarAhorrosDesde(desde: LocalDate): Result<List<AporteMeta>> = source.listarAhorrosDesde(desde)
     override suspend fun obtener(metaId: String): Result<Meta> = source.obtener(metaId)
     override suspend fun actualizar(metaId: String, cambios: NuevaMeta): Result<Meta> = source.actualizar(metaId, cambios)
     override suspend fun crear(nueva: NuevaMeta): Result<Meta> = source.crear(nueva)

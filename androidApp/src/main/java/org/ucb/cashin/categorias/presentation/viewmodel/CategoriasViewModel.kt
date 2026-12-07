@@ -15,7 +15,6 @@ import org.ucb.cashin.R
 import org.ucb.cashin.auth.domain.usecase.ObtenerUsuarioActualUseCase
 import org.ucb.cashin.categorias.domain.usecase.ArchivarCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.CrearCategoriaUseCase
-import org.ucb.cashin.categorias.domain.usecase.FijarImportanciaCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.ListarCategoriasUseCase
 import org.ucb.cashin.categorias.presentation.state.CategoriasEffect
 import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
@@ -24,7 +23,6 @@ import org.ucb.cashin.categorias.presentation.state.ICONOS
 import org.ucb.cashin.categorias.presentation.state.mismoNombre
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
 import org.ucb.cashin.model.NuevaCategoria
 import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
@@ -37,7 +35,6 @@ class CategoriasViewModel(
     private val listarCategorias: ListarCategoriasUseCase,
     private val crearCategoria: CrearCategoriaUseCase,
     private val archivarCategoria: ArchivarCategoriaUseCase,
-    private val fijarImportancia: FijarImportanciaCategoriaUseCase,
     private val obtenerUsuarioActual: ObtenerUsuarioActualUseCase,
 ) : ViewModel() {
 
@@ -64,10 +61,6 @@ class CategoriasViewModel(
             is CategoriasEvent.CambiarColor -> onColorCambio(evento.color)
             CategoriasEvent.Crear -> crear()
             is CategoriasEvent.Archivar -> archivar(evento.categoria, evento.archivada)
-            is CategoriasEvent.AbrirImportancia -> abrirImportancia(evento.categoria)
-            is CategoriasEvent.CambiarImportancia -> onImportanciaCambio(evento.importancia)
-            CategoriasEvent.GuardarImportancia -> guardarImportancia()
-            CategoriasEvent.CerrarImportancia -> cerrarImportancia()
             CategoriasEvent.Volver -> emitEffect(CategoriasEffect.NavegarAtras)
         }
     }
@@ -165,54 +158,6 @@ class CategoriasViewModel(
             archivarCategoria(categoria, archivada)
                 .onSuccess { cargar() }
                 .onFailure { e -> _uiState.update { it.copy(errorAccion = e.comoErrorApp()) } }
-        }
-    }
-
-    private fun abrirImportancia(categoria: Categoria) = _uiState.update {
-        it.copy(categoriaEditando = categoria, importanciaElegida = categoria.importancia, errorImportancia = null)
-    }
-
-    private fun onImportanciaCambio(valor: Int) = _uiState.update { it.copy(importanciaElegida = valor, errorImportancia = null) }
-
-    private fun cerrarImportancia() {
-        if (_uiState.value.guardandoImportancia) return
-        _uiState.update { it.copy(categoriaEditando = null) }
-    }
-
-    /** Si no cambió nada solo cierra. Si falla, la hoja sigue abierta con lo elegido. */
-    private fun guardarImportancia() {
-        val estado = _uiState.value
-        val categoria = estado.categoriaEditando ?: return
-        if (estado.guardandoImportancia) return
-
-        val importancia = estado.importanciaElegida
-        if (importancia == categoria.importancia) {
-            _uiState.update { it.copy(categoriaEditando = null) }
-            return
-        }
-        val usuarioId = obtenerUsuarioActual()
-        if (usuarioId == null) {
-            _uiState.update { it.copy(errorImportancia = ErrorApp.SIN_PERMISO) }
-            return
-        }
-
-        viewModelScope.launch {
-            _uiState.update { it.copy(guardandoImportancia = true, errorImportancia = null) }
-            fijarImportancia(usuarioId, categoria.id, importancia)
-                .onSuccess {
-                    _uiState.update { actual ->
-                        actual.copy(
-                            guardandoImportancia = false,
-                            categoriaEditando = null,
-                            categorias = actual.categorias.map { c ->
-                                if (c.id == categoria.id) c.copy(importancia = importancia) else c
-                            },
-                        )
-                    }
-                }
-                .onFailure { e ->
-                    _uiState.update { it.copy(guardandoImportancia = false, errorImportancia = e.comoErrorApp()) }
-                }
         }
     }
 
