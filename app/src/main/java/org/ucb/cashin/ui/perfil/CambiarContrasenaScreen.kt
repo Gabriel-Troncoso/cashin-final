@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.perfil
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.AuthRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.comoErrorApp
 import org.ucb.cashin.ui.components.CashinBoton
@@ -79,17 +78,13 @@ class CambiarContrasenaViewModel(private val auth: AuthRepository) : ViewModel()
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, error = e.comoErrorApp()) } }
         }
     }
-
-    companion object {
-        val Factory = fabricaDe { CambiarContrasenaViewModel(it.authRepository) }
-    }
 }
 
 @Composable
 fun CambiarContrasenaScreen(
     onAtras: () -> Unit,
     onGuardada: () -> Unit,
-    viewModel: CambiarContrasenaViewModel = viewModel(factory = CambiarContrasenaViewModel.Factory),
+    viewModel: CambiarContrasenaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(estado.guardada) { if (estado.guardada) onGuardada() }

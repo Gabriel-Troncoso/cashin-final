@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.deudas
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ResumenDeuda
@@ -60,7 +60,7 @@ fun DeudasScreen(
     onAtras: () -> Unit,
     onDeudaClick: (deudaId: String) -> Unit,
     onNueva: (tipo: TipoDeuda) -> Unit,
-    viewModel: DeudasViewModel = viewModel(factory = DeudasViewModel.Factory),
+    viewModel: DeudasViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

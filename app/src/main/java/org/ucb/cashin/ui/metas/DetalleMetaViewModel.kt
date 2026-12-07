@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.MetaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.AporteMeta
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.ErrorApp
@@ -181,9 +180,5 @@ class DetalleMetaViewModel(
     companion object {
         /** Largo máximo de la nota de un aporte. */
         const val MAX_NOTA = 200
-
-        fun fabrica(metaId: String) = fabricaDe {
-            DetalleMetaViewModel(it.metaRepository, metaId)
-        }
     }
 }

@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.perfil
 
+import org.koin.compose.viewmodel.koinViewModel
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -46,13 +47,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.ucb.cashin.R
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.reglas.AjusteRecordatorio
 import org.ucb.cashin.ui.components.CashinBoton
@@ -70,7 +69,7 @@ data class RecordatorioUiState(
     val guardado: Boolean = false,
 )
 
-/** Recordatorio diario: se guarda en el teléfono y programa la alarma al guardar. */
+/** Recordatorio diario: se guarda en el teléfono y programa el aviso al guardar. */
 class RecordatorioViewModel(private val local: RecordatorioLocal) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -91,10 +90,6 @@ class RecordatorioViewModel(private val local: RecordatorioLocal) : ViewModel() 
         local.guardar(_uiState.value.ajuste)
         _uiState.update { it.copy(guardado = true) }
     }
-
-    companion object {
-        val Factory = fabricaDe { RecordatorioViewModel(it.recordatorio) }
-    }
 }
 
 /** "Recordarme anotar": encender, elegir la hora y los días. Pide permiso de notificaciones si hace falta. */
@@ -102,7 +97,7 @@ class RecordatorioViewModel(private val local: RecordatorioLocal) : ViewModel() 
 fun RecordatorioScreen(
     onAtras: () -> Unit,
     onGuardado: () -> Unit,
-    viewModel: RecordatorioViewModel = viewModel(factory = RecordatorioViewModel.Factory),
+    viewModel: RecordatorioViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val contexto = LocalContext.current

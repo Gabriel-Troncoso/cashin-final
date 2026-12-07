@@ -1,5 +1,7 @@
 package org.ucb.cashin.ui.registros
 
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -46,7 +48,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.MedioPago
@@ -78,7 +79,7 @@ fun AnotarScreen(
     registroId: String? = null,
     onEliminado: () -> Unit = {},
     onAtras: (() -> Unit)? = null,
-    viewModel: AnotarViewModel = viewModel(factory = AnotarViewModel.fabrica(registroId)),
+    viewModel: AnotarViewModel = koinViewModel { parametersOf(registroId) },
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

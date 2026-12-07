@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.metas
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.EstadoMeta
@@ -61,7 +61,7 @@ fun MetasScreen(
     onMetaClick: (metaId: String) -> Unit,
     /** false cuando va dentro de la pestaña "Metas | Desafíos", que ya tiene su propio título. */
     mostrarTitulo: Boolean = true,
-    viewModel: MetasViewModel = viewModel(factory = MetasViewModel.Factory),
+    viewModel: MetasViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

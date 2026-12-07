@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.MetaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.EstadoMeta
@@ -71,10 +70,4 @@ class MetasViewModel(
     }
 
     fun onVerCompletadasCambio() = _uiState.update { it.copy(verCompletadas = !it.verCompletadas) }
-
-    companion object {
-        val Factory = fabricaDe {
-            MetasViewModel(it.metaRepository)
-        }
-    }
 }

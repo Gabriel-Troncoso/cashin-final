@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.AuthRepository
 import org.ucb.cashin.data.CategoriaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.IMPORTANCIA_POR_DEFECTO
@@ -50,7 +49,7 @@ val ICONOS = listOf(
     "laptop", "star", "family", "key", "trending", "refund", "more",
 )
 
-/** Igual que varchar(50) de la columna categoria.nombre. */
+/** Largo máximo del nombre de una categoría. */
 private const val MAX_NOMBRE = 50
 
 /**
@@ -218,8 +217,4 @@ class CategoriasViewModel(
     /** Activas primero (del sistema y luego propias); las archivadas van al final. */
     private fun ordenar(lista: List<Categoria>): List<Categoria> =
         lista.sortedWith(compareBy({ it.archivada }, { !it.esDelSistema }, { it.nombre.lowercase() }))
-
-    companion object {
-        val Factory = fabricaDe { CategoriasViewModel(it.categoriaRepository, it.authRepository) }
-    }
 }

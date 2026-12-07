@@ -1,10 +1,10 @@
 package org.ucb.cashin.navigation
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.data.EstadoSesion
 import org.ucb.cashin.ui.auth.SesionViewModel
 import org.ucb.cashin.ui.inicio.SplashScreen
@@ -17,7 +17,7 @@ import org.ucb.cashin.ui.inicio.SplashScreen
  * Al iniciar o cerrar sesión el cambio es automático: ninguna pantalla navega a mano.
  */
 @Composable
-fun CashinRaiz(sesionViewModel: SesionViewModel = viewModel(factory = SesionViewModel.Factory)) {
+fun CashinRaiz(sesionViewModel: SesionViewModel = koinViewModel()) {
     val estado by sesionViewModel.estado.collectAsStateWithLifecycle()
     Crossfade(targetState = estado, label = "sesion") { actual ->
         when (actual) {

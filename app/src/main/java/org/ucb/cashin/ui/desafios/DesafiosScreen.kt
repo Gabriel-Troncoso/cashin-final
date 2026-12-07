@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.desafios
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Desafio
 import org.ucb.cashin.model.EstadoDesafio
@@ -89,7 +89,7 @@ private const val UMBRAL_RIESGO = 0.8f
 @Composable
 fun DesafiosScreen(
     onAtras: (() -> Unit)?,
-    viewModel: DesafiosViewModel = viewModel(factory = DesafiosViewModel.Factory),
+    viewModel: DesafiosViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

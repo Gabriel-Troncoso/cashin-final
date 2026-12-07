@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.deudas
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ResumenDeuda
@@ -101,7 +101,7 @@ fun DetalleDeudaScreen(
     onEliminada: () -> Unit,
     abrirPrestarMas: Boolean = false,
     montoInicial: String? = null,
-    viewModel: DetalleDeudaViewModel = viewModel(factory = DetalleDeudaViewModel.Factory),
+    viewModel: DetalleDeudaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     var yaAbrio by rememberSaveable { mutableStateOf(false) }

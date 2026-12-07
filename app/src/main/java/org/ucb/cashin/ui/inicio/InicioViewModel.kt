@@ -13,7 +13,6 @@ import org.ucb.cashin.data.MetaRepository
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.data.RenovadorDesafios
 import org.ucb.cashin.data.ResumenRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.Desafio
@@ -74,9 +73,8 @@ class InicioViewModel(
     private val desafioRepository: DesafioRepository,
     private val renovadorDesafios: RenovadorDesafios,
     private val metaRepository: MetaRepository,
-    /** Último nivel y XP mostrados por usuario en esta sesión de la app (viven en AppContainer). */
-    private val ultimoNivelVisto: MutableMap<String, Int>,
-    private val ultimoXpVisto: MutableMap<String, Int>,
+    /** Último nivel y XP mostrados por usuario en esta sesión de la app. */
+    private val vistos: NivelesVistos,
     /** Recordatorio diario: guarda en el teléfono cuándo fue la última anotación y la racha. */
     private val recordatorio: RecordatorioLocal? = null,
     private val configuracionRepository: ConfiguracionRepository? = null,
@@ -132,12 +130,12 @@ class InicioViewModel(
             recordatorio?.conocer(perfil.ultimoRegistro, perfil.rachaActual)
             val anotoHoy = perfil.anotoHoy(hoy)
             // La primera carga solo guarda el nivel; las siguientes celebran si subió.
-            val nivelAnterior = ultimoNivelVisto[perfil.id]
-            val xpAnterior = ultimoXpVisto[perfil.id]
+            val nivelAnterior = vistos.nivel[perfil.id]
+            val xpAnterior = vistos.xp[perfil.id]
             val subioANivel = perfil.nivel.takeIf { nivelAnterior != null && it > nivelAnterior }
             val xpGanado = xpAnterior?.let { perfil.xp - it }?.takeIf { subioANivel != null && it > 0 }
-            ultimoNivelVisto[perfil.id] = perfil.nivel
-            ultimoXpVisto[perfil.id] = perfil.xp
+            vistos.nivel[perfil.id] = perfil.nivel
+            vistos.xp[perfil.id] = perfil.xp
 
             yaSeMostro = true
             _uiState.update {
@@ -175,14 +173,4 @@ class InicioViewModel(
 
     private fun mostrarError(e: Throwable) =
         _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) }
-
-    companion object {
-        val Factory = fabricaDe {
-            InicioViewModel(
-                it.perfilRepository, it.resumenRepository,
-                it.desafioRepository, it.renovadorDesafios, it.metaRepository, it.ultimoNivelVisto, it.ultimoXpVisto,
-                it.recordatorio, it.configuracionRepository,
-            )
-        }
-    }
 }

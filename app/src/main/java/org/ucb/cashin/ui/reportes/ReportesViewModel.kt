@@ -12,7 +12,6 @@ import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
 import org.ucb.cashin.data.ReporteRepository
 import org.ucb.cashin.data.ResumenRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.GastoCategoriaMes
 import org.ucb.cashin.model.IngresoCategoriaMes
@@ -171,10 +170,4 @@ class ReportesViewModel(
 
     private fun mostrarError(e: Throwable) =
         _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) }
-
-    companion object {
-        val Factory = fabricaDe {
-            ReportesViewModel(it.resumenRepository, it.reporteRepository, it.planificadoRepository, it.categoriaRepository)
-        }
-    }
 }

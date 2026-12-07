@@ -1,5 +1,7 @@
 package org.ucb.cashin.ui.metas
 
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AporteMeta
 import org.ucb.cashin.model.AvanceMeta
@@ -73,7 +74,7 @@ fun DetalleMetaScreen(
     onAtras: () -> Unit,
     onEditar: () -> Unit,
     onCancelada: () -> Unit,
-    viewModel: DetalleMetaViewModel = viewModel(factory = DetalleMetaViewModel.fabrica(metaId)),
+    viewModel: DetalleMetaViewModel = koinViewModel { parametersOf(metaId) },
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

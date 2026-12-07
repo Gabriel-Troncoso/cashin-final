@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.auth
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,7 +10,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.ui.components.RecursoCashi
 import org.ucb.cashin.ui.components.AvatarBurbuja
@@ -23,7 +23,7 @@ import org.ucb.cashin.ui.theme.CashinTheme
 fun CrearCuentaScreen(
     onIrALogin: () -> Unit,
     onAtras: () -> Unit,
-    viewModel: CrearCuentaViewModel = viewModel(factory = CrearCuentaViewModel.Factory),
+    viewModel: CrearCuentaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     CrearCuentaContenido(

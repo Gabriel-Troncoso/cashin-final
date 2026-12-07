@@ -13,7 +13,6 @@ import org.ucb.cashin.R
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PerfilRepository
 import org.ucb.cashin.data.RegistroRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.ErrorApp
@@ -259,9 +258,5 @@ class AnotarViewModel(
     companion object {
         const val MAX_NOTA = 200
         private const val MAX_REGISTROS_CON_XP = 5
-
-        /** Sin id: anotar algo nuevo. Con id: editar esa anotación. */
-        fun fabrica(registroId: String? = null) =
-            fabricaDe { AnotarViewModel(it.registroRepository, it.categoriaRepository, it.perfilRepository, registroId, it.recordatorio) }
     }
 }

@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.PerfilRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.DiaRacha
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.comoErrorApp
@@ -58,9 +57,5 @@ class RachaViewModel(private val perfilRepository: PerfilRepository) : ViewModel
                 }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }
         }
-    }
-
-    companion object {
-        val Factory = fabricaDe { RachaViewModel(it.perfilRepository) }
     }
 }

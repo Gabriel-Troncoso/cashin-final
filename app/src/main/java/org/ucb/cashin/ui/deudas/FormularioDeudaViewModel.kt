@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DeudaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.CambiosDeuda
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.NuevaDeuda
@@ -159,9 +158,5 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaRepository) : V
                     _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) }
                 }
         }
-    }
-
-    companion object {
-        val Factory = fabricaDe { FormularioDeudaViewModel(it.deudaRepository) }
     }
 }

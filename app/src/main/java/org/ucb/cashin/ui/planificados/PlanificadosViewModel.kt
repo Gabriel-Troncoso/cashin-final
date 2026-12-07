@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.RegistroPlanificado
@@ -125,8 +124,4 @@ class PlanificadosViewModel(
 
     private fun mostrarError(e: Throwable) =
         _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) }
-
-    companion object {
-        val Factory = fabricaDe { PlanificadosViewModel(it.planificadoRepository, it.categoriaRepository) }
-    }
 }

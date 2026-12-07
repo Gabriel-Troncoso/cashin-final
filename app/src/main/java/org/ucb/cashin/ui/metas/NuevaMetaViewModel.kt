@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.MetaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.NuevaMeta
 import org.ucb.cashin.model.comoErrorApp
@@ -147,11 +146,8 @@ class NuevaMetaViewModel(
         monto.stripTrailingZeros().toPlainString().replace('.', ',')
 
     companion object {
-        /** Igual que en la tabla meta: nombre varchar(60) y descripcion varchar(200). */
+        /** Largo máximo del nombre y de la descripción de una meta. */
         const val MAX_NOMBRE = 60
         const val MAX_DESCRIPCION = 200
-
-        /** Sin id: meta nueva. Con id: editar esa meta. */
-        fun fabrica(metaId: String? = null) = fabricaDe { NuevaMetaViewModel(it.metaRepository, metaId) }
     }
 }

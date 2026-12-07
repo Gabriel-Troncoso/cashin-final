@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DeudaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.NuevoAbonoDeuda
@@ -218,8 +217,4 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaRepository) : View
     fun cerrarCelebracion() = _uiState.update { it.copy(celebrar = false) }
 
     fun limpiarError() = _uiState.update { it.copy(errorGuardar = null) }
-
-    companion object {
-        val Factory = fabricaDe { DetalleDeudaViewModel(it.deudaRepository) }
-    }
 }

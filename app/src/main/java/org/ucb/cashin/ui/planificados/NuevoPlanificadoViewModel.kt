@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.PlanificadoRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.Frecuencia
@@ -166,9 +165,7 @@ class NuevoPlanificadoViewModel(
     }
 
     companion object {
-        /** Igual que varchar(60) de la columna registro_planificado.nombre. */
+        /** Largo máximo del nombre de un pago o ingreso esperado. */
         const val MAX_NOMBRE = 60
-
-        val Factory = fabricaDe { NuevoPlanificadoViewModel(it.planificadoRepository, it.categoriaRepository) }
     }
 }

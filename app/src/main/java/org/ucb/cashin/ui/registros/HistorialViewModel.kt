@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.CategoriaRepository
 import org.ucb.cashin.data.RegistroRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.Registro
@@ -296,8 +295,4 @@ class HistorialViewModel(
         anotaciones
             .groupBy { Formato.fechaDe(it.registro.fechaHora) }
             .map { (fecha, delDia) -> DiaHistorial(fecha, delDia) }
-
-    companion object {
-        val Factory = fabricaDe { HistorialViewModel(it.registroRepository, it.categoriaRepository) }
-    }
 }

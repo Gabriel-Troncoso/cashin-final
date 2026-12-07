@@ -1,31 +1,24 @@
 package org.ucb.cashin
 
 import android.app.Application
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
-import org.ucb.cashin.di.AppContainer
-import org.ucb.cashin.di.moduloCashin
+import org.ucb.cashin.di.sharedModules
+import org.ucb.cashin.notificaciones.RecordatorioLocal
 import org.ucb.cashin.notificaciones.crearCanalRecordatorio
-import org.ucb.cashin.notificaciones.programar
 
-/** Punto de entrada de la app: crea una sola vez el contenedor de dependencias. */
+/** Punto de entrada de la app: inicia Koin y el recordatorio diario. */
 class CashinApp : Application() {
-
-    lateinit var container: AppContainer
-        private set
 
     override fun onCreate() {
         super.onCreate()
-        val koin = startKoin {
+        startKoin {
             androidContext(this@CashinApp)
-            modules(moduloCashin)
-        }.koin
-        container = koin.get()
-        // Recordatorio diario: el canal de notificaciones y la próxima alarma (si está activo).
+            modules(sharedModules())
+        }
+        // Recordatorio diario: el canal de notificaciones y el próximo aviso (si está activo).
         crearCanalRecordatorio(this)
-        programar(this)
+        get<RecordatorioLocal>().programar()
     }
-
-    /** Para ViewModels: el contenedor con los repositorios. */
-    fun requireContainer(): AppContainer = container
 }

@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DesafioRepository
 import org.ucb.cashin.data.RenovadorDesafios
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.Desafio
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.EstadoDesafio
@@ -113,8 +112,4 @@ class DesafiosViewModel(
 
     private fun mostrarError(e: Throwable) =
         _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) }
-
-    companion object {
-        val Factory = fabricaDe { DesafiosViewModel(it.desafioRepository, it.renovadorDesafios) }
-    }
 }

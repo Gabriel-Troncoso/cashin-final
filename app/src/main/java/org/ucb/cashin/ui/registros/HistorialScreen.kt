@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.registros
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +52,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.Registro
@@ -98,7 +98,7 @@ fun HistorialScreen(
     /** Desde el menú del Perfil: abre directo en Reportes y muestra la flecha para volver. */
     abrirEnReportes: Boolean = false,
     onAtras: (() -> Unit)? = null,
-    viewModel: HistorialViewModel = viewModel(factory = HistorialViewModel.Factory),
+    viewModel: HistorialViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     var pestana by rememberSaveable {

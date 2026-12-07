@@ -1,5 +1,7 @@
 package org.ucb.cashin.ui.metas
 
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.ui.components.CashinBoton
 import org.ucb.cashin.ui.components.CashinCampoMonto
@@ -63,7 +64,7 @@ fun NuevaMetaScreen(
     onAtras: () -> Unit,
     onGuardada: (metaId: String) -> Unit,
     metaId: String? = null,
-    viewModel: NuevaMetaViewModel = viewModel(factory = NuevaMetaViewModel.fabrica(metaId)),
+    viewModel: NuevaMetaViewModel = koinViewModel { parametersOf(metaId) },
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

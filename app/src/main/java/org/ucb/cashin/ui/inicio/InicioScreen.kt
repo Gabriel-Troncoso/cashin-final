@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.inicio
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -46,7 +47,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.AvanceMeta
 import org.ucb.cashin.model.Desafio
@@ -92,7 +92,7 @@ fun InicioScreen(
     onMetaClick: (metaId: String) -> Unit,
     onNuevaMeta: () -> Unit,
     onAbrirRacha: () -> Unit = {},
-    viewModel: InicioViewModel = viewModel(factory = InicioViewModel.Factory),
+    viewModel: InicioViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

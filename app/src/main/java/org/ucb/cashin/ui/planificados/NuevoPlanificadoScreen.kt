@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.planificados
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.Frecuencia
@@ -70,7 +70,7 @@ import java.time.ZoneOffset
 fun NuevoPlanificadoScreen(
     onAtras: () -> Unit,
     onGuardado: () -> Unit,
-    viewModel: NuevoPlanificadoViewModel = viewModel(factory = NuevoPlanificadoViewModel.Factory),
+    viewModel: NuevoPlanificadoViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

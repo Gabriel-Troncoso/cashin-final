@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.deudas
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.reglas.ProblemaEdicion
@@ -62,7 +62,7 @@ fun FormularioDeudaScreen(
     onAtras: () -> Unit,
     onGuardada: (deudaId: String) -> Unit,
     onSumar: (deudaId: String, monto: String) -> Unit,
-    viewModel: FormularioDeudaViewModel = viewModel(factory = FormularioDeudaViewModel.Factory),
+    viewModel: FormularioDeudaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(deudaId) { viewModel.iniciar(deudaId, tipoInicial) }

@@ -74,6 +74,7 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.coroutines.play.services)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.androidx.work.runtime.ktx)
     // AndroidX + Compose
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

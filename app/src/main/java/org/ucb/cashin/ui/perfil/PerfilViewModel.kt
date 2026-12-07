@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.AuthRepository
 import org.ucb.cashin.data.PerfilRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.EstadisticasPerfil
 import org.ucb.cashin.model.Perfil
@@ -70,9 +69,5 @@ class PerfilViewModel(
             auth.cerrarSesion()
                 .onFailure { e -> _uiState.update { it.copy(cerrandoSesion = false, error = e.comoErrorApp()) } }
         }
-    }
-
-    companion object {
-        val Factory = fabricaDe { PerfilViewModel(it.authRepository, it.perfilRepository, it.recordatorio) }
     }
 }

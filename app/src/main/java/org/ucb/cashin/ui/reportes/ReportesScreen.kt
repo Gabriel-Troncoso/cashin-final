@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.reportes
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -54,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import org.ucb.cashin.R
 import org.ucb.cashin.model.GastoCategoriaMes
@@ -100,7 +100,7 @@ fun ReportesScreen(
     onVerMovimientos: (tipo: TipoRegistro, mes: YearMonth, categoriaId: String) -> Unit,
     contarMovimientos: (tipo: TipoRegistro, mes: YearMonth, categoriaId: String) -> Int,
     onAnotar: () -> Unit,
-    viewModel: ReportesViewModel = viewModel(factory = ReportesViewModel.Factory),
+    viewModel: ReportesViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

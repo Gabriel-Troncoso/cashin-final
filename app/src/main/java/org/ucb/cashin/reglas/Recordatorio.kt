@@ -7,11 +7,11 @@ import java.time.LocalTime
 
 /*
  * Recordatorio diario (Perfil): un aviso a la hora elegida si ese día todavía no se anotó nada.
- * Kotlin puro: aquí solo se decide CUÁNDO avisar y QUÉ decir; la alarma y la notificación
+ * Kotlin puro: aquí solo se decide CUÁNDO avisar y QUÉ decir; la programación y la notificación
  * están en el paquete notificaciones/.
  */
 
-/** Lo que eligió la persona. Se guarda en el teléfono (la alarma vive en cada teléfono). */
+/** Lo que eligió la persona. Se guarda en el teléfono (el recordatorio es de cada teléfono). */
 data class AjusteRecordatorio(
     val activo: Boolean = false,
     val hora: Int = HORA_POR_DEFECTO,

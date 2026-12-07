@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.PerfilRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.Moneda
 import org.ucb.cashin.model.Perfil
@@ -96,9 +95,5 @@ class EditarPerfilViewModel(
                 .onSuccess { _uiState.update { it.copy(guardando = false, guardado = true) } }
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp()) } }
         }
-    }
-
-    companion object {
-        val Factory = fabricaDe { EditarPerfilViewModel(it.perfilRepository) }
     }
 }

@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.data.AuthRepository
 import org.ucb.cashin.data.ResultadoRegistro
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.comoErrorApp
 import org.ucb.cashin.util.Validaciones
@@ -67,9 +66,5 @@ class CrearCuentaViewModel(private val auth: AuthRepository) : ViewModel() {
                 }
                 .onFailure { e -> _uiState.update { it.copy(cargando = false, error = e.comoErrorApp()) } }
         }
-    }
-
-    companion object {
-        val Factory = fabricaDe { CrearCuentaViewModel(it.authRepository) }
     }
 }

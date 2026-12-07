@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.data.DeudaRepository
-import org.ucb.cashin.di.fabricaDe
 import org.ucb.cashin.model.EstadoDeuda
 import org.ucb.cashin.model.ErrorApp
 import org.ucb.cashin.model.ResumenDeuda
@@ -63,8 +62,4 @@ class DeudasViewModel(private val deudaRepository: DeudaRepository) : ViewModel(
     fun onTipoCambio(tipo: TipoDeuda) = _uiState.update { it.copy(tipo = tipo, mostrarPagadas = false) }
 
     fun onPagadasCambio() = _uiState.update { it.copy(mostrarPagadas = !it.mostrarPagadas) }
-
-    companion object {
-        val Factory = fabricaDe { DeudasViewModel(it.deudaRepository) }
-    }
 }

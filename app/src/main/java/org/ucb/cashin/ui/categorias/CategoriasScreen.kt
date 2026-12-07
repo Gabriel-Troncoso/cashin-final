@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.categorias
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Categoria
 import org.ucb.cashin.model.TipoRegistro
@@ -67,7 +67,7 @@ import org.ucb.cashin.ui.theme.Espacio
 @Composable
 fun CategoriasScreen(
     onAtras: () -> Unit,
-    viewModel: CategoriasViewModel = viewModel(factory = CategoriasViewModel.Factory),
+    viewModel: CategoriasViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

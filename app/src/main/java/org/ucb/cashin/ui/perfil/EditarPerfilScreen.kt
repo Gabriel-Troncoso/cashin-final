@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.perfil
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.Moneda
 import org.ucb.cashin.ui.components.CashinBoton
@@ -69,7 +69,7 @@ fun EditarPerfilScreen(
     onAtras: () -> Unit,
     onGuardado: () -> Unit,
     onCambiarContrasena: () -> Unit,
-    viewModel: EditarPerfilViewModel = viewModel(factory = EditarPerfilViewModel.Factory),
+    viewModel: EditarPerfilViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(estado.guardado) { if (estado.guardado) onGuardado() }

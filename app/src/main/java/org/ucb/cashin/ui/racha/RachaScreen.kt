@@ -1,5 +1,6 @@
 package org.ucb.cashin.ui.racha
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -25,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.ucb.cashin.R
 import org.ucb.cashin.model.semanaDeRacha
 import org.ucb.cashin.ui.components.AvatarBurbuja
@@ -50,7 +50,7 @@ import java.time.LocalDate
 fun RachaScreen(
     onAtras: () -> Unit,
     onAnotar: () -> Unit,
-    viewModel: RachaViewModel = viewModel(factory = RachaViewModel.Factory),
+    viewModel: RachaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     RachaContenido(estado = estado, onAtras = onAtras, onAnotar = onAnotar, onReintentar = viewModel::cargar)
