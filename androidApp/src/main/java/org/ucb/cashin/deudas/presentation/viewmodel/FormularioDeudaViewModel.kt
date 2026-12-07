@@ -1,77 +1,26 @@
 package org.ucb.cashin.deudas.presentation.viewmodel
 
-import org.ucb.cashin.deudas.presentation.screen.texto
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.ucb.cashin.deudas.domain.usecase.DeudaUseCases
-import org.ucb.cashin.model.CambiosDeuda
-import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.model.NuevaDeuda
-import org.ucb.cashin.model.ResumenDeuda
-import org.ucb.cashin.model.TipoDeuda
 import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.reglas.MovimientoDeuda
-import org.ucb.cashin.reglas.ValidacionEdicion
-import org.ucb.cashin.reglas.deudaAbiertaCon
-import org.ucb.cashin.reglas.montoValido
-import org.ucb.cashin.reglas.movimientosDe
-import org.ucb.cashin.reglas.validarEdicion
-import org.ucb.cashin.designsystem.components.mensajeRes
 import org.ucb.cashin.core.util.Formato
-import java.math.BigDecimal
-import java.time.LocalDate
-
-/** Todo lo que el formulario de una deuda (nueva o editada) necesita para dibujarse. */
-data class FormularioDeudaUiState(
-    val editandoId: String? = null,
-    val tipo: TipoDeuda = TipoDeuda.DEBO,
-    val contraparte: String = "",
-    val montoTexto: String = "",
-    val descripcion: String = "",
-    val fechaInicio: LocalDate = Formato.hoy(),
-    val fechaLimite: LocalDate? = null,
-    val hoy: LocalDate = Formato.hoy(),
-    /** Al editar: aumentos y abonos que ya tiene (para revisar el monto inicial y la fecha). */
-    val movimientos: List<MovimientoDeuda> = emptyList(),
-    val tieneMovimientos: Boolean = false,
-    /** Todas las deudas, para preguntar "¿Sumar a la de Amy?". */
-    val deudas: List<ResumenDeuda> = emptyList(),
-    /** Tocó "Crear otra": no se vuelve a preguntar hasta que cambie el nombre. */
-    val ignorarSugerencia: Boolean = false,
-    /** Los errores se muestran recién después de intentar guardar. */
-    val intento: Boolean = false,
-    val cargando: Boolean = false,
-    val guardando: Boolean = false,
-    val error: ErrorApp? = null,
-    @StringRes val errorGuardar: Int? = null,
-    /** Id de la deuda guardada: la pantalla navega al detalle. */
-    val guardadaId: String? = null,
-) {
-    val editando: Boolean get() = editandoId != null
-    val monto: BigDecimal? get() = Formato.parsearMonto(montoTexto)
-
-    /** Deuda abierta con la misma persona y del mismo tipo (solo al crear). */
-    val sugerencia: ResumenDeuda?
-        get() = if (editando || ignorarSugerencia) null else deudaAbiertaCon(contraparte, tipo, deudas)
-
-    val errorNombre: Boolean get() = contraparte.isBlank()
-    val errorMonto: Boolean get() = !montoValido(monto)
-    val errorInicioFuturo: Boolean get() = fechaInicio.isAfter(hoy)
-    val errorLimite: Boolean get() = fechaLimite != null && fechaLimite.isBefore(fechaInicio)
-
-    /** Al editar, el monto inicial y la fecha de inicio tienen que cuadrar con los movimientos. */
-    val validacionEdicion: ValidacionEdicion?
-        get() = if (!editando || errorMonto) null else validarEdicion(movimientos, monto, fechaInicio, hoy)
-
-    val valido: Boolean
-        get() = !errorNombre && !errorMonto && !errorInicioFuturo && !errorLimite && validacionEdicion?.problema == null
-}
+import org.ucb.cashin.designsystem.components.mensajeRes
+import org.ucb.cashin.deudas.domain.usecase.DeudaUseCases
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEffect
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEvent
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaUiState
+import org.ucb.cashin.model.CambiosDeuda
+import org.ucb.cashin.model.NuevaDeuda
+import org.ucb.cashin.model.TipoDeuda
+import org.ucb.cashin.reglas.movimientosDe
 
 /**
  * Crear o editar una deuda. Al crear, si ya hay una deuda abierta con la misma persona,
@@ -81,10 +30,37 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaUseCases) : Vie
 
     private val _uiState = MutableStateFlow(FormularioDeudaUiState())
     val uiState: StateFlow<FormularioDeudaUiState> = _uiState.asStateFlow()
+
+    private val _effect = MutableSharedFlow<FormularioDeudaEffect>()
+    val effect: SharedFlow<FormularioDeudaEffect> = _effect.asSharedFlow()
+
     private var iniciado = false
 
+    fun emitEvent(evento: FormularioDeudaEvent) {
+        when (evento) {
+            is FormularioDeudaEvent.Iniciar -> iniciar(evento.deudaId, evento.tipo)
+            is FormularioDeudaEvent.CambiarTipo ->
+                _uiState.update { if (it.tieneMovimientos) it else it.copy(tipo = evento.tipo, ignorarSugerencia = false) }
+            is FormularioDeudaEvent.CambiarContraparte ->
+                _uiState.update { it.copy(contraparte = evento.texto.take(80), ignorarSugerencia = false) }
+            is FormularioDeudaEvent.CambiarMonto -> _uiState.update { it.copy(montoTexto = evento.texto) }
+            is FormularioDeudaEvent.CambiarDescripcion -> _uiState.update { it.copy(descripcion = evento.texto.take(200)) }
+            is FormularioDeudaEvent.CambiarFechaInicio -> _uiState.update { it.copy(fechaInicio = evento.fecha) }
+            is FormularioDeudaEvent.CambiarFechaLimite -> _uiState.update { it.copy(fechaLimite = evento.fecha) }
+            is FormularioDeudaEvent.SumarA ->
+                emitEffect(FormularioDeudaEffect.SumarA(evento.deudaId, _uiState.value.montoTexto))
+            FormularioDeudaEvent.CrearOtra -> _uiState.update { it.copy(ignorarSugerencia = true) }
+            FormularioDeudaEvent.Guardar -> guardar()
+            FormularioDeudaEvent.Volver -> emitEffect(FormularioDeudaEffect.NavegarAtras)
+        }
+    }
+
+    private fun emitEffect(efecto: FormularioDeudaEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
     /** [deudaId] null = nueva deuda del [tipo] de la pestaña desde donde se abrió. */
-    fun iniciar(deudaId: String?, tipo: TipoDeuda) {
+    private fun iniciar(deudaId: String?, tipo: TipoDeuda) {
         if (iniciado) return
         iniciado = true
         _uiState.update { it.copy(editandoId = deudaId, tipo = tipo, cargando = deudaId != null) }
@@ -119,21 +95,7 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaUseCases) : Vie
         }
     }
 
-    fun onTipo(tipo: TipoDeuda) = _uiState.update { if (it.tieneMovimientos) it else it.copy(tipo = tipo, ignorarSugerencia = false) }
-
-    fun onContraparte(texto: String) = _uiState.update { it.copy(contraparte = texto.take(80), ignorarSugerencia = false) }
-
-    fun onMonto(texto: String) = _uiState.update { it.copy(montoTexto = texto) }
-
-    fun onDescripcion(texto: String) = _uiState.update { it.copy(descripcion = texto.take(200)) }
-
-    fun onFechaInicio(fecha: LocalDate) = _uiState.update { it.copy(fechaInicio = fecha) }
-
-    fun onFechaLimite(fecha: LocalDate?) = _uiState.update { it.copy(fechaLimite = fecha) }
-
-    fun onCrearOtra() = _uiState.update { it.copy(ignorarSugerencia = true) }
-
-    fun guardar() {
+    private fun guardar() {
         val estado = _uiState.value
         _uiState.update { it.copy(intento = true, errorGuardar = null) }
         val monto = estado.monto
@@ -154,7 +116,10 @@ class FormularioDeudaViewModel(private val deudaRepository: DeudaUseCases) : Vie
                 ).map { it.id }
             }
             resultado
-                .onSuccess { id -> _uiState.update { it.copy(guardando = false, guardadaId = id) } }
+                .onSuccess { id ->
+                    _uiState.update { it.copy(guardando = false) }
+                    _effect.emit(FormularioDeudaEffect.Guardada(id))
+                }
                 .onFailure { e ->
                     _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) }
                 }

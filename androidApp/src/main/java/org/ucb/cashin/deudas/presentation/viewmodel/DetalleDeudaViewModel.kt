@@ -1,85 +1,31 @@
 package org.ucb.cashin.deudas.presentation.viewmodel
 
-import org.ucb.cashin.deudas.presentation.screen.texto
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
+import org.ucb.cashin.designsystem.components.mensajeRes
 import org.ucb.cashin.deudas.domain.usecase.DeudaUseCases
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEffect
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEvent
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaUiState
+import org.ucb.cashin.deudas.presentation.state.HojaDeuda
 import org.ucb.cashin.model.EstadoDeuda
-import org.ucb.cashin.core.model.ErrorApp
 import org.ucb.cashin.model.NuevoAbonoDeuda
 import org.ucb.cashin.model.NuevoAumentoDeuda
 import org.ucb.cashin.model.ResumenDeuda
-import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.reglas.MovimientoDeuda
-import org.ucb.cashin.reglas.PasoDeuda
 import org.ucb.cashin.reglas.TipoMovimiento
-import org.ucb.cashin.reglas.ValidacionMovimiento
 import org.ucb.cashin.reglas.deudaContraria
 import org.ucb.cashin.reglas.lineaDeTiempo
 import org.ucb.cashin.reglas.movimientosDe
-import org.ucb.cashin.reglas.ultimoBorrable
-import org.ucb.cashin.reglas.validarAbono
-import org.ucb.cashin.reglas.validarAumento
-import org.ucb.cashin.designsystem.components.mensajeRes
-import org.ucb.cashin.core.util.Formato
-import java.math.BigDecimal
-import java.time.LocalDate
-
-/** Qué hoja de abajo está abierta. */
-enum class HojaDeuda { NINGUNA, ABONO, AUMENTO }
-
-/** Todo lo que el detalle de una deuda necesita para dibujarse. */
-data class DetalleDeudaUiState(
-    val deuda: ResumenDeuda? = null,
-    /** Del más antiguo al más nuevo, con el saldo después de cada uno. */
-    val linea: List<PasoDeuda> = emptyList(),
-    /** Deuda pendiente con la misma persona en el otro sentido ("También le debes Bs 20 a Amy"). */
-    val contraria: ResumenDeuda? = null,
-    val hoy: LocalDate = Formato.hoy(),
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-
-    // Hoja abierta (abono o aumento)
-    val hoja: HojaDeuda = HojaDeuda.NINGUNA,
-    val montoTexto: String = "",
-    val fecha: LocalDate = Formato.hoy(),
-    val nota: String = "",
-    val cambiarLimite: Boolean = false,
-    val nuevaFechaLimite: LocalDate? = null,
-    val guardando: Boolean = false,
-    /** Error de Firebase o de conexión al guardar o borrar. */
-    @StringRes val errorGuardar: Int? = null,
-
-    val confirmarBorrar: MovimientoDeuda? = null,
-    val confirmarEliminar: Boolean = false,
-    /** Se acaba de pagar todo: se muestra la celebración. */
-    val celebrar: Boolean = false,
-    val eliminada: Boolean = false,
-) {
-    val pagada: Boolean get() = deuda?.estado == EstadoDeuda.PAGADA
-    val borrable: MovimientoDeuda? get() = ultimoBorrable(linea)
-    val movimientos: List<MovimientoDeuda> get() = linea.map { it.movimiento }
-    val montoIngresado: BigDecimal? get() = Formato.parsearMonto(montoTexto)
-
-    /** Revisión en vivo de lo que se está escribiendo en la hoja (null si todavía no escribió nada). */
-    val validacion: ValidacionMovimiento?
-        get() {
-            val d = deuda ?: return null
-            if (montoTexto.isBlank()) return null
-            val inicio = d.fechaInicio ?: return null
-            return when (hoja) {
-                HojaDeuda.ABONO -> validarAbono(movimientos, montoIngresado, fecha, inicio, hoy)
-                HojaDeuda.AUMENTO -> validarAumento(montoIngresado, fecha, inicio, hoy)
-                HojaDeuda.NINGUNA -> null
-            }
-        }
-}
 
 /**
  * Detalle de una deuda con su línea de tiempo. Se puede anotar un abono, sumar un préstamo
@@ -90,9 +36,44 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
     private val _uiState = MutableStateFlow(DetalleDeudaUiState())
     val uiState: StateFlow<DetalleDeudaUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<DetalleDeudaEffect>()
+    val effect: SharedFlow<DetalleDeudaEffect> = _effect.asSharedFlow()
+
     private var deudaId: String = ""
 
-    fun cargar(id: String) {
+    fun emitEvent(evento: DetalleDeudaEvent) {
+        when (evento) {
+            is DetalleDeudaEvent.Cargar -> cargar(evento.deudaId)
+            DetalleDeudaEvent.Reintentar -> cargar(deudaId)
+            DetalleDeudaEvent.Editar -> emitEffect(DetalleDeudaEffect.NavegarAEditar)
+            DetalleDeudaEvent.Volver -> emitEffect(DetalleDeudaEffect.NavegarAtras)
+            is DetalleDeudaEvent.AbrirHoja -> abrirHoja(evento.hoja, evento.monto)
+            DetalleDeudaEvent.CerrarHoja -> _uiState.update { it.copy(hoja = HojaDeuda.NINGUNA, errorGuardar = null) }
+            is DetalleDeudaEvent.CambiarMonto -> _uiState.update { it.copy(montoTexto = evento.texto, errorGuardar = null) }
+            is DetalleDeudaEvent.CambiarFecha -> _uiState.update { it.copy(fecha = evento.fecha, errorGuardar = null) }
+            is DetalleDeudaEvent.CambiarNota -> _uiState.update { it.copy(nota = evento.texto.take(200)) }
+            DetalleDeudaEvent.Todo -> _uiState.update {
+                it.copy(montoTexto = it.deuda?.pendiente?.toPlainString().orEmpty().replace('.', ','), errorGuardar = null)
+            }
+            is DetalleDeudaEvent.CambiarLimite -> _uiState.update { it.copy(cambiarLimite = evento.activo) }
+            is DetalleDeudaEvent.CambiarNuevaFechaLimite -> _uiState.update { it.copy(nuevaFechaLimite = evento.fecha) }
+            DetalleDeudaEvent.Guardar -> guardar()
+            is DetalleDeudaEvent.PedirBorrar -> _uiState.update { it.copy(confirmarBorrar = evento.movimiento, errorGuardar = null) }
+            DetalleDeudaEvent.CancelarBorrar -> _uiState.update { it.copy(confirmarBorrar = null) }
+            DetalleDeudaEvent.ConfirmarBorrar -> confirmarBorrar()
+            DetalleDeudaEvent.PedirEliminar -> _uiState.update { it.copy(confirmarEliminar = true) }
+            DetalleDeudaEvent.CancelarEliminar -> _uiState.update { it.copy(confirmarEliminar = false) }
+            DetalleDeudaEvent.ConfirmarEliminar -> confirmarEliminar()
+            DetalleDeudaEvent.CerrarCelebracion -> _uiState.update { it.copy(celebrar = false) }
+            DetalleDeudaEvent.LimpiarError -> _uiState.update { it.copy(errorGuardar = null) }
+        }
+    }
+
+    private fun emitEffect(efecto: DetalleDeudaEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
+    private fun cargar(id: String) {
         deudaId = id
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = it.deuda == null, error = null, hoy = Formato.hoy()) }
@@ -121,7 +102,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
     }
 
     /** Abre la hoja. [monto] llega desde "Sumar a la de Amy" en el formulario. */
-    fun abrirHoja(hoja: HojaDeuda, monto: String? = null) = _uiState.update {
+    private fun abrirHoja(hoja: HojaDeuda, monto: String?) = _uiState.update {
         it.copy(
             hoja = hoja,
             montoTexto = monto.orEmpty(),
@@ -133,22 +114,7 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
         )
     }
 
-    fun cerrarHoja() = _uiState.update { it.copy(hoja = HojaDeuda.NINGUNA, errorGuardar = null) }
-
-    fun onMonto(texto: String) = _uiState.update { it.copy(montoTexto = texto, errorGuardar = null) }
-
-    fun onFecha(fecha: LocalDate) = _uiState.update { it.copy(fecha = fecha, errorGuardar = null) }
-
-    fun onNota(texto: String) = _uiState.update { it.copy(nota = texto.take(200)) }
-
-    /** "Todo · Bs 70": llena lo que falta. */
-    fun onTodo() = _uiState.update { it.copy(montoTexto = it.deuda?.pendiente?.toPlainString().orEmpty().replace('.', ','), errorGuardar = null) }
-
-    fun onCambiarLimite(activo: Boolean) = _uiState.update { it.copy(cambiarLimite = activo) }
-
-    fun onNuevaFechaLimite(fecha: LocalDate?) = _uiState.update { it.copy(nuevaFechaLimite = fecha) }
-
-    fun guardar() {
+    private fun guardar() {
         val estado = _uiState.value
         val deuda = estado.deuda ?: return
         val monto = estado.montoIngresado
@@ -182,12 +148,8 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
         }
     }
 
-    fun pedirBorrar(movimiento: MovimientoDeuda) = _uiState.update { it.copy(confirmarBorrar = movimiento, errorGuardar = null) }
-
-    fun cancelarBorrar() = _uiState.update { it.copy(confirmarBorrar = null) }
-
     /** Solo el último movimiento se puede borrar. */
-    fun confirmarBorrar() {
+    private fun confirmarBorrar() {
         val movimiento = _uiState.value.confirmarBorrar ?: return
         val id = movimiento.id ?: return
         viewModelScope.launch {
@@ -202,20 +164,15 @@ class DetalleDeudaViewModel(private val deudaRepository: DeudaUseCases) : ViewMo
         }
     }
 
-    fun pedirEliminar() = _uiState.update { it.copy(confirmarEliminar = true) }
-
-    fun cancelarEliminar() = _uiState.update { it.copy(confirmarEliminar = false) }
-
-    fun confirmarEliminar() {
+    private fun confirmarEliminar() {
         viewModelScope.launch {
             _uiState.update { it.copy(confirmarEliminar = false, guardando = true) }
             deudaRepository.eliminar(deudaId)
-                .onSuccess { _uiState.update { it.copy(guardando = false, eliminada = true) } }
+                .onSuccess {
+                    _uiState.update { it.copy(guardando = false) }
+                    _effect.emit(DetalleDeudaEffect.Eliminada)
+                }
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, errorGuardar = e.comoErrorApp().mensajeRes()) } }
         }
     }
-
-    fun cerrarCelebracion() = _uiState.update { it.copy(celebrar = false) }
-
-    fun limpiarError() = _uiState.update { it.copy(errorGuardar = null) }
 }

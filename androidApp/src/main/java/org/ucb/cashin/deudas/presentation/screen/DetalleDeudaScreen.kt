@@ -1,8 +1,10 @@
 package org.ucb.cashin.deudas.presentation.screen
 
 import org.ucb.cashin.deudas.presentation.viewmodel.DetalleDeudaViewModel
-import org.ucb.cashin.deudas.presentation.viewmodel.DetalleDeudaUiState
-import org.ucb.cashin.deudas.presentation.viewmodel.HojaDeuda
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEffect
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaEvent
+import org.ucb.cashin.deudas.presentation.state.DetalleDeudaUiState
+import org.ucb.cashin.deudas.presentation.state.HojaDeuda
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -109,86 +111,97 @@ fun DetalleDeudaScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     var yaAbrio by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(deudaId) { viewModel.cargar(deudaId) }
+    val onEvent = viewModel::emitEvent
+
+    LaunchedEffect(deudaId) { onEvent(DetalleDeudaEvent.Cargar(deudaId)) }
     LaunchedEffect(estado.deuda != null) {
         if (abrirPrestarMas && !yaAbrio && estado.deuda != null) {
             yaAbrio = true
-            viewModel.abrirHoja(HojaDeuda.AUMENTO, montoInicial)
+            onEvent(DetalleDeudaEvent.AbrirHoja(HojaDeuda.AUMENTO, montoInicial))
         }
     }
-    LaunchedEffect(estado.eliminada) { if (estado.eliminada) onEliminada() }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                DetalleDeudaEffect.NavegarAEditar -> onEditar()
+                DetalleDeudaEffect.NavegarAtras -> onAtras()
+                DetalleDeudaEffect.Eliminada -> onEliminada()
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        DetalleDeudaContenido(
-            estado = estado,
-            onAtras = onAtras,
-            onReintentar = { viewModel.cargar(deudaId) },
-            onEditar = onEditar,
-            onEliminar = viewModel::pedirEliminar,
-            onAbrirHoja = { viewModel.abrirHoja(it) },
-            onBorrar = viewModel::pedirBorrar,
-        )
+        DetalleDeudaContenido(estado = estado, onEvent = onEvent)
         if (estado.celebrar && estado.deuda != null) {
-            CelebracionDeuda(estado.deuda!!, cantidadAbonos(estado.linea), onListo = viewModel::cerrarCelebracion)
+            CelebracionDeuda(estado.deuda!!, cantidadAbonos(estado.linea), onListo = { onEvent(DetalleDeudaEvent.CerrarCelebracion) })
         }
     }
 
     if (estado.hoja != HojaDeuda.NINGUNA && estado.deuda != null) {
         HojaMovimiento(
             estado = estado,
-            onCerrar = viewModel::cerrarHoja,
-            onMonto = viewModel::onMonto,
-            onFecha = viewModel::onFecha,
-            onNota = viewModel::onNota,
-            onTodo = viewModel::onTodo,
-            onCambiarLimite = viewModel::onCambiarLimite,
-            onNuevaFechaLimite = viewModel::onNuevaFechaLimite,
-            onGuardar = viewModel::guardar,
+            onCerrar = { onEvent(DetalleDeudaEvent.CerrarHoja) },
+            onMonto = { onEvent(DetalleDeudaEvent.CambiarMonto(it)) },
+            onFecha = { onEvent(DetalleDeudaEvent.CambiarFecha(it)) },
+            onNota = { onEvent(DetalleDeudaEvent.CambiarNota(it)) },
+            onTodo = { onEvent(DetalleDeudaEvent.Todo) },
+            onCambiarLimite = { onEvent(DetalleDeudaEvent.CambiarLimite(it)) },
+            onNuevaFechaLimite = { onEvent(DetalleDeudaEvent.CambiarNuevaFechaLimite(it)) },
+            onGuardar = { onEvent(DetalleDeudaEvent.Guardar) },
         )
     }
 
     estado.confirmarBorrar?.let { movimiento ->
-        DialogoBorrar(estado, movimiento, onConfirmar = viewModel::confirmarBorrar, onCancelar = viewModel::cancelarBorrar)
+        DialogoBorrar(
+            estado,
+            movimiento,
+            onConfirmar = { onEvent(DetalleDeudaEvent.ConfirmarBorrar) },
+            onCancelar = { onEvent(DetalleDeudaEvent.CancelarBorrar) },
+        )
     }
 
     if (estado.confirmarEliminar) {
         AlertDialog(
-            onDismissRequest = viewModel::cancelarEliminar,
+            onDismissRequest = { onEvent(DetalleDeudaEvent.CancelarEliminar) },
             containerColor = MaterialTheme.colorScheme.background,
             title = { Text(stringResource(R.string.deuda_eliminar_titulo, estado.deuda?.contraparte.orEmpty())) },
             text = { Text(stringResource(R.string.deuda_eliminar_mensaje)) },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmarEliminar) {
+                TextButton(onClick = { onEvent(DetalleDeudaEvent.ConfirmarEliminar) }) {
                     Text(stringResource(R.string.deuda_eliminar_si), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = viewModel::cancelarEliminar) { Text(stringResource(R.string.accion_cancelar)) } },
+            dismissButton = {
+                TextButton(onClick = { onEvent(DetalleDeudaEvent.CancelarEliminar) }) { Text(stringResource(R.string.accion_cancelar)) }
+            },
         )
     }
 
     // Error al borrar o eliminar (sin hoja abierta): un aviso que se cierra con Aceptar.
     if (estado.hoja == HojaDeuda.NINGUNA && estado.errorGuardar != null) {
         AlertDialog(
-            onDismissRequest = viewModel::limpiarError,
+            onDismissRequest = { onEvent(DetalleDeudaEvent.LimpiarError) },
             containerColor = MaterialTheme.colorScheme.background,
             text = { Text(stringResource(estado.errorGuardar!!)) },
-            confirmButton = { TextButton(onClick = viewModel::limpiarError) { Text(stringResource(R.string.accion_aceptar)) } },
+            confirmButton = {
+                TextButton(onClick = { onEvent(DetalleDeudaEvent.LimpiarError) }) { Text(stringResource(R.string.accion_aceptar)) }
+            },
         )
     }
-
 }
 
 /** Solo dibuja. Estados: cargando, error y datos. */
 @Composable
 fun DetalleDeudaContenido(
     estado: DetalleDeudaUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onEditar: () -> Unit,
-    onEliminar: () -> Unit,
-    onAbrirHoja: (HojaDeuda) -> Unit,
-    onBorrar: (MovimientoDeuda) -> Unit,
+    onEvent: (DetalleDeudaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(DetalleDeudaEvent.Volver) }
+    val onReintentar = { onEvent(DetalleDeudaEvent.Reintentar) }
+    val onEditar = { onEvent(DetalleDeudaEvent.Editar) }
+    val onEliminar = { onEvent(DetalleDeudaEvent.PedirEliminar) }
+    val onAbrirHoja = { hoja: HojaDeuda -> onEvent(DetalleDeudaEvent.AbrirHoja(hoja)) }
+    val onBorrar = { movimiento: MovimientoDeuda -> onEvent(DetalleDeudaEvent.PedirBorrar(movimiento)) }
     val deuda = estado.deuda
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(
@@ -687,6 +700,6 @@ private fun DetalleDeudaPreview() = CashinTheme {
             hoy = hoy,
             cargando = false,
         ),
-        onAtras = {}, onReintentar = {}, onEditar = {}, onEliminar = {}, onAbrirHoja = {}, onBorrar = {},
+        onEvent = {},
     )
 }

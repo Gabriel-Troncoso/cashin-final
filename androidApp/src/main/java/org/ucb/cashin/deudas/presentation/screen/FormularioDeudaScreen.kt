@@ -1,7 +1,9 @@
 package org.ucb.cashin.deudas.presentation.screen
 
 import org.ucb.cashin.deudas.presentation.viewmodel.FormularioDeudaViewModel
-import org.ucb.cashin.deudas.presentation.viewmodel.FormularioDeudaUiState
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEffect
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaEvent
+import org.ucb.cashin.deudas.presentation.state.FormularioDeudaUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -67,40 +69,36 @@ fun FormularioDeudaScreen(
     viewModel: FormularioDeudaViewModel = koinViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(deudaId) { viewModel.iniciar(deudaId, tipoInicial) }
-    LaunchedEffect(estado.guardadaId) { estado.guardadaId?.let(onGuardada) }
+    LaunchedEffect(deudaId) { viewModel.emitEvent(FormularioDeudaEvent.Iniciar(deudaId, tipoInicial)) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is FormularioDeudaEffect.Guardada -> onGuardada(efecto.deudaId)
+                is FormularioDeudaEffect.SumarA -> onSumar(efecto.deudaId, efecto.monto)
+                FormularioDeudaEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
 
-    FormularioDeudaContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = onAtras,
-        onTipo = viewModel::onTipo,
-        onContraparte = viewModel::onContraparte,
-        onMonto = viewModel::onMonto,
-        onDescripcion = viewModel::onDescripcion,
-        onFechaInicio = viewModel::onFechaInicio,
-        onFechaLimite = viewModel::onFechaLimite,
-        onSumar = { id -> onSumar(id, estado.montoTexto) },
-        onCrearOtra = viewModel::onCrearOtra,
-        onGuardar = viewModel::guardar,
-    )
+    FormularioDeudaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 @Composable
 fun FormularioDeudaContenido(
     estado: FormularioDeudaUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onTipo: (TipoDeuda) -> Unit,
-    onContraparte: (String) -> Unit,
-    onMonto: (String) -> Unit,
-    onDescripcion: (String) -> Unit,
-    onFechaInicio: (java.time.LocalDate) -> Unit,
-    onFechaLimite: (java.time.LocalDate?) -> Unit,
-    onSumar: (deudaId: String) -> Unit,
-    onCrearOtra: () -> Unit,
-    onGuardar: () -> Unit,
+    onEvent: (FormularioDeudaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(FormularioDeudaEvent.Volver) }
+    val onReintentar = onAtras
+    val onTipo = { tipo: TipoDeuda -> onEvent(FormularioDeudaEvent.CambiarTipo(tipo)) }
+    val onContraparte = { texto: String -> onEvent(FormularioDeudaEvent.CambiarContraparte(texto)) }
+    val onMonto = { texto: String -> onEvent(FormularioDeudaEvent.CambiarMonto(texto)) }
+    val onDescripcion = { texto: String -> onEvent(FormularioDeudaEvent.CambiarDescripcion(texto)) }
+    val onFechaInicio = { fecha: java.time.LocalDate -> onEvent(FormularioDeudaEvent.CambiarFechaInicio(fecha)) }
+    val onFechaLimite = { fecha: java.time.LocalDate? -> onEvent(FormularioDeudaEvent.CambiarFechaLimite(fecha)) }
+    val onSumar = { deudaId: String -> onEvent(FormularioDeudaEvent.SumarA(deudaId)) }
+    val onCrearOtra = { onEvent(FormularioDeudaEvent.CrearOtra) }
+    val onGuardar = { onEvent(FormularioDeudaEvent.Guardar) }
     var calendarioInicio by remember { mutableStateOf(false) }
     var calendarioLimite by remember { mutableStateOf(false) }
 
@@ -306,7 +304,6 @@ private fun AvisoMismaPersona(
 private fun FormularioDeudaPreview() = CashinTheme {
     FormularioDeudaContenido(
         estado = FormularioDeudaUiState(tipo = TipoDeuda.ME_DEBEN, contraparte = "Amy", montoTexto = "50"),
-        onAtras = {}, onReintentar = {}, onTipo = {}, onContraparte = {}, onMonto = {}, onDescripcion = {},
-        onFechaInicio = {}, onFechaLimite = {}, onSumar = {}, onCrearOtra = {}, onGuardar = {},
+        onEvent = {},
     )
 }

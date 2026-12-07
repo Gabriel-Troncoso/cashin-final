@@ -1,7 +1,9 @@
 package org.ucb.cashin.deudas.presentation.screen
 
 import org.ucb.cashin.deudas.presentation.viewmodel.DeudasViewModel
-import org.ucb.cashin.deudas.presentation.viewmodel.DeudasUiState
+import org.ucb.cashin.deudas.presentation.state.DeudasEffect
+import org.ucb.cashin.deudas.presentation.state.DeudasEvent
+import org.ucb.cashin.deudas.presentation.state.DeudasUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -67,17 +69,19 @@ fun DeudasScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se vuelve a la lista (después de crear, abonar o borrar).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(DeudasEvent.Cargar) }
 
-    DeudasContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = viewModel::cargar,
-        onTipoCambio = viewModel::onTipoCambio,
-        onPagadasCambio = viewModel::onPagadasCambio,
-        onDeudaClick = onDeudaClick,
-        onNueva = { onNueva(estado.tipo) },
-    )
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is DeudasEffect.AbrirDeuda -> onDeudaClick(efecto.deudaId)
+                is DeudasEffect.NuevaDeuda -> onNueva(efecto.tipo)
+                DeudasEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
+
+    DeudasContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 /** Solo dibuja. Estados: cargando, error, pestaña vacía y datos. */
@@ -85,13 +89,15 @@ fun DeudasScreen(
 @Composable
 fun DeudasContenido(
     estado: DeudasUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onTipoCambio: (TipoDeuda) -> Unit,
-    onPagadasCambio: () -> Unit,
-    onDeudaClick: (deudaId: String) -> Unit,
-    onNueva: () -> Unit,
+    onEvent: (DeudasEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(DeudasEvent.Volver) }
+    val onReintentar = { onEvent(DeudasEvent.Cargar) }
+    val onTipoCambio = { tipo: TipoDeuda -> onEvent(DeudasEvent.CambiarTipo(tipo)) }
+    val onPagadasCambio = { onEvent(DeudasEvent.AlternarPagadas) }
+    val onDeudaClick = { deudaId: String -> onEvent(DeudasEvent.AbrirDeuda(deudaId)) }
+    val onNueva = { onEvent(DeudasEvent.Nueva) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         CashinTopBar(titulo = stringResource(R.string.perfil_deudas), onAtras = onAtras)
 
@@ -254,6 +260,6 @@ private fun DeudasPreview() = CashinTheme {
             hoy = hoy,
             cargando = false,
         ),
-        onAtras = {}, onReintentar = {}, onTipoCambio = {}, onPagadasCambio = {}, onDeudaClick = {}, onNueva = {},
+        onEvent = {},
     )
 }
