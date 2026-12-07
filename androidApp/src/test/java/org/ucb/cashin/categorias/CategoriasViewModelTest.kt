@@ -16,6 +16,7 @@ import org.ucb.cashin.auth.domain.repository.AuthRepository
 import org.ucb.cashin.auth.domain.model.EstadoSesion
 import org.ucb.cashin.auth.domain.model.ResultadoRegistro
 import org.ucb.cashin.categorias.domain.repository.CategoriasRepository
+import org.ucb.cashin.auth.domain.usecase.ObtenerUsuarioActualUseCase
 import org.ucb.cashin.categorias.domain.usecase.ArchivarCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.CrearCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.FijarImportanciaCategoriaUseCase
@@ -81,7 +82,7 @@ class CategoriasViewModelTest {
 
     private fun modelo(repo: FakeCategorias, uid: String? = "u1") = CategoriasViewModel(
         ListarCategoriasUseCase(repo), CrearCategoriaUseCase(repo), ArchivarCategoriaUseCase(repo),
-        FijarImportanciaCategoriaUseCase(repo), FakeAuth(uid),
+        FijarImportanciaCategoriaUseCase(repo), ObtenerUsuarioActualUseCase(FakeAuth(uid)),
     )
 
     @Test fun ordenaYFiltraPorPestanaIncluyendoArchivadas() = runTest {

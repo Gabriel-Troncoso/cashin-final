@@ -46,7 +46,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ucb.cashin.R
+import org.ucb.cashin.categorias.presentation.state.CategoriasEffect
 import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
+import androidx.compose.runtime.LaunchedEffect
 import org.ucb.cashin.categorias.presentation.state.CategoriasUiState
 import org.ucb.cashin.categorias.presentation.state.ICONOS
 import org.ucb.cashin.categorias.presentation.viewmodel.CategoriasViewModel
@@ -75,44 +77,38 @@ fun CategoriasScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
-    CategoriasContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = { viewModel.emitEvent(CategoriasEvent.Cargar) },
-        onTipoCambio = { tipo -> viewModel.emitEvent(CategoriasEvent.CambiarTipo(tipo)) },
-        onNueva = { viewModel.emitEvent(CategoriasEvent.AbrirDialogo) },
-        onArchivar = { categoria, archivada -> viewModel.emitEvent(CategoriasEvent.Archivar(categoria, archivada)) },
-        onNombreCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarNombre(valor)) },
-        onIconoCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarIcono(valor)) },
-        onColorCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarColor(valor)) },
-        onCrear = { viewModel.emitEvent(CategoriasEvent.Crear) },
-        onCerrarDialogo = { viewModel.emitEvent(CategoriasEvent.CerrarDialogo) },
-        onAbrirImportancia = { categoria -> viewModel.emitEvent(CategoriasEvent.AbrirImportancia(categoria)) },
-        onImportanciaCambio = { valor -> viewModel.emitEvent(CategoriasEvent.CambiarImportancia(valor)) },
-        onGuardarImportancia = { viewModel.emitEvent(CategoriasEvent.GuardarImportancia) },
-        onCerrarImportancia = { viewModel.emitEvent(CategoriasEvent.CerrarImportancia) },
-    )
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                CategoriasEffect.NavegarAtras -> onAtras()
+            }
+        }
+    }
+
+    CategoriasContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
-/** Solo dibuja. Estados: cargando, error, sin categorías o la lista. */
+/** Solo dibuja. Estados: cargando, error, sin categorías o la lista. Toda acción sale como [CategoriasEvent]. */
 @Composable
 fun CategoriasContenido(
     estado: CategoriasUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onTipoCambio: (TipoRegistro) -> Unit,
-    onNueva: () -> Unit,
-    onArchivar: (Categoria, Boolean) -> Unit,
-    onNombreCambio: (String) -> Unit,
-    onIconoCambio: (String) -> Unit,
-    onColorCambio: (String) -> Unit,
-    onCrear: () -> Unit,
-    onCerrarDialogo: () -> Unit,
-    onAbrirImportancia: (Categoria) -> Unit,
-    onImportanciaCambio: (Int) -> Unit,
-    onGuardarImportancia: () -> Unit,
-    onCerrarImportancia: () -> Unit,
+    onEvent: (CategoriasEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(CategoriasEvent.Volver) }
+    val onReintentar = { onEvent(CategoriasEvent.Cargar) }
+    val onTipoCambio = { tipo: TipoRegistro -> onEvent(CategoriasEvent.CambiarTipo(tipo)) }
+    val onNueva = { onEvent(CategoriasEvent.AbrirDialogo) }
+    val onArchivar = { categoria: Categoria, archivada: Boolean -> onEvent(CategoriasEvent.Archivar(categoria, archivada)) }
+    val onNombreCambio = { valor: String -> onEvent(CategoriasEvent.CambiarNombre(valor)) }
+    val onIconoCambio = { valor: String -> onEvent(CategoriasEvent.CambiarIcono(valor)) }
+    val onColorCambio = { valor: String -> onEvent(CategoriasEvent.CambiarColor(valor)) }
+    val onCrear = { onEvent(CategoriasEvent.Crear) }
+    val onCerrarDialogo = { onEvent(CategoriasEvent.CerrarDialogo) }
+    val onAbrirImportancia = { categoria: Categoria -> onEvent(CategoriasEvent.AbrirImportancia(categoria)) }
+    val onImportanciaCambio = { valor: Int -> onEvent(CategoriasEvent.CambiarImportancia(valor)) }
+    val onGuardarImportancia = { onEvent(CategoriasEvent.GuardarImportancia) }
+    val onCerrarImportancia = { onEvent(CategoriasEvent.CerrarImportancia) }
+
     var porArchivar by remember { mutableStateOf<Categoria?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -441,19 +437,6 @@ private fun CategoriasPreview() = CashinTheme {
                 Categoria(id = "3", usuarioId = "u", nombre = "Gimnasio", tipo = TipoRegistro.GASTO, icono = "health", color = "#C0473A", archivada = true),
             ),
         ),
-        onAtras = {},
-        onReintentar = {},
-        onTipoCambio = {},
-        onNueva = {},
-        onArchivar = { _, _ -> },
-        onNombreCambio = {},
-        onIconoCambio = {},
-        onColorCambio = {},
-        onCrear = {},
-        onCerrarDialogo = {},
-        onAbrirImportancia = {},
-        onImportanciaCambio = {},
-        onGuardarImportancia = {},
-        onCerrarImportancia = {},
+        onEvent = {},
     )
 }

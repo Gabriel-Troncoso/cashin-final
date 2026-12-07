@@ -3,17 +3,21 @@ package org.ucb.cashin.categorias.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
-import org.ucb.cashin.auth.domain.repository.AuthRepository
+import org.ucb.cashin.auth.domain.usecase.ObtenerUsuarioActualUseCase
 import org.ucb.cashin.categorias.domain.usecase.ArchivarCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.CrearCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.FijarImportanciaCategoriaUseCase
 import org.ucb.cashin.categorias.domain.usecase.ListarCategoriasUseCase
+import org.ucb.cashin.categorias.presentation.state.CategoriasEffect
 import org.ucb.cashin.categorias.presentation.state.CategoriasEvent
 import org.ucb.cashin.categorias.presentation.state.CategoriasUiState
 import org.ucb.cashin.categorias.presentation.state.ICONOS
@@ -34,11 +38,14 @@ class CategoriasViewModel(
     private val crearCategoria: CrearCategoriaUseCase,
     private val archivarCategoria: ArchivarCategoriaUseCase,
     private val fijarImportancia: FijarImportanciaCategoriaUseCase,
-    private val authRepository: AuthRepository,
+    private val obtenerUsuarioActual: ObtenerUsuarioActualUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CategoriasUiState())
     val uiState: StateFlow<CategoriasUiState> = _uiState.asStateFlow()
+
+    private val _effect = MutableSharedFlow<CategoriasEffect>()
+    val effect: SharedFlow<CategoriasEffect> = _effect.asSharedFlow()
 
     private var carga: Job? = null
 
@@ -61,7 +68,12 @@ class CategoriasViewModel(
             is CategoriasEvent.CambiarImportancia -> onImportanciaCambio(evento.importancia)
             CategoriasEvent.GuardarImportancia -> guardarImportancia()
             CategoriasEvent.CerrarImportancia -> cerrarImportancia()
+            CategoriasEvent.Volver -> emitEffect(CategoriasEffect.NavegarAtras)
         }
+    }
+
+    private fun emitEffect(efecto: CategoriasEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
     }
 
     private fun cargar() {
@@ -120,7 +132,7 @@ class CategoriasViewModel(
             return
         }
 
-        val usuarioId = authRepository.usuarioIdActual()
+        val usuarioId = obtenerUsuarioActual()
         if (usuarioId == null) {
             _uiState.update { it.copy(errorGuardar = ErrorApp.SIN_PERMISO) }
             return
@@ -178,7 +190,7 @@ class CategoriasViewModel(
             _uiState.update { it.copy(categoriaEditando = null) }
             return
         }
-        val usuarioId = authRepository.usuarioIdActual()
+        val usuarioId = obtenerUsuarioActual()
         if (usuarioId == null) {
             _uiState.update { it.copy(errorImportancia = ErrorApp.SIN_PERMISO) }
             return

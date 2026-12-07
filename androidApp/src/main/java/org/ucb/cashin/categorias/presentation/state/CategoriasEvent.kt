@@ -17,4 +17,5 @@ sealed interface CategoriasEvent {
     data class CambiarImportancia(val importancia: Int) : CategoriasEvent
     data object GuardarImportancia : CategoriasEvent
     data object CerrarImportancia : CategoriasEvent
+    data object Volver : CategoriasEvent
 }
