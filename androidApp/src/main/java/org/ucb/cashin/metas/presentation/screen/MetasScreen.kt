@@ -1,10 +1,10 @@
 package org.ucb.cashin.metas.presentation.screen
 
 import org.ucb.cashin.metas.presentation.viewmodel.MetasViewModel
-import org.ucb.cashin.metas.presentation.viewmodel.porcentaje
-import org.ucb.cashin.metas.presentation.viewmodel.faltante
-import org.ucb.cashin.metas.presentation.viewmodel.alcanzada
-import org.ucb.cashin.metas.presentation.viewmodel.MetasUiState
+import org.ucb.cashin.metas.presentation.state.porcentaje
+import org.ucb.cashin.metas.presentation.state.faltante
+import org.ucb.cashin.metas.presentation.state.alcanzada
+import org.ucb.cashin.metas.presentation.state.MetasUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -83,26 +83,20 @@ fun MetasScreen(
         }
     }
 
-    MetasContenido(
-        estado = estado,
-        onReintentar = { viewModel.emitEvent(MetasEvent.Cargar) },
-        onNueva = { viewModel.emitEvent(MetasEvent.NuevaMeta) },
-        onMetaClick = { viewModel.emitEvent(MetasEvent.AbrirMeta(it)) },
-        onVerCompletadasCambio = { viewModel.emitEvent(MetasEvent.AlternarCompletadas) },
-        mostrarTitulo = mostrarTitulo,
-    )
+    MetasContenido(estado = estado, onEvent = viewModel::emitEvent, mostrarTitulo = mostrarTitulo)
 }
 
 /** Solo dibuja. Estados: cargando, error, sin metas o la lista. */
 @Composable
 fun MetasContenido(
     estado: MetasUiState,
-    onReintentar: () -> Unit,
-    onNueva: () -> Unit,
-    onMetaClick: (metaId: String) -> Unit,
-    onVerCompletadasCambio: () -> Unit,
+    onEvent: (MetasEvent) -> Unit,
     mostrarTitulo: Boolean = true,
 ) {
+    val onReintentar = { onEvent(MetasEvent.Cargar) }
+    val onNueva = { onEvent(MetasEvent.NuevaMeta) }
+    val onMetaClick = { metaId: String -> onEvent(MetasEvent.AbrirMeta(metaId)) }
+    val onVerCompletadasCambio = { onEvent(MetasEvent.AlternarCompletadas) }
     Column(modifier = Modifier.fillMaxSize()) {
         if (mostrarTitulo) CashinTopBar(titulo = stringResource(R.string.nav_metas))
 
@@ -257,9 +251,6 @@ private fun MetasPreview() = CashinTheme {
             ),
             verCompletadas = true,
         ),
-        onReintentar = {},
-        onNueva = {},
-        onMetaClick = {},
-        onVerCompletadasCambio = {},
+        onEvent = {},
     )
 }

@@ -1,7 +1,9 @@
 package org.ucb.cashin.planificados.presentation.screen
 
 import org.ucb.cashin.planificados.presentation.viewmodel.NuevoPlanificadoViewModel
-import org.ucb.cashin.planificados.presentation.viewmodel.NuevoPlanificadoUiState
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoEffect
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoEvent
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -76,23 +78,16 @@ fun NuevoPlanificadoScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(estado.guardado) {
-        if (estado.guardado) onGuardado()
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                NuevoPlanificadoEffect.Guardado -> onGuardado()
+                NuevoPlanificadoEffect.NavegarAtras -> onAtras()
+            }
+        }
     }
 
-    NuevoPlanificadoContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onTipoCambio = viewModel::onTipoCambio,
-        onNombreCambio = viewModel::onNombreCambio,
-        onMontoCambio = viewModel::onMontoCambio,
-        onCategoriaElegida = viewModel::onCategoriaElegida,
-        onReintentarCategorias = viewModel::cargarCategorias,
-        onMedioPagoCambio = viewModel::onMedioPagoCambio,
-        onFrecuenciaCambio = viewModel::onFrecuenciaCambio,
-        onFechaCambio = viewModel::onFechaCambio,
-        onGuardar = viewModel::guardar,
-    )
+    NuevoPlanificadoContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 /**
@@ -103,17 +98,18 @@ fun NuevoPlanificadoScreen(
 @Composable
 fun NuevoPlanificadoContenido(
     estado: NuevoPlanificadoUiState,
-    onAtras: () -> Unit,
-    onTipoCambio: (TipoRegistro) -> Unit,
-    onNombreCambio: (String) -> Unit,
-    onMontoCambio: (String) -> Unit,
-    onCategoriaElegida: (Categoria) -> Unit,
-    onReintentarCategorias: () -> Unit,
-    onMedioPagoCambio: (MedioPago) -> Unit,
-    onFrecuenciaCambio: (Frecuencia) -> Unit,
-    onFechaCambio: (LocalDate) -> Unit,
-    onGuardar: () -> Unit,
+    onEvent: (NuevoPlanificadoEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(NuevoPlanificadoEvent.Volver) }
+    val onTipoCambio = { tipo: TipoRegistro -> onEvent(NuevoPlanificadoEvent.CambiarTipo(tipo)) }
+    val onNombreCambio = { valor: String -> onEvent(NuevoPlanificadoEvent.CambiarNombre(valor)) }
+    val onMontoCambio = { valor: String -> onEvent(NuevoPlanificadoEvent.CambiarMonto(valor)) }
+    val onCategoriaElegida = { categoria: Categoria -> onEvent(NuevoPlanificadoEvent.ElegirCategoria(categoria)) }
+    val onReintentarCategorias = { onEvent(NuevoPlanificadoEvent.ReintentarCategorias) }
+    val onMedioPagoCambio = { medioPago: MedioPago -> onEvent(NuevoPlanificadoEvent.CambiarMedioPago(medioPago)) }
+    val onFrecuenciaCambio = { frecuencia: Frecuencia -> onEvent(NuevoPlanificadoEvent.CambiarFrecuencia(frecuencia)) }
+    val onFechaCambio = { fecha: LocalDate -> onEvent(NuevoPlanificadoEvent.CambiarFecha(fecha)) }
+    val onGuardar = { onEvent(NuevoPlanificadoEvent.Guardar) }
     var mostrarCalendario by remember { mutableStateOf(false) }
     val habilitado = !estado.guardando
     val colorMonto = when (estado.tipo) {
@@ -486,15 +482,6 @@ private fun NuevoPlanificadoConErroresPreview() = CashinTheme {
             errorFrecuencia = R.string.validacion_frecuencia,
             errorFecha = R.string.validacion_fecha,
         ),
-        onAtras = {},
-        onTipoCambio = {},
-        onNombreCambio = {},
-        onMontoCambio = {},
-        onCategoriaElegida = {},
-        onReintentarCategorias = {},
-        onMedioPagoCambio = {},
-        onFrecuenciaCambio = {},
-        onFechaCambio = {},
-        onGuardar = {},
+        onEvent = {},
     )
 }

@@ -1,53 +1,26 @@
 package org.ucb.cashin.metas.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
+import org.ucb.cashin.core.model.comoErrorApp
+import org.ucb.cashin.core.util.Formato
 import org.ucb.cashin.metas.domain.usecase.MetaUseCases
-import org.ucb.cashin.model.AporteMeta
-import org.ucb.cashin.model.AvanceMeta
-import org.ucb.cashin.core.model.ErrorApp
+import org.ucb.cashin.metas.presentation.state.DetalleMetaEffect
+import org.ucb.cashin.metas.presentation.state.DetalleMetaEvent
+import org.ucb.cashin.metas.presentation.state.DetalleMetaUiState
+import org.ucb.cashin.metas.presentation.state.alcanzada
 import org.ucb.cashin.model.EstadoMeta
 import org.ucb.cashin.model.NuevoAporteMeta
 import org.ucb.cashin.model.TipoAporte
-import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.core.util.Formato
-
-/** Todo lo que la pantalla de una meta necesita para dibujarse. */
-data class DetalleMetaUiState(
-    val avance: AvanceMeta? = null,
-    /** Ahorros y retiros, del más reciente al más antiguo. */
-    val aportes: List<AporteMeta> = emptyList(),
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-
-    /** Diálogo "Anoté un ahorro / retiro": null = cerrado. */
-    val dialogoTipo: TipoAporte? = null,
-    val montoAporte: String = "",
-    val notaAporte: String = "",
-    @StringRes val errorMontoAporte: Int? = null,
-    val errorAporte: ErrorApp? = null,
-    val guardandoAporte: Boolean = false,
-    /** Completar o cancelar la meta en curso. */
-    val cambiandoEstado: Boolean = false,
-    val errorEstado: ErrorApp? = null,
-    /** Se acaba de completar en esta pantalla: celebra "+100 XP". */
-    val recienCompletada: Boolean = false,
-    /** Todavía no llega al objetivo. */
-    val avisoNoLlega: Boolean = false,
-    /** La meta se canceló: la pantalla vuelve atrás. */
-    val cancelada: Boolean = false,
-) {
-    /** Ya está marcada como completada: no se anotan más ahorros ni retiros. */
-    val completada: Boolean
-        get() = avance?.estado == EstadoMeta.COMPLETADA
-}
 
 /**
  * Anotar un ahorro o un retiro (el retiro no supera lo ahorrado).
@@ -62,8 +35,32 @@ class DetalleMetaViewModel(
     private val _uiState = MutableStateFlow(DetalleMetaUiState())
     val uiState: StateFlow<DetalleMetaUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<DetalleMetaEffect>()
+    val effect: SharedFlow<DetalleMetaEffect> = _effect.asSharedFlow()
+
+    fun emitEvent(evento: DetalleMetaEvent) {
+        when (evento) {
+            DetalleMetaEvent.Cargar -> cargar()
+            DetalleMetaEvent.Editar -> emitEffect(DetalleMetaEffect.NavegarAEditar)
+            DetalleMetaEvent.Volver -> emitEffect(DetalleMetaEffect.NavegarAtras)
+            is DetalleMetaEvent.AbrirDialogo -> abrirDialogo(evento.tipo)
+            DetalleMetaEvent.CerrarDialogo -> cerrarDialogo()
+            is DetalleMetaEvent.CambiarMontoAporte ->
+                _uiState.update { it.copy(montoAporte = evento.valor, errorMontoAporte = null, errorAporte = null) }
+            is DetalleMetaEvent.CambiarNotaAporte ->
+                _uiState.update { it.copy(notaAporte = evento.valor.take(MAX_NOTA)) }
+            DetalleMetaEvent.GuardarAporte -> guardarAporte()
+            DetalleMetaEvent.Completar -> completarMeta()
+            DetalleMetaEvent.Cancelar -> cancelarMeta()
+        }
+    }
+
+    private fun emitEffect(efecto: DetalleMetaEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
     /** Carga el avance y los movimientos anotados de la meta. */
-    fun cargar() {
+    private fun cargar() {
         viewModelScope.launch { recargar() }
     }
 
@@ -86,29 +83,23 @@ class DetalleMetaViewModel(
         }
     }
 
-    fun abrirDialogo(tipo: TipoAporte) {
+    private fun abrirDialogo(tipo: TipoAporte) {
         if (_uiState.value.completada) return
         _uiState.update {
             it.copy(dialogoTipo = tipo, montoAporte = "", notaAporte = "", errorMontoAporte = null, errorAporte = null)
         }
     }
 
-    fun cerrarDialogo() {
+    private fun cerrarDialogo() {
         if (_uiState.value.guardandoAporte) return
         _uiState.update { it.copy(dialogoTipo = null) }
     }
 
-    fun onMontoAporteCambio(valor: String) =
-        _uiState.update { it.copy(montoAporte = valor, errorMontoAporte = null, errorAporte = null) }
-
-    fun onNotaAporteCambio(valor: String) =
-        _uiState.update { it.copy(notaAporte = valor.take(MAX_NOTA)) }
-
     /**
      * Guarda el ahorro o retiro con fecha de hoy (hora de Bolivia).
      * Un retiro mayor a lo ahorrado se frena aquí.
- */
-    fun guardarAporte() {
+     */
+    private fun guardarAporte() {
         val estado = _uiState.value
         val tipo = estado.dialogoTipo ?: return
         val avance = estado.avance ?: return
@@ -149,8 +140,8 @@ class DetalleMetaViewModel(
      * "Marcar como completada": solo cuando ya llegó al objetivo.
      * La marca COMPLETADA y suma +100 XP una sola vez.
      * Si responde false, todavía no llega al objetivo (o ya no estaba activa): se avisa y se recarga.
- */
-    fun completarMeta() {
+     */
+    private fun completarMeta() {
         val avance = _uiState.value.avance ?: return
         if (!avance.alcanzada || _uiState.value.cambiandoEstado) return
         viewModelScope.launch {
@@ -167,12 +158,15 @@ class DetalleMetaViewModel(
     }
 
     /** Quita la meta (queda CANCELADA). La pantalla ya pidió confirmación. */
-    fun cancelarMeta() {
+    private fun cancelarMeta() {
         if (_uiState.value.cambiandoEstado) return
         viewModelScope.launch {
             _uiState.update { it.copy(cambiandoEstado = true, errorEstado = null) }
             metaRepository.cambiarEstado(metaId, EstadoMeta.CANCELADA)
-                .onSuccess { _uiState.update { it.copy(cambiandoEstado = false, cancelada = true) } }
+                .onSuccess {
+                    _uiState.update { it.copy(cambiandoEstado = false) }
+                    _effect.emit(DetalleMetaEffect.Cancelada)
+                }
                 .onFailure { e -> _uiState.update { it.copy(cambiandoEstado = false, errorEstado = e.comoErrorApp()) } }
         }
     }

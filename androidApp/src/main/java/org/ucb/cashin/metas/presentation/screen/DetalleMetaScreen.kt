@@ -1,10 +1,12 @@
 package org.ucb.cashin.metas.presentation.screen
 
-import org.ucb.cashin.metas.presentation.viewmodel.porcentaje
-import org.ucb.cashin.metas.presentation.viewmodel.faltante
-import org.ucb.cashin.metas.presentation.viewmodel.alcanzada
+import org.ucb.cashin.metas.presentation.state.DetalleMetaEffect
+import org.ucb.cashin.metas.presentation.state.DetalleMetaEvent
+import org.ucb.cashin.metas.presentation.state.DetalleMetaUiState
+import org.ucb.cashin.metas.presentation.state.alcanzada
+import org.ucb.cashin.metas.presentation.state.faltante
+import org.ucb.cashin.metas.presentation.state.porcentaje
 import org.ucb.cashin.metas.presentation.viewmodel.DetalleMetaViewModel
-import org.ucb.cashin.metas.presentation.viewmodel.DetalleMetaUiState
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import androidx.compose.foundation.layout.Arrangement
@@ -84,42 +86,37 @@ fun DetalleMetaScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra (por ejemplo al volver de editar la meta).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(DetalleMetaEvent.Cargar) }
 
-    LaunchedEffect(estado.cancelada) {
-        if (estado.cancelada) onCancelada()
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                DetalleMetaEffect.NavegarAEditar -> onEditar()
+                DetalleMetaEffect.NavegarAtras -> onAtras()
+                DetalleMetaEffect.Cancelada -> onCancelada()
+            }
+        }
     }
 
-    DetalleMetaContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onEditar = onEditar,
-        onReintentar = viewModel::cargar,
-        onAbrirDialogo = viewModel::abrirDialogo,
-        onCerrarDialogo = viewModel::cerrarDialogo,
-        onMontoAporteCambio = viewModel::onMontoAporteCambio,
-        onNotaAporteCambio = viewModel::onNotaAporteCambio,
-        onGuardarAporte = viewModel::guardarAporte,
-        onCompletarMeta = viewModel::completarMeta,
-        onCancelarMeta = viewModel::cancelarMeta,
-    )
+    DetalleMetaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 /** Solo dibuja. Estados: cargando, error o la meta con sus movimientos. */
 @Composable
 fun DetalleMetaContenido(
     estado: DetalleMetaUiState,
-    onAtras: () -> Unit,
-    onEditar: () -> Unit,
-    onReintentar: () -> Unit,
-    onAbrirDialogo: (TipoAporte) -> Unit,
-    onCerrarDialogo: () -> Unit,
-    onMontoAporteCambio: (String) -> Unit,
-    onNotaAporteCambio: (String) -> Unit,
-    onGuardarAporte: () -> Unit,
-    onCompletarMeta: () -> Unit,
-    onCancelarMeta: () -> Unit,
+    onEvent: (DetalleMetaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(DetalleMetaEvent.Volver) }
+    val onEditar = { onEvent(DetalleMetaEvent.Editar) }
+    val onReintentar = { onEvent(DetalleMetaEvent.Cargar) }
+    val onAbrirDialogo = { tipo: TipoAporte -> onEvent(DetalleMetaEvent.AbrirDialogo(tipo)) }
+    val onCerrarDialogo = { onEvent(DetalleMetaEvent.CerrarDialogo) }
+    val onMontoAporteCambio = { valor: String -> onEvent(DetalleMetaEvent.CambiarMontoAporte(valor)) }
+    val onNotaAporteCambio = { valor: String -> onEvent(DetalleMetaEvent.CambiarNotaAporte(valor)) }
+    val onGuardarAporte = { onEvent(DetalleMetaEvent.GuardarAporte) }
+    val onCompletarMeta = { onEvent(DetalleMetaEvent.Completar) }
+    val onCancelarMeta = { onEvent(DetalleMetaEvent.Cancelar) }
     var confirmarCancelar by remember { mutableStateOf(false) }
     val avance = estado.avance
 
@@ -457,15 +454,6 @@ private fun DetalleMetaPreview() = CashinTheme {
                 AporteMeta(id = "a2", metaId = "1", tipo = TipoAporte.RETIRO, monto = BigDecimal("50.00"), fecha = Formato.hoy().minusDays(3)),
             ),
         ),
-        onAtras = {},
-        onEditar = {},
-        onReintentar = {},
-        onAbrirDialogo = {},
-        onCerrarDialogo = {},
-        onMontoAporteCambio = {},
-        onNotaAporteCambio = {},
-        onGuardarAporte = {},
-        onCompletarMeta = {},
-        onCancelarMeta = {},
+        onEvent = {},
     )
 }

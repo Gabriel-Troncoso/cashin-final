@@ -1,7 +1,9 @@
 package org.ucb.cashin.metas.presentation.screen
 
 import org.ucb.cashin.metas.presentation.viewmodel.NuevaMetaViewModel
-import org.ucb.cashin.metas.presentation.viewmodel.NuevaMetaUiState
+import org.ucb.cashin.metas.presentation.state.NuevaMetaEffect
+import org.ucb.cashin.metas.presentation.state.NuevaMetaEvent
+import org.ucb.cashin.metas.presentation.state.NuevaMetaUiState
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import androidx.compose.foundation.BorderStroke
@@ -70,34 +72,31 @@ fun NuevaMetaScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(estado.metaGuardadaId) {
-        estado.metaGuardadaId?.let { onGuardada(it) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is NuevaMetaEffect.Guardada -> onGuardada(efecto.metaId)
+                NuevaMetaEffect.NavegarAtras -> onAtras()
+            }
+        }
     }
 
-    NuevaMetaContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = viewModel::cargarMeta,
-        onNombreCambio = viewModel::onNombreCambio,
-        onMontoCambio = viewModel::onMontoCambio,
-        onFechaCambio = viewModel::onFechaCambio,
-        onDescripcionCambio = viewModel::onDescripcionCambio,
-        onGuardar = viewModel::guardar,
-    )
+    NuevaMetaContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 /** Solo dibuja el formulario. En edición también muestra la carga y el error al traer la meta. */
 @Composable
 fun NuevaMetaContenido(
     estado: NuevaMetaUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onNombreCambio: (String) -> Unit,
-    onMontoCambio: (String) -> Unit,
-    onFechaCambio: (LocalDate?) -> Unit,
-    onDescripcionCambio: (String) -> Unit,
-    onGuardar: () -> Unit,
+    onEvent: (NuevaMetaEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(NuevaMetaEvent.Volver) }
+    val onReintentar = { onEvent(NuevaMetaEvent.Cargar) }
+    val onNombreCambio = { valor: String -> onEvent(NuevaMetaEvent.CambiarNombre(valor)) }
+    val onMontoCambio = { valor: String -> onEvent(NuevaMetaEvent.CambiarMonto(valor)) }
+    val onFechaCambio = { fecha: LocalDate? -> onEvent(NuevaMetaEvent.CambiarFecha(fecha)) }
+    val onDescripcionCambio = { valor: String -> onEvent(NuevaMetaEvent.CambiarDescripcion(valor)) }
+    val onGuardar = { onEvent(NuevaMetaEvent.Guardar) }
     var mostrarCalendario by remember { mutableStateOf(false) }
     val habilitado = !estado.guardando
 
@@ -319,12 +318,6 @@ private fun NuevaMetaConErroresPreview() = CashinTheme {
             errorMonto = R.string.validacion_monto,
             errorDescripcion = R.string.metas_error_descripcion,
         ),
-        onAtras = {},
-        onReintentar = {},
-        onNombreCambio = {},
-        onMontoCambio = {},
-        onFechaCambio = {},
-        onDescripcionCambio = {},
-        onGuardar = {},
+        onEvent = {},
     )
 }

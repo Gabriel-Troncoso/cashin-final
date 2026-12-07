@@ -19,7 +19,7 @@ import org.ucb.cashin.tipocambio.presentation.TipoCambioUiState
 import org.ucb.cashin.auth.presentation.screen.LoginContenido
 import org.ucb.cashin.auth.presentation.state.LoginUiState
 import org.ucb.cashin.metas.presentation.screen.MetasContenido
-import org.ucb.cashin.metas.presentation.viewmodel.MetasUiState
+import org.ucb.cashin.metas.presentation.state.MetasUiState
 import org.ucb.cashin.perfil.presentation.screen.RecordatorioContenido
 import org.ucb.cashin.registros.presentation.screen.AnotarContenido
 import org.ucb.cashin.registros.presentation.state.AnotarUiState
@@ -69,7 +69,7 @@ class CashinPantallasTest {
 
     @Test fun metasMuestraEstadoVacio() {
         compose.setContent {
-            CashinTheme { MetasContenido(MetasUiState(cargando = false), {}, {}, {}, {}) }
+            CashinTheme { MetasContenido(MetasUiState(cargando = false), {}) }
         }
         compose.onNodeWithText(contexto.getString(R.string.metas_vacio_titulo)).assertIsDisplayed()
     }

@@ -1,47 +1,26 @@
 package org.ucb.cashin.planificados.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
-import org.ucb.cashin.planificados.domain.usecase.PlanificadoUseCases
-import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.model.RegistroPlanificado
-import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
-import org.ucb.cashin.model.sePuedeMarcar
 import org.ucb.cashin.core.util.Formato
-
-/** Un pago o ingreso esperado junto con su categoría, listo para mostrarse. */
-data class PlanificadoConCategoria(
-    val planificado: RegistroPlanificado,
-    val categoria: Categoria?,
-)
-
-/** Todo lo que la pantalla Pagos e ingresos esperados necesita para dibujarse. */
-data class PlanificadosUiState(
-    val planificados: List<PlanificadoConCategoria> = emptyList(),
-    val cargando: Boolean = true,
-    val error: ErrorApp? = null,
-    /** Error de "Ya lo pagué" o "Quitar" (la lista sigue visible). */
-    val errorAccion: ErrorApp? = null,
-    /** Aviso que no es un error de Firebase, por ejemplo "ese periodo ya estaba anotado". */
-    @StringRes val avisoAccion: Int? = null,
-    /**
-     * Id del planificado que se está procesando. Sigue puesto hasta que la lista
-     * se vuelve a cargar, así nadie puede tocar dos veces sobre datos viejos.
- */
-    val procesandoId: String? = null,
-    /** Aviso de un pago recién anotado; la pantalla lo muestra una vez y lo limpia. */
-    val pagoAnotado: TipoRegistro? = null,
-)
+import org.ucb.cashin.model.RegistroPlanificado
+import org.ucb.cashin.model.sePuedeMarcar
+import org.ucb.cashin.planificados.domain.usecase.PlanificadoUseCases
+import org.ucb.cashin.planificados.presentation.state.PlanificadoConCategoria
+import org.ucb.cashin.planificados.presentation.state.PlanificadosEffect
+import org.ucb.cashin.planificados.presentation.state.PlanificadosEvent
+import org.ucb.cashin.planificados.presentation.state.PlanificadosUiState
 
 /**
  * Lista de pagos e ingresos esperados.
@@ -55,16 +34,33 @@ class PlanificadosViewModel(
     private val _uiState = MutableStateFlow(PlanificadosUiState())
     val uiState: StateFlow<PlanificadosUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<PlanificadosEffect>()
+    val effect: SharedFlow<PlanificadosEffect> = _effect.asSharedFlow()
+
+    fun emitEvent(evento: PlanificadosEvent) {
+        when (evento) {
+            PlanificadosEvent.Cargar -> cargar()
+            PlanificadosEvent.Nuevo -> emitEffect(PlanificadosEffect.NavegarANuevo)
+            PlanificadosEvent.Volver -> emitEffect(PlanificadosEffect.NavegarAtras)
+            is PlanificadosEvent.RegistrarPago -> registrarPago(evento.planificado)
+            is PlanificadosEvent.Quitar -> quitar(evento.planificado)
+        }
+    }
+
+    private fun emitEffect(efecto: PlanificadosEffect) {
+        viewModelScope.launch { _effect.emit(efecto) }
+    }
+
     /** Se llama cada vez que se abre la pantalla (por ejemplo al volver de crear uno). */
-    fun cargar() {
+    private fun cargar() {
         viewModelScope.launch { recargar() }
     }
 
     /**
      * Un toque crea la anotación y deja el planificado listo para el siguiente periodo.
      * No hace nada si todavía no toca o si ya hay otro en proceso.
- */
-    fun registrarPago(planificado: RegistroPlanificado) {
+     */
+    private fun registrarPago(planificado: RegistroPlanificado) {
         val estado = _uiState.value
         if (estado.procesandoId != null) return
         if (!planificado.sePuedeMarcar(Formato.hoy())) return
@@ -77,7 +73,7 @@ class PlanificadosViewModel(
                         // Otro toque u otro celular ya marcó este periodo.
                         _uiState.update { it.copy(avisoAccion = R.string.planificados_ya_estaba_anotado) }
                     } else {
-                        _uiState.update { it.copy(pagoAnotado = planificado.tipo) }
+                        _effect.emit(PlanificadosEffect.PagoAnotado(planificado.tipo))
                     }
                     recargar()
                 }
@@ -87,7 +83,7 @@ class PlanificadosViewModel(
     }
 
     /** Lo quita de la lista (queda CANCELADO). La pantalla ya pidió confirmación. */
-    fun quitar(planificado: RegistroPlanificado) {
+    private fun quitar(planificado: RegistroPlanificado) {
         if (_uiState.value.procesandoId != null) return
         viewModelScope.launch {
             _uiState.update { it.copy(procesandoId = planificado.id, errorAccion = null, avisoAccion = null) }
@@ -97,9 +93,6 @@ class PlanificadosViewModel(
             _uiState.update { it.copy(procesandoId = null) }
         }
     }
-
-    /** La pantalla ya mostró el aviso del pago. */
-    fun avisoMostrado() = _uiState.update { it.copy(pagoAnotado = null) }
 
     /** Trae categorías y planificados. Si ya hay datos, se actualizan sin mostrar la carga otra vez. */
     private suspend fun recargar() {

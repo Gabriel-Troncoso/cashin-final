@@ -2,12 +2,15 @@ package org.ucb.cashin.arquitectura
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
 import org.junit.Test
 import org.junit.Assert.*
 import org.ucb.cashin.model.Meta
 import org.ucb.cashin.model.NuevaMeta
 import org.ucb.cashin.metas.domain.usecase.MetaUseCases
+import org.ucb.cashin.metas.presentation.state.NuevaMetaEffect
+import org.ucb.cashin.metas.presentation.state.NuevaMetaEvent
 import org.ucb.cashin.metas.presentation.viewmodel.NuevaMetaViewModel
 import org.ucb.cashin.core.model.ErrorApp
 import java.math.BigDecimal
@@ -25,17 +28,19 @@ class MetasFormularioTest {
                 }
             }
             val vm = NuevaMetaViewModel(MetaUseCases(repo))
-            vm.guardar()
+            val efectos = mutableListOf<NuevaMetaEffect>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.effect.collect { efectos += it } }
+            vm.emitEvent(NuevaMetaEvent.Guardar)
             assertTrue(vm.uiState.value.hayErrores)
             assertNull(guardada)
-            vm.onNombreCambio(" Viaje ")
-            vm.onMontoCambio("100")
-            vm.onDescripcionCambio(" Vacaciones ")
-            vm.guardar()
+            vm.emitEvent(NuevaMetaEvent.CambiarNombre(" Viaje "))
+            vm.emitEvent(NuevaMetaEvent.CambiarMonto("100"))
+            vm.emitEvent(NuevaMetaEvent.CambiarDescripcion(" Vacaciones "))
+            vm.emitEvent(NuevaMetaEvent.Guardar)
             advanceUntilIdle()
             assertEquals("Viaje", guardada?.nombre)
             assertEquals(BigDecimal("100"), guardada?.montoObjetivo)
-            assertEquals("m1", vm.uiState.value.metaGuardadaId)
+            assertEquals(listOf(NuevaMetaEffect.Guardada("m1")), efectos)
         } finally { Dispatchers.resetMain() }
     }
     @Test fun edicionCargaDatosYConservaFormularioSiFallaElGuardado() = runTest {
@@ -52,8 +57,8 @@ class MetasFormularioTest {
             val vm = NuevaMetaViewModel(MetaUseCases(repo), "m2")
             advanceUntilIdle()
             assertEquals("Viaje", vm.uiState.value.nombre)
-            vm.onNombreCambio("Otro viaje")
-            vm.guardar()
+            vm.emitEvent(NuevaMetaEvent.CambiarNombre("Otro viaje"))
+            vm.emitEvent(NuevaMetaEvent.Guardar)
             advanceUntilIdle()
             assertEquals("m2", idActualizado)
             assertEquals("Otro viaje", vm.uiState.value.nombre)

@@ -1,8 +1,10 @@
 package org.ucb.cashin.planificados.presentation.screen
 
 import org.ucb.cashin.planificados.presentation.viewmodel.PlanificadosViewModel
-import org.ucb.cashin.planificados.presentation.viewmodel.PlanificadosUiState
-import org.ucb.cashin.planificados.presentation.viewmodel.PlanificadoConCategoria
+import org.ucb.cashin.planificados.presentation.state.PlanificadoConCategoria
+import org.ucb.cashin.planificados.presentation.state.PlanificadosEffect
+import org.ucb.cashin.planificados.presentation.state.PlanificadosEvent
+import org.ucb.cashin.planificados.presentation.state.PlanificadosUiState
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -76,35 +78,32 @@ fun PlanificadosScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Se recarga cada vez que se entra (por ejemplo al volver de crear uno nuevo).
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LaunchedEffect(Unit) { viewModel.emitEvent(PlanificadosEvent.Cargar) }
 
-    LaunchedEffect(estado.pagoAnotado) {
-        estado.pagoAnotado?.let { tipo ->
-            onPagoAnotado(tipo)
-            viewModel.avisoMostrado()
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { efecto ->
+            when (efecto) {
+                is PlanificadosEffect.PagoAnotado -> onPagoAnotado(efecto.tipo)
+                PlanificadosEffect.NavegarANuevo -> onNuevo()
+                PlanificadosEffect.NavegarAtras -> onAtras()
+            }
         }
     }
 
-    PlanificadosContenido(
-        estado = estado,
-        onAtras = onAtras,
-        onReintentar = viewModel::cargar,
-        onNuevo = onNuevo,
-        onRegistrarPago = viewModel::registrarPago,
-        onQuitar = viewModel::quitar,
-    )
+    PlanificadosContenido(estado = estado, onEvent = viewModel::emitEvent)
 }
 
 /** Solo dibuja. Estados: cargando, error, sin planificados o la lista. */
 @Composable
 fun PlanificadosContenido(
     estado: PlanificadosUiState,
-    onAtras: () -> Unit,
-    onReintentar: () -> Unit,
-    onNuevo: () -> Unit,
-    onRegistrarPago: (RegistroPlanificado) -> Unit,
-    onQuitar: (RegistroPlanificado) -> Unit,
+    onEvent: (PlanificadosEvent) -> Unit,
 ) {
+    val onAtras = { onEvent(PlanificadosEvent.Volver) }
+    val onReintentar = { onEvent(PlanificadosEvent.Cargar) }
+    val onNuevo = { onEvent(PlanificadosEvent.Nuevo) }
+    val onRegistrarPago = { planificado: RegistroPlanificado -> onEvent(PlanificadosEvent.RegistrarPago(planificado)) }
+    val onQuitar = { planificado: RegistroPlanificado -> onEvent(PlanificadosEvent.Quitar(planificado)) }
     var porQuitar by remember { mutableStateOf<RegistroPlanificado?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -319,10 +318,6 @@ private fun PlanificadosPreview() = CashinTheme {
                 ),
             ),
         ),
-        onAtras = {},
-        onReintentar = {},
-        onNuevo = {},
-        onRegistrarPago = {},
-        onQuitar = {},
+        onEvent = {},
     )
 }

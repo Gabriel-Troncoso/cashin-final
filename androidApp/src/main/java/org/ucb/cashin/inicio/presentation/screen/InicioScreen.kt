@@ -70,9 +70,9 @@ import org.ucb.cashin.designsystem.components.TarjetaJuego
 import org.ucb.cashin.designsystem.components.mensaje
 import org.ucb.cashin.desafios.presentation.screen.ProgresoDeDesafio
 import org.ucb.cashin.desafios.presentation.screen.ResultadoDesafioDialogo
-import org.ucb.cashin.metas.presentation.viewmodel.alcanzada
-import org.ucb.cashin.metas.presentation.viewmodel.faltante
-import org.ucb.cashin.metas.presentation.viewmodel.porcentaje
+import org.ucb.cashin.metas.presentation.state.alcanzada
+import org.ucb.cashin.metas.presentation.state.faltante
+import org.ucb.cashin.metas.presentation.state.porcentaje
 import org.ucb.cashin.designsystem.theme.CashinColores
 import org.ucb.cashin.designsystem.theme.CashinTheme
 import org.ucb.cashin.designsystem.theme.Espacio

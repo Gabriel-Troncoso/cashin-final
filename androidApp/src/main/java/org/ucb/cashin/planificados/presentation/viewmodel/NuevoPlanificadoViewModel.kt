@@ -1,54 +1,26 @@
 package org.ucb.cashin.planificados.presentation.viewmodel
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.ucb.cashin.R
 import org.ucb.cashin.categorias.domain.usecase.CategoriaUseCases
-import org.ucb.cashin.planificados.domain.usecase.PlanificadoUseCases
-import org.ucb.cashin.model.Categoria
-import org.ucb.cashin.core.model.ErrorApp
-import org.ucb.cashin.model.Frecuencia
-import org.ucb.cashin.model.MedioPago
-import org.ucb.cashin.model.NuevoPlanificado
-import org.ucb.cashin.model.TipoRegistro
 import org.ucb.cashin.core.model.comoErrorApp
 import org.ucb.cashin.core.util.Formato
-import java.time.LocalDate
-
-/**
- * Todo lo que el formulario de un pago o ingreso esperado necesita para dibujarse.
- * Tipo, medio de pago, frecuencia y fecha empiezan vacíos a propósito:
- * el usuario tiene que elegir cada uno (nada se guarda "por defecto" sin que lo vea).
- */
-data class NuevoPlanificadoUiState(
-    val tipo: TipoRegistro? = null,
-    val nombre: String = "",
-    val monto: String = "",
-    val categorias: List<Categoria> = emptyList(),
-    val categoriaId: String? = null,
-    val medioPago: MedioPago? = null,
-    val frecuencia: Frecuencia? = null,
-    val proximaFecha: LocalDate? = null,
-    val cargandoCategorias: Boolean = false,
-    val errorCategorias: ErrorApp? = null,
-    @StringRes val errorTipo: Int? = null,
-    @StringRes val errorNombre: Int? = null,
-    @StringRes val errorMonto: Int? = null,
-    @StringRes val errorCategoria: Int? = null,
-    @StringRes val errorMedioPago: Int? = null,
-    @StringRes val errorFrecuencia: Int? = null,
-    @StringRes val errorFecha: Int? = null,
-    val error: ErrorApp? = null,
-    val guardando: Boolean = false,
-    val guardado: Boolean = false,
-)
+import org.ucb.cashin.model.NuevoPlanificado
+import org.ucb.cashin.model.TipoRegistro
+import org.ucb.cashin.planificados.domain.usecase.PlanificadoUseCases
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoEffect
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoEvent
+import org.ucb.cashin.planificados.presentation.state.NuevoPlanificadoUiState
 
 /** Anotar un pago o ingreso esperado (nombre, monto, frecuencia y próxima fecha). */
 class NuevoPlanificadoViewModel(
@@ -59,10 +31,34 @@ class NuevoPlanificadoViewModel(
     private val _uiState = MutableStateFlow(NuevoPlanificadoUiState())
     val uiState: StateFlow<NuevoPlanificadoUiState> = _uiState.asStateFlow()
 
+    private val _effect = MutableSharedFlow<NuevoPlanificadoEffect>()
+    val effect: SharedFlow<NuevoPlanificadoEffect> = _effect.asSharedFlow()
+
     private var cargaDeCategorias: Job? = null
 
+    fun emitEvent(evento: NuevoPlanificadoEvent) {
+        when (evento) {
+            is NuevoPlanificadoEvent.CambiarTipo -> cambiarTipo(evento.tipo)
+            is NuevoPlanificadoEvent.CambiarNombre ->
+                _uiState.update { it.copy(nombre = evento.valor.take(MAX_NOMBRE), errorNombre = null, error = null) }
+            is NuevoPlanificadoEvent.CambiarMonto ->
+                _uiState.update { it.copy(monto = evento.valor, errorMonto = null, error = null) }
+            is NuevoPlanificadoEvent.ElegirCategoria ->
+                _uiState.update { it.copy(categoriaId = evento.categoria.id, errorCategoria = null, error = null) }
+            NuevoPlanificadoEvent.ReintentarCategorias -> cargarCategorias()
+            is NuevoPlanificadoEvent.CambiarMedioPago ->
+                _uiState.update { it.copy(medioPago = evento.medioPago, errorMedioPago = null, error = null) }
+            is NuevoPlanificadoEvent.CambiarFrecuencia ->
+                _uiState.update { it.copy(frecuencia = evento.frecuencia, errorFrecuencia = null, error = null) }
+            is NuevoPlanificadoEvent.CambiarFecha ->
+                _uiState.update { it.copy(proximaFecha = evento.fecha, errorFecha = null, error = null) }
+            NuevoPlanificadoEvent.Guardar -> guardar()
+            NuevoPlanificadoEvent.Volver -> viewModelScope.launch { _effect.emit(NuevoPlanificadoEffect.NavegarAtras) }
+        }
+    }
+
     /** Categorías activas del tipo elegido (las archivadas no se ofrecen). Sin tipo no hay nada que cargar. */
-    fun cargarCategorias() {
+    private fun cargarCategorias() {
         val tipo = _uiState.value.tipo ?: return
         cargaDeCategorias?.cancel()
         cargaDeCategorias = viewModelScope.launch {
@@ -74,7 +70,7 @@ class NuevoPlanificadoViewModel(
     }
 
     /** Al cambiar de tipo, la categoría elegida ya no sirve y se cargan las del nuevo tipo. */
-    fun onTipoCambio(tipo: TipoRegistro) {
+    private fun cambiarTipo(tipo: TipoRegistro) {
         if (tipo == _uiState.value.tipo) return
         _uiState.update {
             it.copy(
@@ -89,29 +85,11 @@ class NuevoPlanificadoViewModel(
         cargarCategorias()
     }
 
-    fun onNombreCambio(valor: String) =
-        _uiState.update { it.copy(nombre = valor.take(MAX_NOMBRE), errorNombre = null, error = null) }
-
-    fun onMontoCambio(valor: String) =
-        _uiState.update { it.copy(monto = valor, errorMonto = null, error = null) }
-
-    fun onCategoriaElegida(categoria: Categoria) =
-        _uiState.update { it.copy(categoriaId = categoria.id, errorCategoria = null, error = null) }
-
-    fun onMedioPagoCambio(medioPago: MedioPago) =
-        _uiState.update { it.copy(medioPago = medioPago, errorMedioPago = null, error = null) }
-
-    fun onFrecuenciaCambio(frecuencia: Frecuencia) =
-        _uiState.update { it.copy(frecuencia = frecuencia, errorFrecuencia = null, error = null) }
-
-    fun onFechaCambio(fecha: LocalDate) =
-        _uiState.update { it.copy(proximaFecha = fecha, errorFecha = null, error = null) }
-
     /**
      * Todo es obligatorio: tipo, nombre, monto mayor a 0, categoría, medio de pago,
      * frecuencia y una fecha desde hoy en adelante. Si falta algo, se marca todo a la vez.
      */
-    fun guardar() {
+    private fun guardar() {
         val estado = _uiState.value
         if (estado.guardando) return
 
@@ -159,7 +137,10 @@ class NuevoPlanificadoViewModel(
                     proximaFecha = fecha,
                 ),
             )
-                .onSuccess { _uiState.update { it.copy(guardando = false, guardado = true) } }
+                .onSuccess {
+                    _uiState.update { it.copy(guardando = false) }
+                    _effect.emit(NuevoPlanificadoEffect.Guardado)
+                }
                 .onFailure { e -> _uiState.update { it.copy(guardando = false, error = e.comoErrorApp()) } }
         }
     }
